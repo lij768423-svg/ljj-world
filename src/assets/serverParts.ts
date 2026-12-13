@@ -1,7 +1,7 @@
 export const serverPartImages: Record<string, string> = {
-  "container-line": "/assets/server-parts/container-line-05444e1f9086.webp",
-  "cpu-line": "/assets/server-parts/cpu-line-ae7d9a366c04.webp",
-  "gpu-line": "/assets/server-parts/gpu-line-2cf7d25e5df9.webp",
-  "nic-line": "/assets/server-parts/nic-line-cc697ee8af08.webp",
-  "nvme-line": "/assets/server-parts/nvme-line-4ebf0c298f30.webp"
+  "container-line": "/assets/server-parts/container-studio-53b503cd117a.webp",
+  "cpu-line": "/assets/server-parts/cpu-studio-e9eddd2f1543.webp",
+  "gpu-line": "/assets/server-parts/gpu-studio-3eea05143633.webp",
+  "nic-line": "/assets/server-parts/nic-studio-23ca55a439fc.webp",
+  "nvme-line": "/assets/server-parts/nvme-studio-6e65631f7769.webp"
 };

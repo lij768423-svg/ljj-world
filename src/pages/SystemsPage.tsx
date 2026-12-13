@@ -3,11 +3,11 @@ import { GlobeHemisphereWest } from "@phosphor-icons/react/GlobeHemisphereWest";
 import { HardDrives } from "@phosphor-icons/react/HardDrives";
 import { OpenAiLogo } from "@phosphor-icons/react/OpenAiLogo";
 import { Stack } from "@phosphor-icons/react/Stack";
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MobileServerStory } from "../components/MobileServerStory";
 import { serverSnapshot as server } from "../data/server";
 
-const ServerExplodedStory = lazy(() => import("../components/ServerExplodedStory").then((module) => ({ default: module.ServerExplodedStory })));
+import { ServerExplodedStory } from "../components/ServerExplodedStory";
 const serverFacts = [
   { label: "主机", value: server.host },
   { label: "运行容器", value: String(server.runningContainers) },
@@ -338,11 +338,7 @@ function ServerTopology() {
   }, []);
 
   if (isPhone) return <MobileServerStory categories={topologyCategories} facts={serverFacts} capturedAt={server.capturedAt} />;
-  return (
-      <Suspense fallback={<div className="server-three-loading" aria-label="正在加载服务器结构图" />}>
-        <ServerExplodedStory categories={topologyCategories} facts={serverFacts} capturedAt={server.capturedAt} visualOnly />
-      </Suspense>
-  );
+  return <ServerExplodedStory categories={topologyCategories} facts={serverFacts} capturedAt={server.capturedAt} visualOnly />;
 }
 
 export function SystemsPage() {

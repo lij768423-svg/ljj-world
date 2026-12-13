@@ -1,13 +1,14 @@
+import { AssemblyMotion } from "./AssemblyMotion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { BlurText } from "./effects/BlurText";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { SceneLineOrnaments } from "./effects/SceneLineOrnaments";
 import { WeightWave } from "./effects/WeightWave";
-import { ServerServiceArt } from "./ServerServiceArt";
+import { ServicePassage } from "./ServicePassage";
+import { ServiceLeaders } from "./ServiceLeaders";
+import { ServiceAssembly, primeService, warmService } from "./ServiceAssembly";
 import { serverPartImages } from "../assets/serverParts";
 import { BoardArt, ChassisArt, FanTrayArt, GraphicsArt, MachineBackdrop, MachineDefinitions, MemoryArt, NetworkArt, ProcessorArt, StorageArt } from "./ServerMachineParts";
-import { loadServiceImage, prefetchServiceImage, prefetchServiceImages } from "../lib/serviceImageLoader";
-import { loadArtworkMask, measureArtworkBox, placeConnector, type CardSlide, type ConnectorLayout } from "../lib/connectorFit";
+import { annotations, primeStill, warmFilm, hoverFilm, cancelHover } from "../lib/assemblyStage";
 import "./ServerMachineVisual.css";
 
 type ServerCategoryId = "network" | "hardware" | "agent" | "data" | "containers";
@@ -64,23 +65,14 @@ const standardCameraFrames: Record<ServerCategoryId, { x: number; y: number; sca
 };
 
 const categoryVisuals: Record<ServerCategoryId, { src: string; alt: string }> = {
-  network: { src: serverPartImages["nic-line"], alt: "服务器双口网卡线稿" },
-  hardware: { src: serverPartImages["cpu-line"], alt: "服务器处理器线稿" },
-  agent: { src: serverPartImages["gpu-line"], alt: "服务器双显卡线稿" },
-  data: { src: serverPartImages["nvme-line"], alt: "服务器 NVMe 存储线稿" },
-  containers: { src: serverPartImages["container-line"], alt: "服务器容器运行核心线稿" },
+  network: { src: serverPartImages["nic-line"], alt: "双口 2.5 GbE 网卡" },
+  hardware: { src: serverPartImages["cpu-line"], alt: "Ryzen 9 9950X 处理器与插座" },
+  agent: { src: serverPartImages["gpu-line"], alt: "RTX 4090 与 3080 双显卡" },
+  data: { src: serverPartImages["nvme-line"], alt: "三条 2 TB NVMe 固态硬盘" },
+  containers: { src: serverPartImages["container-line"], alt: "三风扇托架" },
 };
 
-const serviceConnectorLayouts: readonly ConnectorLayout[] = [
-  { segments: [[43, 38, 38, 31], [38, 31, 38, 22], [38, 22, 31, 22]], endX: 31, endY: 22 },
-  { segments: [[57, 38, 62, 31], [62, 31, 62, 22], [62, 22, 69, 22]], endX: 69, endY: 22 },
-  { segments: [[63, 50, 72, 50], [72, 50, 77, 50], [77, 50, 82, 50]], endX: 82, endY: 50 },
-  { segments: [[57, 62, 62, 69], [62, 69, 62, 78], [62, 78, 69, 78]], endX: 69, endY: 78 },
-  { segments: [[43, 62, 38, 69], [38, 69, 38, 78], [38, 78, 31, 78]], endX: 31, endY: 78 },
-];
-const serviceCardSlides: readonly CardSlide[] = ["up", "up", "right", "down", "down"];
-
-function MachineDrawing({
+export function MachineDrawing({
   activeCategoryId,
   isExploded,
   returningToOverview,
@@ -135,7 +127,7 @@ function MachineDrawing({
             <ProcessorArt />
           </g>
           <g className="machine-real-layer">
-            <image className="machine-real-image" href={serverPartImages["cpu-line"]} x="353" y="132" width="360" height="360" preserveAspectRatio="xMidYMid meet" />
+            <image className="machine-real-image" href={!visualOnly || activePart === "hardware" ? serverPartImages["cpu-line"] : undefined} x="353" y="132" width="360" height="360" preserveAspectRatio="xMidYMid meet" />
           </g>
         </motion.g>
 
@@ -150,7 +142,7 @@ function MachineDrawing({
             <NetworkArt />
           </g>
           <g className="machine-real-layer">
-            <image className="machine-real-image" href={serverPartImages["nic-line"]} x="295" y="252" width="330" height="330" preserveAspectRatio="xMidYMid meet" />
+            <image className="machine-real-image" href={!visualOnly || activePart === "network" ? serverPartImages["nic-line"] : undefined} x="295" y="252" width="330" height="330" preserveAspectRatio="xMidYMid meet" />
           </g>
         </motion.g>
 
@@ -159,7 +151,7 @@ function MachineDrawing({
             <GraphicsArt />
           </g>
           <g className="machine-real-layer">
-            <image className="machine-real-image" href={serverPartImages["gpu-line"]} x="343" y="265" width="400" height="300" preserveAspectRatio="xMidYMid meet" />
+            <image className="machine-real-image" href={!visualOnly || activePart === "agent" ? serverPartImages["gpu-line"] : undefined} x="343" y="265" width="400" height="300" preserveAspectRatio="xMidYMid meet" />
           </g>
         </motion.g>
 
@@ -168,7 +160,7 @@ function MachineDrawing({
             <StorageArt />
           </g>
           <g className="machine-real-layer">
-            <image className="machine-real-image" href={serverPartImages["nvme-line"]} x="431" y="110" width="420" height="300" preserveAspectRatio="xMidYMid meet" />
+            <image className="machine-real-image" href={!visualOnly || activePart === "data" ? serverPartImages["nvme-line"] : undefined} x="431" y="110" width="420" height="300" preserveAspectRatio="xMidYMid meet" />
           </g>
         </motion.g>
 
@@ -177,7 +169,7 @@ function MachineDrawing({
             <FanTrayArt />
           </g>
           <g className="machine-real-layer">
-            <image className="machine-real-image" href={serverPartImages["container-line"]} x="315" y="353" width="420" height="260" preserveAspectRatio="xMidYMid meet" />
+            <image className="machine-real-image" href={!visualOnly || activePart === "containers" ? serverPartImages["container-line"] : undefined} x="315" y="353" width="420" height="260" preserveAspectRatio="xMidYMid meet" />
           </g>
         </motion.g>
 
@@ -191,6 +183,10 @@ function MachineDrawing({
               role="button"
               tabIndex={0}
               aria-label="聚焦网络与入口模块"
+              onPointerEnter={() => hoverFilm("network")}
+              onPointerLeave={cancelHover}
+              onFocus={() => warmFilm("network")}
+              onPointerDown={() => warmFilm("network")}
               onClick={() => onSelectCategory("network")}
               onKeyDown={(event) => handleModuleKeyDown(event, "network")}
             >
@@ -208,6 +204,10 @@ function MachineDrawing({
               role="button"
               tabIndex={0}
               aria-label="聚焦 CPU 与内存模块"
+              onPointerEnter={() => hoverFilm("hardware")}
+              onPointerLeave={cancelHover}
+              onFocus={() => warmFilm("hardware")}
+              onPointerDown={() => warmFilm("hardware")}
               onClick={() => onSelectCategory("hardware")}
               onKeyDown={(event) => handleModuleKeyDown(event, "hardware")}
             >
@@ -225,6 +225,10 @@ function MachineDrawing({
               role="button"
               tabIndex={0}
               aria-label="聚焦 NVMe 数据模块"
+              onPointerEnter={() => hoverFilm("data")}
+              onPointerLeave={cancelHover}
+              onFocus={() => warmFilm("data")}
+              onPointerDown={() => warmFilm("data")}
               onClick={() => onSelectCategory("data")}
               onKeyDown={(event) => handleModuleKeyDown(event, "data")}
             >
@@ -242,6 +246,10 @@ function MachineDrawing({
               role="button"
               tabIndex={0}
               aria-label="聚焦 GPU 与 AI 模块"
+              onPointerEnter={() => hoverFilm("agent")}
+              onPointerLeave={cancelHover}
+              onFocus={() => warmFilm("agent")}
+              onPointerDown={() => warmFilm("agent")}
               onClick={() => onSelectCategory("agent")}
               onKeyDown={(event) => handleModuleKeyDown(event, "agent")}
             >
@@ -259,6 +267,10 @@ function MachineDrawing({
               role="button"
               tabIndex={0}
               aria-label="聚焦 Docker 容器模块"
+              onPointerEnter={() => hoverFilm("containers")}
+              onPointerLeave={cancelHover}
+              onFocus={() => warmFilm("containers")}
+              onPointerDown={() => warmFilm("containers")}
               onClick={() => onSelectCategory("containers")}
               onKeyDown={(event) => handleModuleKeyDown(event, "containers")}
             >
@@ -277,11 +289,16 @@ function MachineDrawing({
   );
 }
 
+const StationaryMachine = memo(MachineDrawing);
+
 export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly = false }: ServerExplodedStoryProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const [activeCategoryId, setActiveCategoryId] = useState<ServerCategoryId>("network");
   const [selectedServiceId, setSelectedServiceId] = useState("tailscale");
   const [isExploded, setIsExploded] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [filmReady,setFilmReady]=useState(false);
+  const [leavingService, setLeavingService] = useState(false);
   const [hasFocusedModule, setHasFocusedModule] = useState(false);
   const [openedServiceId, setOpenedServiceId] = useState<string | null>(null);
 
@@ -294,79 +311,90 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
   const activeVisual = categoryVisuals[activeCategory.id];
   const returningToOverview = hasFocusedModule && !isExploded;
   const connectorFrameRef = useRef<SVGSVGElement>(null);
-  const focusImageRef = useRef<HTMLImageElement>(null);
-  const [fittedConnectors, setFittedConnectors] = useState<{ src: string; layouts: readonly ConnectorLayout[] } | null>(null);
-  const showsFocusVisual = visualOnly && isExploded && !openedService;
-  const connectorLayouts = fittedConnectors?.src === activeVisual.src ? fittedConnectors.layouts : null;
-
+  const [routes, setRoutes] = useState<ReturnType<typeof annotations>>([]);
+  const showsFocusVisual = visualOnly && isExploded;
   useEffect(() => {
-    const prefetch = () => Object.values(categoryVisuals).forEach((visual) => {
-      void loadArtworkMask(visual.src);
-      // Most part drawings are 1536 px. Decoding one on its first focus drops a few frames and the
-      // drawing pops in, so decode them while the overview is idle.
-      void loadServiceImage(visual.src).catch(() => undefined);
-    });
-    const timer = window.setTimeout(prefetch, 1200);
-    return () => window.clearTimeout(timer);
+    const idle = window.setTimeout(() => { categoryOrder.forEach(primeStill); }, 120);
+    return () => window.clearTimeout(idle);
   }, []);
-
   useEffect(() => {
-    if (!showsFocusVisual) return;
-    const frame = connectorFrameRef.current;
-    const image = focusImageRef.current;
-    if (!frame || !image) return;
-    let cancelled = false;
-    const src = activeVisual.src;
-    const fit = async () => {
-      const mask = await loadArtworkMask(src);
-      if (cancelled) return;
-      if (!mask) {
-        setFittedConnectors({ src, layouts: serviceConnectorLayouts });
-        return;
-      }
-      const box = measureArtworkBox(image, frame);
-      const stage = frame.getBoundingClientRect();
-      const cards = [...(frame.parentElement?.querySelectorAll<HTMLElement>(".server-story-module-list > li") ?? [])];
-      if (!box || !stage.width || !stage.height || !cards.length) return;
-      const placement = {
-        cardWidth: (Math.max(...cards.map((card) => card.offsetWidth)) / stage.width) * 100,
-        cardHeight: (Math.max(...cards.map((card) => card.offsetHeight)) / stage.height) * 100,
-        pixelWidth: stage.width,
-        pixelHeight: stage.height,
-      };
-      setFittedConnectors({
-        src,
-        layouts: serviceConnectorLayouts.map((layout, index) => placeConnector(layout, serviceCardSlides[index], mask, box, placement)),
-      });
+    const frame=connectorFrameRef.current;
+    if(!showsFocusVisual||!frame)return;
+    const fit=()=>{
+      const next=annotations(activeCategoryId,frame);
+      setRoutes(prev=>prev.length===next.length && prev.every((route,i)=>route.d===next[i].d) ? prev : next);
     };
-    void fit();
-    image.addEventListener("load", fit);
-    const observer = new ResizeObserver(() => void fit());
+    fit();
+    const observer=new ResizeObserver(fit);
     observer.observe(frame);
-    return () => {
-      cancelled = true;
-      image.removeEventListener("load", fit);
-      observer.disconnect();
-    };
-  }, [activeVisual.src, showsFocusVisual]);
+    frame.parentElement?.querySelectorAll(".server-story-focus-heading, .server-story-module-list, .server-story-module-list li").forEach(el=>observer.observe(el));
+    document.fonts.ready.then(()=>{ if (frame.isConnected) fit(); });
+    return ()=>observer.disconnect();
+  },[showsFocusVisual,activeCategoryId]);
 
-  const selectCategory = (category: ServerCategory) => {
+  const selectCategory = useCallback((category: ServerCategory) => {
+    primeStill(category.id);
     setHasFocusedModule(true);
     setIsExploded(true);
     setActiveCategoryId(category.id);
     setSelectedServiceId(category.services[0].id);
     setOpenedServiceId(null);
-    prefetchServiceImages(category.services.map((service) => service.id));
-  };
+  }, []);
+  const openChapter=useCallback((id: ServerCategoryId)=>{
+    const category=categories.find(item=>item.id===id);
+    if (category)selectCategory(category);
+  },[categories,selectCategory]);
+  useEffect(() => {
+    if (!showsFocusVisual) return;
+    const t = window.setTimeout(() => {
+      activeCategory.services.forEach(({id})=>primeService(id));
+    }, 880);
+    return () => window.clearTimeout(t);
+  }, [showsFocusVisual, activeCategory]);
 
+  const returnFromService = () => {
+    setFilmReady(false);
+    setLeavingService(false);
+    setOpenedServiceId(null);
+  };
+  const returnToMachine = () => {
+    setIsExploded(false);
+    setClosing(false);
+  };
+  const dismiss = () => {
+    if (!isExploded || closing || leavingService) return;
+    if (openedServiceId) {setLeavingService(true);return}
+    if (!visualOnly) {returnToMachine();return}
+    setClosing(true);
+  };
+  useEffect(()=>{
+    if (!isExploded) return;
+    const escape=(event:globalThis.KeyboardEvent)=>{
+      if(event.key==="Escape" && !event.defaultPrevented) dismiss();
+    };
+    window.addEventListener("keydown",escape);
+    return ()=>window.removeEventListener("keydown",escape);
+  },[isExploded,openedServiceId,closing,leavingService,visualOnly]);
   const handleStageClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!isExploded || !(event.target instanceof Element)) return;
-    if (event.target.closest(".server-machine-part, .server-story-focus-heading, .server-story-module-list, .server-story-service-page-copy, .server-story-service-details, button, a")) return;
-    if (openedServiceId) {
-      setOpenedServiceId(null);
-      return;
+    if (event.target.closest(".service-legend, .server-story-focus-heading, .server-story-module-list li, .server-story-service-page-copy, .server-story-service-details, button, a")) return;
+    // Hit-test the rendered silhouette, including the gap between the two cards.
+    const img=event.currentTarget.querySelector<HTMLImageElement>(".server-story-focus-visual:has(.assembly[data-phase=ready]) > img");
+    if(!openedServiceId && img?.naturalWidth) {
+      const r=img.getBoundingClientRect();
+      const x=(event.clientX-r.x)*img.naturalWidth/r.width;
+      const y=(event.clientY-r.y)*img.naturalHeight/r.height;
+      if(x>=0 && y>=0 && x<img.naturalWidth && y<img.naturalHeight) {
+        const mask=document.createElement("canvas");
+        mask.width=mask.height=1;
+        const ctx=mask.getContext("2d",{willReadFrequently:true});
+        if(ctx) {
+          ctx.drawImage(img,Math.floor(x),Math.floor(y),1,1,0,0,1,1);
+          if(ctx.getImageData(0,0,1,1).data[3]>32)return;
+        }
+      }
     }
-    setIsExploded(false);
+    dismiss();
   };
 
   return (
@@ -397,60 +425,51 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
           <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
         </header>}
 
-        <div className="server-story-visual">
-          <MachineDrawing
-            activeCategoryId={activeCategoryId}
-            isExploded={isExploded}
-            returningToOverview={returningToOverview}
+        <div className="server-story-visual" inert={visualOnly && isExploded}>
+          <StationaryMachine
+            activeCategoryId={visualOnly ? "network" : activeCategoryId}
+            isExploded={visualOnly ? false : isExploded}
+            returningToOverview={returningToOverview && !visualOnly}
             reduceMotion={reduceMotion}
             visualOnly={visualOnly}
-            onSelectCategory={(categoryId) => {
-              const category = categories.find((item) => item.id === categoryId);
-              if (category) selectCategory(category);
-            }}
+            onSelectCategory={openChapter}
           />
         </div>
 
         {visualOnly ? (
-          <AnimatePresence mode="sync">
+          <>
+            <div className="server-story-overview-copy" inert={isExploded}>
+                <div className="server-story-overview-heading">
+                  <WeightWave paused={isExploded} className="server-story-overview-wave" text="home-serve" />
+                  <h2>我的服务器</h2>
+                  <p>自己组装、自己维护，也真正承载项目与生活的 Linux 主机。</p>
+                </div>
+                <dl className="server-story-overview-facts" aria-label="服务器当前快照">
+                  {facts.map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
+            </div>
             {isExploded && openedService ? (
-              <motion.article
-                key={`service-${activeCategory.id}-${openedService.id}`}
-                className="server-story-service-page"
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <button type="button" className="server-story-service-back" onClick={() => setOpenedServiceId(null)}>
+              <ServicePassage key={openedService.id} id={openedService.id} closing={leavingService} onClosed={returnFromService}>
+                <button type="button" className="server-story-service-back" onClick={dismiss}>
                   <span aria-hidden="true">←</span>
                   返回 {activeCategory.label}
                 </button>
-                <motion.div
-                  className="server-story-service-page-image"
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.62, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <ServerServiceArt serviceId={openedService.id} name={openedService.name} />
-                </motion.div>
-                <motion.div
-                  className="server-story-service-page-copy"
-                  initial={reduceMotion ? false : { opacity: 0, x: -24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                >
+                <ServiceLeaders id={openedService.id} />
+                <div className="server-story-service-page-image">
+                  <ServiceAssembly id={openedService.id} name={openedService.name} closing={leavingService} onFilmReady={()=>setFilmReady(true)} />
+                </div>
+                <div className="server-story-service-page-copy">
                   <span>{activeCategory.shortLabel} / {openedService.kind}</span>
-                  <h2><BlurText text={openedService.name} delay={0.14} wrapWords /></h2>
+                  <h2><i aria-hidden="true" />{openedService.name}</h2>
                   <p>{openedService.description}</p>
-                </motion.div>
-                <motion.dl
-                  className="server-story-service-details"
-                  aria-label={`${openedService.name}部署详情`}
-                  initial={reduceMotion ? false : { opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                >
+                </div>
+                <dl className="server-story-service-details" aria-label={`${openedService.name}部署详情`}>
                   <div data-service-detail="connection"><dt>连接关系</dt><dd>{openedService.connection}</dd></div>
                   <div data-service-detail="deployment"><dt>部署记录</dt><dd>{openedService.deployment}</dd></div>
                   <div data-service-detail="entry">
@@ -465,81 +484,32 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                       )}
                     </dd>
                   </div>
-                </motion.dl>
-              </motion.article>
-            ) : isExploded ? (
-              <motion.div
-                key={`focus-${activeCategory.id}`}
-                className="server-story-focus-copy"
-                initial={false}
-                animate={{ opacity: 1 }}
-                // Fade the large drawing out while the camera pulls back. Removing it in one frame made
-                // the dark hatching flash, because nothing at that spot takes its place.
-                exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
-                transition={{ duration: 0 }}
-              >
-                <motion.header
-                  className="server-story-focus-heading"
-                  initial={reduceMotion ? false : { opacity: 0, x: -24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.56, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <h2><BlurText text={activeCategory.label} delay={0.2} wrapWords /></h2>
+                </dl>
+              </ServicePassage>
+            ) : null}
+            {isExploded ? (
+              <div key={`focus-${activeCategory.id}`} className="server-story-focus-copy" data-part={activeCategory.id}
+                inert={!!openedService}>
+                <header className="server-story-focus-heading">
+                  <span className="server-module-key"><i aria-hidden="true" />{activeCategory.shortLabel}</span>
+                  <h2>{activeCategory.label}</h2>
                   <p>{activeCategory.description}</p>
-                </motion.header>
+                </header>
+                <div className="server-story-focus-visual">
+                  <img src={activeVisual.src} alt={activeVisual.alt} />
+                  <AssemblyMotion part={activeCategory.id} closing={closing} onClosed={returnToMachine} suspended={filmReady && !!openedService && !leavingService} />
+                </div>
 
-                {/* Fade only. Scaling the drawing while it fades in resampled its dense heatsink
-                    hatching every frame, and the dark areas shimmered with moiré. The camera
-                    behind it still zooms in. */}
-                <motion.div
-                  className="server-story-focus-visual"
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.58, delay: 0, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <img ref={focusImageRef} src={activeVisual.src} alt={activeVisual.alt} />
-                </motion.div>
-
-                <svg ref={connectorFrameRef} className="server-story-service-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  {connectorLayouts && activeCategory.services.map((service, index) => {
-                    const connector = connectorLayouts[index];
+                <svg ref={connectorFrameRef} className="server-story-service-connectors" aria-hidden="true">
+                  {routes.length === 5 && activeCategory.services.map((service, index) => {
+                    const {ax, ay, bx, by, d} = routes[index];
                     return (
-                      <g key={service.id}>
-                        {connector.segments.map(([x1, y1, x2, y2], segmentIndex) => (
-                          <motion.line
-                            key={segmentIndex}
-                            x1={x1}
-                            y1={y1}
-                            initial={reduceMotion ? false : { x2: x1, y2: y1, opacity: 0 }}
-                            animate={{ x2, y2, opacity: 1 }}
-                            transition={reduceMotion
-                              ? { duration: 0 }
-                              : { duration: 0.16, delay: 0.12 + segmentIndex * 0.12, ease: [0.4, 0, 0.2, 1] }}
-                          />
-                        ))}
-                        {connector.anchor ? (
-                          // Zero-length round-capped strokes stay circular under preserveAspectRatio="none".
-                          <motion.g
-                            className="server-story-connector-anchor"
-                            initial={reduceMotion ? false : { opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: 0.1 }}
-                          >
-                            <line className="server-story-connector-anchor-ring" x1={connector.anchor[0]} y1={connector.anchor[1]} x2={connector.anchor[0]} y2={connector.anchor[1]} />
-                            <line className="server-story-connector-anchor-core" x1={connector.anchor[0]} y1={connector.anchor[1]} x2={connector.anchor[0]} y2={connector.anchor[1]} />
-                          </motion.g>
-                        ) : null}
-                        <motion.circle
-                          cx={connector.endX}
-                          cy={connector.endY}
-                          r="0.3"
-                          initial={reduceMotion ? false : { opacity: 0, scale: 0 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={reduceMotion
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 430, damping: 24, delay: 0.46 }}
-                          style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                        />
+                      <g key={service.id} data-route={service.id}>
+                        <path d={d} pathLength="1" />
+                        <circle className="server-pin" cx={ax} cy={ay} r="4" />
+                        <circle className="server-pin-dot" cx={ax} cy={ay} r="1.4" />
+                        <circle className="route-signal" r="3" style={{offsetPath:'path("'+d+'")'}} />
+                        <rect x={bx - 2.5} y={by - 2.5} width="5" height="5" />
                       </g>
                     );
                   })}
@@ -547,15 +517,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
 
                 <ul className="server-story-module-list" aria-label={`${activeCategory.label}模块`}>
                   {activeCategory.services.map((service, index) => (
-                    <motion.li
-                      key={service.id}
-                      style={connectorLayouts ? { left: `${connectorLayouts[index].endX}%`, top: `${connectorLayouts[index].endY}%` } : undefined}
-                      initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={reduceMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 320, damping: 25, delay: 0.46 }}
-                    >
+                    <li key={service.id} data-service={service.id}>
                       <button
                         type="button"
                         onClick={() => {
@@ -563,9 +525,9 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                           setOpenedServiceId(service.id);
                         }}
                         aria-label={`查看 ${service.name} 介绍`}
-                        onPointerEnter={() => prefetchServiceImage(service.id)}
-                        onFocus={() => prefetchServiceImage(service.id)}
-                        onTouchStart={() => prefetchServiceImage(service.id)}
+                        onPointerEnter={() => warmService(service.id)}
+                        onFocus={() => warmService(service.id)}
+                        onTouchStart={() => warmService(service.id)}
                       >
                         <span className="server-story-module-index">{String(index + 1).padStart(2, "0")}</span>
                         <span className="server-story-module-copy">
@@ -577,38 +539,12 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                         </span>
                         <span className="server-story-module-arrow" aria-hidden="true">↗</span>
                       </button>
-                    </motion.li>
+                    </li>
                   ))}
                 </ul>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="overview"
-                className="server-story-overview-copy"
-                initial={reduceMotion ? false : { opacity: 0, y: returningToOverview ? 10 : 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? undefined : { opacity: 0, y: 18, transition: { duration: 0.22, delay: 0 } }}
-                transition={reduceMotion
-                  ? { duration: 0 }
-                  : { duration: returningToOverview ? 0.42 : 0.58, delay: returningToOverview ? 0.12 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="server-story-overview-heading">
-                  <WeightWave className="server-story-overview-wave" text="home-serve" />
-                  <h2>{returningToOverview ? "我的服务器" : <BlurText text="我的服务器" delay={0.18} />}</h2>
-                  <p>自己组装、自己维护，也真正承载项目与生活的 Linux 主机。</p>
-                </div>
-                <dl className="server-story-overview-facts" aria-label="服务器当前快照">
-                  {facts.map((fact) => (
-                    <div key={fact.label}>
-                      <dt>{fact.label}</dt>
-                      <dd>{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         {visualOnly ? null : <aside className="server-story-panel" aria-live="polite">

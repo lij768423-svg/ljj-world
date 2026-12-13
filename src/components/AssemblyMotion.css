@@ -1,0 +1,62 @@
+/* The original machine remains mounted under the motion plane for both directions. */
+.server-story.is-visual-only .server-story-stage > .server-story-visual {
+  transform-origin: 55% 50%;
+  transition:none;
+}
+.server-story[data-story-exploded=true] .server-story-visual,
+.server-story[data-story-exploded=true] .server-story-visual * {pointer-events:none!important}
+.server-story[data-story-exploded=true] .server-story-overview-copy {opacity:0}
+.server-story .assembly,.server-mobile-story .assembly {
+  display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;
+}
+:is(.server-story,.server-mobile-story) .assembly [data-piece] {
+  position:absolute;display:block;max-width:none;max-height:none;pointer-events:none;
+  will-change:transform;backface-visibility:hidden;object-fit:fill;inset:0 auto auto 0;margin:0;padding:0;transform-origin:center;
+  filter:none;animation:none;transition:none;user-select:none;mix-blend-mode:normal;
+}
+.server-story .server-story-focus-copy .server-story-service-connectors path {
+  stroke-dasharray:1 1;stroke-dashoffset:var(--ink,-1);animation:none;transition:none;
+}
+.server-story .server-story-focus-copy .server-story-service-connectors circle {opacity:var(--pin,0);animation:none}
+.server-story .server-story-focus-copy .server-story-service-connectors rect {opacity:var(--tip,0)}
+.server-story .server-story-focus-copy .server-story-service-connectors,
+.server-story .server-story-focus-copy .server-story-module-list {visibility:hidden}
+.server-story .server-story-focus-copy .server-story-focus-heading {opacity:0}
+.server-story .server-story-focus-copy .server-story-focus-visual > img,
+.server-mobile-story .server-mobile-visual > img {opacity:0;transition:none;animation:none}
+.server-story .server-story-module-list li button {cursor:pointer}
+
+:is(.server-story,.server-mobile-story) .assembly .assembly-shadow {
+  position:absolute;display:block;left:var(--film-x);top:calc(var(--film-y) + var(--film-side) * .015);
+  width:var(--film-side);height:var(--film-side);max-width:none;max-height:none;
+  object-fit:fill;opacity:0;pointer-events:none;filter:none;transition:none;
+}
+
+.server-story .server-story-focus-copy .server-story-service-connectors .route-signal {
+  opacity:0; fill:var(--mark);stroke:var(--paper);stroke-width:1.25px;pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .server-story .server-story-focus-copy:has(.assembly[data-phase="ready"]):has(.server-story-module-list > li:nth-child(1) :is(button:hover,button:focus-visible)) [data-route]:nth-child(1) .route-signal,
+  .server-story .server-story-focus-copy:has(.assembly[data-phase="ready"]):has(.server-story-module-list > li:nth-child(2) :is(button:hover,button:focus-visible)) [data-route]:nth-child(2) .route-signal,
+  .server-story .server-story-focus-copy:has(.assembly[data-phase="ready"]):has(.server-story-module-list > li:nth-child(3) :is(button:hover,button:focus-visible)) [data-route]:nth-child(3) .route-signal,
+  .server-story .server-story-focus-copy:has(.assembly[data-phase="ready"]):has(.server-story-module-list > li:nth-child(4) :is(button:hover,button:focus-visible)) [data-route]:nth-child(4) .route-signal,
+  .server-story .server-story-focus-copy:has(.assembly[data-phase="ready"]):has(.server-story-module-list > li:nth-child(5) :is(button:hover,button:focus-visible)) [data-route]:nth-child(5) .route-signal {
+    animation:route-signal-pass .72s cubic-bezier(.3,.04,.2,1) both;
+  }
+}
+@keyframes route-signal-pass {
+  0% {opacity:0;offset-distance:0%}
+  10%,78% {opacity:1}
+  100% {opacity:0;offset-distance:100%}
+}
+
+/* The SVG stays registered behind the film. Freeze its moving traces at
+   their exact phase while the machine dissolves. */
+.server-story.is-visual-only[data-story-exploded=true] :is(.server-story-visual,.scene-line-ornaments) *,
+.mobile-flight:not([data-flight=overview]) .mobile-home-layer * {
+  animation-play-state:paused !important;
+}
+.server-story.is-visual-only :is(.server-story-visual,.server-story-overview-copy,.scene-line-ornaments) {
+  will-change:opacity;
+}
+.server-story .assembly, .server-mobile-story .assembly {contain:layout style}

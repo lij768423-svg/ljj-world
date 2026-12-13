@@ -3260,7 +3260,7 @@ code {
   transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), color 320ms ease, filter 320ms ease;
 }
 
-.server-story.is-visual-only[data-story-exploded="false"] .server-machine-part {
+.server-story.is-visual-only .server-machine-part {
   opacity: 0.94;
 }
 
@@ -3269,31 +3269,6 @@ code {
 .server-story.is-visual-only .machine-axis,
 .server-story.is-visual-only .machine-rotor-disc {
   transition: opacity 360ms ease;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .machine-grid-surface,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-orbit,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-axis,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-rotor-disc {
-  opacity: 0;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .server-machine-part {
-  opacity: 0;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .server-machine-part.is-active {
-  pointer-events: all;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="network"] .server-machine-nic,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="hardware"] .server-machine-cpu,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="agent"] .server-machine-gpu,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="data"] .server-machine-storage,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans {
-  color: var(--accent);
-  opacity: 1;
-  filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--accent) 18%, transparent));
 }
 
 .machine-wire {
@@ -3316,7 +3291,7 @@ code {
 }
 
 html[data-theme="dark"] .machine-real-image {
-  filter: invert(1) brightness(0.96) contrast(1.04) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
+  filter: brightness(0.96) contrast(1.04) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
 }
 
 .machine-real-layer {
@@ -3325,69 +3300,53 @@ html[data-theme="dark"] .machine-real-image {
   will-change: transform;
 }
 
-.server-story.is-visual-only[data-story-exploded="true"] .server-machine-part.is-active .machine-wire,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-wire {
-  opacity: 0.035;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 42%, transparent));
-}
-
 /* The focus view draws the part as a centred <img>. The in-machine copy only ever showed while the
    camera pulled back, at a different size and position, so the drawing jumped for a frame. */
 .server-story.is-visual-only .machine-real-layer {
   display: none;
 }
 
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="network"] .server-machine-nic .machine-real-image,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="hardware"] .server-machine-cpu .machine-real-image,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="agent"] .server-machine-gpu .machine-real-image,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="data"] .server-machine-storage .machine-real-image,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-real-image {
-  opacity: 1;
-  transform: scale(1);
-  clip-path: inset(0 0 0 0);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-group {
-    animation: server-line-family-enter 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: server-line-family-enter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-backdrop { animation-delay: 0ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-shell { animation-delay: 140ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-board { animation-delay: 300ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-cpu .machine-load-component { animation-delay: 470ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-ram .machine-load-component { animation-delay: 550ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-nic .machine-load-component { animation-delay: 630ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-gpu .machine-load-component { animation-delay: 710ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-storage .machine-load-component { animation-delay: 790ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-fans .machine-load-component { animation-delay: 870ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot { animation-delay: 1080ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(2) { animation-delay: 1140ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(3) { animation-delay: 1200ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(4) { animation-delay: 1260ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(5) { animation-delay: 1320ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-shell { animation-delay: 12ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-board { animation-delay: 28ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-cpu .machine-load-component { animation-delay: 44ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-ram .machine-load-component { animation-delay: 55ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-nic .machine-load-component { animation-delay: 66ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-gpu .machine-load-component { animation-delay: 77ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-storage .machine-load-component { animation-delay: 88ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-fans .machine-load-component { animation-delay: 99ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot { animation-delay: 96ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(2) { animation-delay: 108ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(3) { animation-delay: 120ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(4) { animation-delay: 132ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .machine-load-hotspot:nth-child(5) { animation-delay: 144ms; }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-orbit-a {
+  .server-story.is-visual-only .machine-orbit-a {
     animation: server-orbit-flow 18s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-orbit-b {
+  .server-story.is-visual-only .machine-orbit-b {
     animation: server-orbit-flow 14s linear infinite reverse;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-rotor-disc {
+  .server-story.is-visual-only .machine-rotor-disc {
     animation: server-disc-spin 36s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-panel-flow {
+  .server-story.is-visual-only .machine-panel-flow {
     animation: server-chassis-flow 2.8s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-fan-rotor {
+  .server-story.is-visual-only .machine-fan-rotor {
     animation: server-fan-spin 6s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-fan.is-reverse .machine-fan-rotor {
+  .server-story.is-visual-only .machine-fan.is-reverse .machine-fan-rotor {
     animation-direction: reverse;
   }
 
@@ -3395,80 +3354,58 @@ html[data-theme="dark"] .machine-real-image {
   .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-part .machine-wire rect,
   .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-part .machine-wire circle {
     stroke-dasharray: 1600;
-    animation: server-line-draw 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: server-line-draw 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-cpu .machine-wire > * { animation-delay: 470ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-ram .machine-wire > * { animation-delay: 550ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-nic .machine-wire > * { animation-delay: 630ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-gpu .machine-wire > * { animation-delay: 710ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-storage .machine-wire > * { animation-delay: 790ms; }
-  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-fans .machine-wire > * { animation-delay: 870ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-cpu .machine-wire > * { animation-delay: 44ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-ram .machine-wire > * { animation-delay: 55ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-nic .machine-wire > * { animation-delay: 66ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-gpu .machine-wire > * { animation-delay: 77ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-storage .machine-wire > * { animation-delay: 88ms; }
+  .server-story.is-visual-only[data-story-overview-entry="initial"][data-story-exploded="false"] .server-machine-fans .machine-wire > * { animation-delay: 99ms; }
 
-  .server-story.is-visual-only[data-story-overview-entry="return"][data-story-exploded="false"] .machine-module-hotspots.is-returning {
-    animation: server-overview-controls-return 180ms 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  .server-story.is-visual-only .server-machine-fans .machine-fan-rotor {
+    animation: server-fan-spin 4.8s linear .36s infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .server-machine-fans .machine-fan-rotor {
-    animation: server-fan-spin 4.8s linear 1.7s infinite;
-  }
-
-  .server-story.is-visual-only[data-story-exploded="false"] .server-machine-fans .machine-fan.is-reverse .machine-fan-rotor {
+  .server-story.is-visual-only .server-machine-fans .machine-fan.is-reverse .machine-fan-rotor {
     animation-direction: reverse;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-flow {
+  .server-story.is-visual-only .machine-flow {
     animation: server-signal-flow 1.45s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-trace-a {
+  .server-story.is-visual-only .machine-trace-a {
     animation: server-trace-flow 3.8s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-trace-b {
+  .server-story.is-visual-only .machine-trace-b {
     animation: server-trace-flow 3.1s linear infinite reverse;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-scan-line {
+  .server-story.is-visual-only .machine-scan-line {
     animation: server-board-scan 5.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-board-nodes circle {
+  .server-story.is-visual-only .machine-board-nodes circle {
     animation: server-node-pulse 2.8s ease-in-out infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-board-nodes circle:nth-child(2) { animation-delay: 420ms; }
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-board-nodes circle:nth-child(3) { animation-delay: 840ms; }
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-board-nodes circle:nth-child(4) { animation-delay: 1260ms; }
+  .server-story.is-visual-only .machine-board-nodes circle:nth-child(2) { animation-delay: 420ms; }
+  .server-story.is-visual-only .machine-board-nodes circle:nth-child(3) { animation-delay: 840ms; }
+  .server-story.is-visual-only .machine-board-nodes circle:nth-child(4) { animation-delay: 1260ms; }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-module-leader {
+  .server-story.is-visual-only .machine-module-leader {
     animation: server-label-flow 2.2s linear infinite;
   }
 
-  .server-story.is-visual-only[data-story-exploded="false"] .machine-module-marker {
+  .server-story.is-visual-only .machine-module-marker {
     animation: server-marker-pulse 2.8s ease-in-out infinite;
     transform-box: fill-box;
     transform-origin: center;
   }
 
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .server-machine-part.is-active .machine-component-fill,
-.server-story.is-visual-only[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-fan-deck {
-  fill: color-mix(in srgb, var(--accent-soft) 74%, var(--surface-raised));
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .machine-orbit,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-flow,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-fan-rotor,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-rotor-disc,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-panel-flow,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-trace,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-scan-line,
-.server-story.is-visual-only[data-story-exploded="true"] .machine-module-leader {
-  animation: none;
 }
 
 .server-story.is-visual-only .server-story-stage::before {
@@ -3694,22 +3631,132 @@ html[data-theme="dark"] .machine-real-image {
   pointer-events: none;
 }
 
-.server-story-service-connectors path,
-.server-story-service-connectors line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 24%, transparent));
-  vector-effect: non-scaling-stroke;
+/* Keep the drafting grid independent from the unscaled SVG leaders. */
+.server-story.is-visual-only .server-story-stage,
+.server-mobile-story {
+  --mark: #c51221;
+  --steel: #151515;
+  --hair: #ce2832;
+  --paper: #f8f8f7;
+  --accent: var(--mark);
+  --fine-line: rgb(0 0 0 / .038);
+  --major-line: rgb(0 0 0 / .061);
 }
-
-.server-story-service-connectors circle {
-  fill: var(--accent);
-  stroke: var(--bg);
+:root[data-theme="dark"] .server-story.is-visual-only .server-story-stage,
+:root[data-theme="dark"] .server-mobile-story {
+  --mark: #ff4653;
+  --steel: #f7f7f7;
+  --hair: #ff515b;
+  --paper: #131313;
+  --fine-line: rgb(255 255 255 / .046);
+  --major-line: rgb(255 255 255 / .07);
+}
+.server-story.is-visual-only .server-story-stage,
+.server-mobile-story .server-mobile-visual {
+  background:
+    linear-gradient(to right, var(--major-line) 1px, transparent 1px) 0 0 / 200px 200px,
+    linear-gradient(to bottom, var(--major-line) 1px, transparent 1px) 0 0 / 200px 200px,
+    linear-gradient(to right, var(--fine-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(to bottom, var(--fine-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--paper);
+}
+.server-story[data-story-exploded="true"] .server-story-visual,
+.server-story[data-story-exploded="true"] .scene-line-ornaments {
+  opacity: 0;
+  transition: none;
+}
+.server-story .server-story-service-connectors { z-index: 7; }
+.server-story .server-story-focus-visual {
+  filter: drop-shadow(0 14px 12px rgb(0 0 0 / .11)) drop-shadow(0 3px 2px rgb(0 0 0 / .05));
+}
+.server-story .server-story-focus-visual img { min-width: 0; min-height: 0; }
+.server-story .server-story-focus-heading h2 { color: var(--steel); letter-spacing: -.036em; line-height: 1.06; }
+.server-story .server-story-focus-heading p { max-width: 30ch; }
+.server-module-key {
+  color: var(--mark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 650 11px var(--mono);
+  letter-spacing: .11em;
+  margin-bottom: 18px;
+}
+.server-module-key i {
+  display: inline-block; width: 16px; height: 11px; transform: skewX(-16deg);
+  background: repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 6px);
+}
+.server-story-service-connectors g { color: var(--hair); transition: color .18s ease; }
+.server-story-service-connectors path {
+  stroke: currentColor;
   stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+  shape-rendering: geometricPrecision;
+  fill: none;
 }
+.server-story-service-connectors .server-pin { fill: var(--paper); stroke: var(--mark); stroke-width: 1.35; }
+.server-story-service-connectors .server-pin-dot,
+.server-story-service-connectors rect { fill: var(--mark); }
+@media (prefers-reduced-motion: no-preference) {
+  .server-story-service-connectors path { stroke-dasharray: 1; animation: server-route-in .4s .04s cubic-bezier(.3,.4,.27,1) both; }
+  .server-story-service-connectors circle { animation: server-pin-in .18s .34s both; }
+}
+@keyframes server-route-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes server-pin-in { from { opacity: 0; } to { opacity: 1; } }
+.server-story .server-story-module-list li {
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--steel) 35%, transparent);
+  clip-path: none;
+  width: min(242px, 17.5vw);
+  transition: border-color .18s ease;
+}
+.server-story .server-story-module-list li:has(button:is(:hover,:focus-visible)) { border-color: var(--mark); }
+.server-story .server-story-module-list button {
+  min-height: 70px;
+  gap: 8px;
+  grid-template-columns: 19px minmax(0, 1fr) 13px;
+  padding: 12px 9px 10px;
+  align-items: baseline;
+  color: var(--steel);
+}
+.server-story .server-story-module-list button:is(:hover,:focus-visible) { translate: none; }
+.server-story .server-story-module-list button:is(:hover,:focus-visible) strong { color: var(--mark); }
+.server-story .server-story-module-list button:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+.server-story .server-story-module-list strong {
+  font-family: var(--display);
+  font-size: clamp(.88rem, 1.11vw, 1.08rem);
+  font-weight: 680;
+  letter-spacing: -.018em;
+  color: var(--steel);
+}
+.server-story .server-story-module-list em,
+.server-story .server-story-module-index,
+.server-story .server-story-module-arrow { color: var(--mark); margin: 0; }
+.server-story .server-story-module-list small {
+  font-family: "Geist Variable", system-ui, sans-serif;
+  font-size: .76rem;
+  margin-top: 6px;
+  line-height: 1.38;
+  color: color-mix(in srgb, var(--steel) 78%, var(--paper));
+}
+.server-story .server-story-module-copy > span { display: grid; gap: 4px; }
+@media (max-width: 970px), (max-height: 650px) {
+  .server-story .server-story-module-list small { display: none; }
+}
+@media (max-width: 1160px), (max-height: 720px) {
+  .server-story .server-story-module-list small { font-size: .68rem; line-height: 1.26; }
+  .server-story .server-story-module-list li { width: min(216px, 18vw); }
+  .server-story .server-story-module-list button { grid-template-columns: minmax(0,1fr) 12px; min-height: 58px; padding: 10px 6px; gap: 4px; }
+  .server-story .server-story-module-index { display: none; }
+  .server-story .server-story-focus-heading p { font-size: .8rem; margin-top: 12px; }
+  .server-story .server-story-focus-heading h2 { font-size: clamp(22px, 2.7vw, 32px); }
+  .server-module-key { margin-bottom: 10px; }
+}
+.server-story-focus-copy:has(li:nth-child(1) button:is(:hover,:focus-visible)) [data-route]:nth-child(1) { color: var(--mark); }
+.server-story-focus-copy:has(li:nth-child(2) button:is(:hover,:focus-visible)) [data-route]:nth-child(2) { color: var(--mark); }
+.server-story-focus-copy:has(li:nth-child(3) button:is(:hover,:focus-visible)) [data-route]:nth-child(3) { color: var(--mark); }
+.server-story-focus-copy:has(li:nth-child(4) button:is(:hover,:focus-visible)) [data-route]:nth-child(4) { color: var(--mark); }
+.server-story-focus-copy:has(li:nth-child(5) button:is(:hover,:focus-visible)) [data-route]:nth-child(5) { color: var(--mark); }
 
 .server-story-module-list {
   position: absolute;
@@ -4162,14 +4209,14 @@ html[data-language-transitioning="true"] .server-story-module-list small {
 }
 
 .server-machine-part.is-active,
-.server-story[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans {
+.server-story:not(.is-visual-only)[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans {
   color: var(--text);
   opacity: 1;
   filter: drop-shadow(0 9px 18px color-mix(in srgb, var(--accent) 12%, transparent));
 }
 
 .server-machine-part.is-active .machine-component-fill,
-.server-story[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-fan-deck {
+.server-story:not(.is-visual-only)[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-fan-deck {
   fill: color-mix(in srgb, var(--accent-soft) 62%, var(--surface-raised));
   stroke: var(--accent);
 }
@@ -4465,11 +4512,6 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   }
 }
 
-@keyframes server-overview-controls-return {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @keyframes server-real-float {
   0%, 100% {
     transform: translateY(0) rotate(-0.25deg);
@@ -4480,10 +4522,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .server-story.is-visual-only[data-story-exploded="true"] .server-machine-part.is-active .machine-component-fill,
-  .server-story.is-visual-only[data-story-exploded="true"][data-story-stage="containers"] .server-machine-fans .machine-fan-deck {
-    animation: server-component-scan 2.6s ease-in-out infinite;
-  }
+
 }
 
 @keyframes server-component-scan {
@@ -13294,7 +13333,7 @@ body:has(.about-page) {
     padding: 13px 11px;
   }
 
-  /* Mobile server: category switcher, line-art focus, service rows, then full details. */
+  /* Mobile server: category switcher, product illustration, service rows, then full details. */
   .server-story.is-visual-only,
   .route-main.is-systems-route .server-three-loading {
     display: none;
@@ -13303,11 +13342,7 @@ body:has(.about-page) {
   .server-mobile-story {
     display: block;
     min-height: calc(100svh - 64px);
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--line) 34%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--line) 34%, transparent) 1px, transparent 1px);
-    background-size: 40px 40px;
+    background: var(--bg);
   }
 
   .server-mobile-shell {
@@ -13442,46 +13477,20 @@ body:has(.about-page) {
   .server-mobile-visual {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 0.82;
+    aspect-ratio: 1 / .9;
     margin: 0;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border-block: 1px solid var(--line-strong);
-    background: color-mix(in srgb, var(--surface-raised) 74%, transparent);
-  }
-
-  .server-mobile-visual::before,
-  .server-mobile-visual::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-  }
-
-  .server-mobile-visual::before {
-    inset: 16px;
-    border: 1px dashed color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-
-  .server-mobile-visual::after {
-    width: 42%;
-    aspect-ratio: 1;
-    border: 1px solid color-mix(in srgb, var(--line-strong) 54%, transparent);
-    border-radius: 50%;
+    border-block: 1px solid var(--line);
+    background: radial-gradient(ellipse, var(--bg) 10%, transparent 76%),
+      radial-gradient(circle, color-mix(in srgb, var(--text) 13%, transparent) .75px, transparent 1px) center / 20px 20px;
   }
 
   .server-mobile-visual img {
-    position: relative;
-    z-index: 1;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    padding: 22px;
     object-fit: contain;
-  }
-
-  :root[data-theme="dark"] .server-mobile-visual img {
-    filter: invert(1) contrast(0.92);
-    mix-blend-mode: screen;
+    filter: drop-shadow(0 10px 9px rgb(0 0 0 / .12));
   }
 
   .server-mobile-category-copy {

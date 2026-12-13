@@ -1,0 +1,240 @@
+@media (max-width: 767px) {
+  /* Let the viewport own scrolling so the sticky chapter switcher works below the masthead. */
+  body.systems-page:not(.menu-is-open):has(.mobile-flight) { overflow-y: visible; }
+  .mobile-flight .server-mobile-services > ul button,
+  .mobile-flight .server-mobile-service-detail { scroll-margin-top: calc(70px + var(--nav-height, 64px)); }
+  .flight-preview .mobile-flight .server-mobile-categories { top: 68px; }
+  @media (max-width: 600px) {
+    .flight-preview .mobile-flight .server-mobile-categories { top: 56px; }
+  }
+
+  /* Keep the home composition mounted at the same coordinates. Only the
+     chapter strip moves between the intro and its sticky reading position. */
+  .mobile-flight .server-mobile-shell {
+    position: relative;
+    padding-top: 0;
+    --reveal: var(--home-opacity, 0);
+    overflow-anchor: none;
+  }
+
+  .mobile-flight:is([data-flight="overview"]) .server-mobile-shell { --reveal: 1; }
+  .mobile-flight[data-switching] .server-mobile-shell { --reveal: 0; }
+  .mobile-flight .server-mobile-header {
+    padding-block: clamp(20px, 3svh, 36px) 21px;
+  }
+
+  .mobile-flight .server-mobile-header,
+  .mobile-flight .mobile-home-layer { opacity: var(--reveal); }
+  .mobile-flight:not([data-flight="overview"]) :is(.server-mobile-header, .mobile-home-layer) {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .mobile-flight:not([data-flight="overview"]) .mobile-home-layer {
+    top: calc(var(--intro-height) + var(--nav-height));
+  }
+  .mobile-flight:not([data-flight="overview"]) .server-mobile-categories {
+    transform: translateY(calc(var(--reveal) * var(--intro-height)));
+  }
+  .mobile-flight .server-mobile-category:has(> figure) { z-index: 2; }
+  .mobile-flight .server-mobile-category > figure.server-mobile-visual {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--line) calc((1 - var(--reveal)) * 100%), transparent);
+    isolation: isolate;
+  }
+  .mobile-flight .server-mobile-category > figure.server-mobile-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: calc(1 - var(--reveal));
+    background:
+      linear-gradient(to right, var(--major-line) 1px, transparent 1px) 0 0 / 200px 200px,
+      linear-gradient(to bottom, var(--major-line) 1px, transparent 1px) 0 0 / 200px 200px,
+      linear-gradient(to right, var(--fine-line) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(to bottom, var(--fine-line) 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--paper);
+  }
+
+  .mobile-flight .server-mobile-header h1 {
+    font-size: clamp(2.3rem, 11vw, 3.55rem);
+    letter-spacing: -.046em;
+  }
+
+  .mobile-flight .server-mobile-intro {
+    margin-top: 14px;
+    line-height: 1.45;
+  }
+
+  .mobile-flight .server-mobile-categories { margin-top: 0; }
+  .mobile-flight .server-mobile-categories button.is-active {
+    background: color-mix(in srgb, var(--text) calc((1 - var(--reveal)) * 100%), transparent);
+    color: color-mix(in srgb, var(--muted) calc(var(--reveal) * 100%), var(--bg));
+    box-shadow: inset 0 3px 0 color-mix(in srgb, var(--accent) calc((1 - var(--reveal)) * 100%), transparent);
+  }
+  .mobile-flight .server-mobile-categories button > span:last-child {
+    font-size: clamp(7.6px, 2.13vw, 10px);
+  }
+
+  .mobile-flight .mobile-overview {
+    /* The wide SVG is cropped, never scrollable. Focusing an outer hotspot
+       must not leave a horizontal offset when the same node reappears. */
+    overflow: hidden;
+    overflow: clip;
+    aspect-ratio: 1 / .99;
+    isolation: isolate;
+    border-top: 0;
+  }
+
+  /* The desktop SVG has wide margins outside its actual x=198…834 content. */
+  .mobile-flight .mobile-machine-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -51.6% -53.5%;
+    width: 146%;
+    aspect-ratio: 1000 / 640;
+  }
+
+  .mobile-flight .mobile-machine-frame :is(.server-machine-camera, .mobile-machine-tags) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none !important;
+  }
+
+  .mobile-flight .mobile-machine-frame .server-machine text,
+  .mobile-flight .mobile-machine-frame .machine-real-layer { display: none; }
+
+  .mobile-flight .mobile-machine-frame .machine-module-action {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(1.95);
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 1px;
+  }
+
+  .mobile-flight .mobile-machine-frame .machine-module-accent {
+    transform: translateY(-14px);
+    stroke-width: 2px;
+  }
+
+  .mobile-flight .mobile-machine-frame .machine-module-hotspot:first-child .machine-module-accent {
+    transform: translateY(-12px);
+  }
+
+  .mobile-flight .mobile-machine-frame .machine-module-hotspot:is(:focus-visible, :active) .machine-module-action {
+    stroke: var(--accent);
+    stroke-width: 2px;
+  }
+
+  .mobile-flight .mobile-machine-tags {
+    pointer-events: none;
+    fill: var(--steel);
+    font: 710 19px var(--mono);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .mobile-flight .server-mobile-facts { margin-top: 22px; }
+  .mobile-flight .server-facts-captured { color: var(--muted); font: 10px var(--mono); }
+
+  .mobile-flight .server-mobile-category .server-mobile-visual:has(.assembly) {
+    min-height: 360px;
+    height: clamp(360px, calc(99vw + 156px), calc(100svh - 136px));
+    margin: 0;
+  }
+
+  .mobile-flight .server-mobile-category .server-mobile-category-copy > :is(span, h2, p) {
+    pointer-events: auto;
+    width: fit-content;
+  }
+
+  .mobile-flight .server-mobile-category .server-mobile-category-copy h2 {
+    max-width: calc(100vw - 104px);
+    font-size: clamp(19px, 5.45vw, 34px);
+    text-wrap: balance;
+  }
+
+  .mobile-flight .mobile-machine-back {
+    position: absolute;
+    z-index: 5;
+    top: 4px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 58px;
+    gap: 6px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--steel);
+    font: 620 12px var(--mono);
+    cursor: pointer;
+  }
+
+  .mobile-flight .mobile-machine-back > span { color: var(--mark); font-size: 18px; }
+  /* Keep the top edge free while the first parts pass through the title. */
+  .mobile-flight .server-mobile-category:has(.assembly[data-phase="arriving"]) :is(.server-mobile-category-copy, .mobile-machine-back),
+  .mobile-flight[data-flight="closing"] :is(.server-mobile-category-copy, .mobile-machine-back, .server-mobile-services) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* One in-flow panel owns layout, scroll position and keyboard targets.
+     Its predecessor stays underneath until the incoming textures decode. */
+  .mobile-service-panels { position: relative; display: flow-root; }
+  .mobile-service-panels > article { position: relative; z-index: 1; }
+  .mobile-service-panels > article[inert] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    border-color: transparent;
+    pointer-events: none;
+  }
+  .mobile-service-panels > article[inert] .service-legend { visibility: hidden; }
+  .mobile-service-panels > article[inert] > :not(.service-figure) {
+    animation: mobile-copy-out .13s ease-in both;
+  }
+  @keyframes mobile-copy-out { to { opacity: 0; transform: translateY(-8px); } }
+  .mobile-service-panels .service-figure {
+    transition: opacity .32s .04s ease-in-out, transform .36s cubic-bezier(.32,0,.3,1);
+  }
+  .mobile-service-panels > article[data-receding=true] .service-figure {
+    transform: translateY(-10px) scale(.93);
+    opacity: 0;
+  }
+
+  .mobile-flight .server-mobile-service-detail > span { display: inline-block; }
+  .mobile-flight .server-mobile-services > ul button { position: relative; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-flight .mobile-service-stroke {
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--mark);
+      transform-origin: left;
+      pointer-events: none;
+      animation: mobile-service-trace .42s cubic-bezier(.23,.71,.26,1) both;
+    }
+    @keyframes mobile-service-trace {
+      from { transform: scaleX(0); opacity: 1; }
+      66% { transform: scaleX(1); opacity: 1; }
+      to { transform: scaleX(1); opacity: 0; }
+    }
+    .mobile-flight .server-mobile-service-mark { transition: transform .22s ease; }
+    .mobile-flight .is-active .server-mobile-service-mark { transform: rotate(90deg); }
+
+    .mobile-flight :is(.server-mobile-category-copy, .mobile-machine-back, .server-mobile-services) {
+      transition: opacity .14s ease;
+    }
+  }
+}

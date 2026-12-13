@@ -1,0 +1,113 @@
+.server-story .server-story-service-page .server-story-service-page-image {
+  width:min(55vw, 94dvh, 1600px);height:94%;left:52%;filter:none;
+}
+.service-figure {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;width:100%;height:100%;pointer-events:none;
+}
+.service-figure .service-model {
+  position:relative;width:100%;aspect-ratio:1;flex:0 1 auto;min-height:0;max-height:100%;
+}
+.service-figure .service-model > .service-art {
+  display:block;position:absolute;left:var(--film-x);top:var(--film-y);
+  width:var(--film-side);height:var(--film-side);opacity:0;
+  filter:drop-shadow(0 14px 13px rgb(0 0 0 / .11));
+}
+.server-story .service-model .assembly {overflow:visible}
+.service-legend {
+  position:relative;z-index:3;pointer-events:auto;flex:none;
+  text-align:center;font-family:var(--mono);color:var(--text);
+}
+.service-legend [role=group] {display:flex;justify-content:center;gap:clamp(10px,1.4vw,26px)}
+.service-legend button {
+  font:600 clamp(12px,.92vw,16px) var(--mono);padding:0 3px;
+  background:transparent;color:var(--muted-strong);border:0;border-bottom:2px solid transparent;
+  min-height:40px;cursor:pointer;
+}
+.service-legend button[aria-pressed=true],.service-legend button:hover {border-color:var(--mark);color:var(--mark)}
+.service-legend button:focus-visible {outline:1px solid var(--mark);outline-offset:3px}
+.service-legend output {display:block;color:var(--muted-strong);margin-top:10px;font-size:clamp(11px,.82vw,15px);min-height:2em}
+.service-figure[data-detail=cpu] .service-legend {margin-top:max(-4vw,-7vh)}
+.assembly [data-component] {position:absolute;inset:0}
+.service-figure:not([data-highlight=all]) .assembly-shadow {visibility:hidden}
+.service-figure[data-highlight="4090"] [data-component="3080"],
+.service-figure[data-highlight="3080"] [data-component="4090"],
+.service-figure[data-highlight="cpu"] [data-component="ram"],
+.service-figure[data-highlight="ram"] [data-component="cpu"],
+.service-figure[data-highlight="1"] [data-component]:not([data-component="1"]),
+.service-figure[data-highlight="2"] [data-component]:not([data-component="2"]),
+.service-figure[data-highlight="3"] [data-component]:not([data-component="3"]) {opacity:.21}
+.service-figure:is([data-highlight="cpu"],[data-highlight="ram"]) [data-component="board"] {opacity:.44}
+.server-story .server-story-focus-copy[inert] {pointer-events:none}
+.server-story-service-page[data-departing=true],.server-story-service-page[data-departing=true] * {pointer-events:none!important}
+.server-story .server-story-service-page-copy h2 {position:relative;isolation:isolate;transform-origin:0 0;width:fit-content;max-width:100%}
+.server-story .server-story-service-page-copy h2 i {
+  position:absolute;inset:-.09em -.18em;z-index:-1;pointer-events:none;
+  background:color-mix(in srgb,var(--paper) 94%,transparent);box-shadow:inset 2px 0 var(--mark);opacity:0;
+}
+@media(prefers-reduced-motion:reduce){
+  .server-story .server-story-focus-copy[inert] {opacity:0;visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+  .assembly [data-component] {transition:opacity .2s ease}
+  .server-mobile-story .service-figure:has(.assembly[data-phase=arriving]) .service-legend {opacity:0;pointer-events:none}
+  .server-mobile-story .service-legend {transition:opacity .16s}
+  .service-legend output span {display:block;animation:legend-in .26s cubic-bezier(.2,.74,.25,1) both}
+  @keyframes legend-in {from {opacity:0;transform:translateY(6px)}}
+}
+@media(max-width:767px) {
+  .server-mobile-service-detail .service-figure {height:auto;width:100%;margin:0 auto 20px}
+  .service-figure .service-model {width:min(100%,480px);flex:none}
+  .service-legend {width:100%}
+  .service-legend output {font-size:10px}
+  .service-legend button {font-size:11px;min-height:44px}
+  .service-figure[data-detail=cpu] .service-legend {margin-top:-8vw}
+}
+.server-story .server-story-service-page-copy h2 {font-size:clamp(21px,min(2.7vw,5.6vh),48px);letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.server-story .server-story-service-page-copy > span,.server-story .server-story-service-details dt {text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:767px){
+  body:has(.mobile-flight) .site-header,
+  .mobile-flight .server-mobile-categories {background:var(--bg)}
+}
+.server-story .server-story-service-page-copy > span {display:block;line-height:18px;padding-right:20px}
+.server-story .server-story-service-page-copy p {font-size:clamp(13px,1.04vw,18px);line-height:1.58}
+.server-story .server-story-service-details dd {font-size:clamp(12px,.93vw,16px);line-height:1.52}
+.server-story .server-story-service-details dt,
+.server-story .server-story-service-page-copy > span {font-size:clamp(10px,.73vw,13px);font-weight:560}
+.server-story .server-story-service-details {width:min(17.55vw,302px)}
+.server-story .server-story-service-details > div:first-child {border-color:var(--line-strong)}
+.service-inspect {
+  position:absolute;pointer-events:none;left:var(--film-x);top:var(--film-y);
+  width:var(--film-side);height:var(--film-side)
+}
+.service-inspect button {position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer;pointer-events:none}
+.assembly[data-phase=ready]+.service-inspect button {pointer-events:auto}
+.service-leaders {position:absolute;inset:0;z-index:5;width:100%;height:100%;color:var(--hair,var(--mark));fill:currentColor;pointer-events:none}
+.service-leaders path,.service-leaders circle:first-of-type {stroke:currentColor;stroke-width:1.25;fill:var(--paper)}
+.service-leaders path {fill:none;stroke-dasharray:1 1}
+@media (prefers-reduced-motion:no-preference){
+  .server-story-service-page:has(.service-model .assembly[data-phase=arriving]) .service-leaders {visibility:hidden}
+  .server-story-service-page:has(.service-model .assembly[data-phase=leaving]) .service-leaders {animation:retract-detail .125s ease-in both}
+  .server-story-service-page:has(.service-model .assembly[data-phase=leaving]) .service-leaders path {animation:detail-line .125s ease-in reverse both}
+  @keyframes retract-detail {to {opacity:0}}
+  .server-story-service-page:has(.service-model .assembly[data-phase=ready]) .service-leaders path {animation:detail-line .19s cubic-bezier(.25,.7,.25,1) both}
+  .server-story-service-page:has(.service-model .assembly[data-phase=ready]) .service-leaders rect {animation:detail-end .12s .11s both}
+  @keyframes detail-line {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
+  @keyframes detail-end {from {opacity:0}to {opacity:1}}
+}
+@media (max-width:1100px) and (min-width:768px){
+  .server-story .server-story-service-page-copy {left:3vw;width:22vw}
+  .server-story .server-story-service-details {right:2.8vw;width:19.5vw}
+  .server-story .server-story-service-page-copy h2 {font-size:2.41vw}
+  .server-story .server-story-service-details div {padding:10px 0}
+}
+@media(max-height:680px) and (min-width:768px){
+  .server-story .server-story-service-details {max-height:87%;overflow:auto}
+  .server-story .server-story-service-details div {padding:8px 0}
+  .server-story .server-story-service-details dd {font-size:12px}
+}
+@media(max-width:767px) { .server-mobile-story .service-model {overflow:clip} }
+
+.server-story .server-story-service-page[data-service-id="gpu"] .server-story-service-page-copy h2 {
+  font-size:min(2.62vw,38px);white-space:nowrap;
+}

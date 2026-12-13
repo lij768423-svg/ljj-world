@@ -747,6 +747,7 @@ test("retired project addresses all land on the project index", async ({ page })
 test("server story stays visual-only", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The exploded server story is desktop-first.");
 
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/systems");
   const topology = page.locator(".server-story");
   await expect(topology).toBeVisible();
@@ -762,7 +763,7 @@ test("server story stays visual-only", async ({ page }, testInfo) => {
   await expect(topology).toHaveAttribute("data-story-exploded", "true");
   await expect(topology.getByRole("heading", { name: "Agent 与 AI" })).toBeVisible();
   await expect(topology.locator(".server-story-module-list li")).toHaveCount(5);
-  await expect(topology.locator('.server-machine-gpu .machine-real-image[href*="gpu-line"]')).toHaveCSS("opacity", "1");
+  await expect(topology.locator('.server-story-focus-visual > img[src*="gpu-studio-"]')).toHaveCSS("opacity", "1");
 });
 
 test("server story uses click-only focus and blank-space reset", async ({ page }, testInfo) => {
@@ -791,6 +792,10 @@ test("server story uses click-only focus and blank-space reset", async ({ page }
   await page.waitForTimeout(120);
   expect(await page.evaluate(() => window.scrollY)).toBe(initialAnchor.scrollY);
   await expect(story.locator(".machine-real-image")).toHaveCount(5);
+  const entryDelay = await story.locator(".machine-load-hotspot").evaluateAll(els =>
+    Math.max(...els.map(el => parseFloat(getComputedStyle(el).animationDelay))));
+  expect(entryDelay).toBeLessThan(.16);
+  await expect(story.locator(".machine-real-image[href]")).toHaveCount(0);
   // The graphics cards sit flat in their slots with the fans facing down, so the case fans are the
   // ones that visibly turn in the overview; they start after the entry animation.
   const caseFan = story.locator(".server-machine-fans .machine-fan-rotor").first();
@@ -803,18 +808,25 @@ test("server story uses click-only focus and blank-space reset", async ({ page }
   await expect(story).toHaveAttribute("data-story-stage", "agent");
   const connectors = story.locator(".server-story-service-connectors > g");
   const firstServiceNode = story.locator(".server-story-module-list > li").first();
-  expect(await firstServiceNode.evaluate((node) => Number.parseFloat(getComputedStyle(node).opacity))).toBeLessThan(0.5);
+  // Independent Blender parts fly in on a stage spanning the entire viewport.
+  await expect(firstServiceNode).toBeAttached();
+  const plane = story.locator(".server-story-focus-visual");
+  await expect(plane.locator("[data-piece]")).toHaveCount(13);
+  expect(await plane.evaluate(node => node.clientWidth)).toBe(1440);
+  expect(await plane.evaluate(node => node.clientHeight)).toBeGreaterThan(900);
   // Connectors are fitted to the illustration's outline, so their exact geometry depends on the
   // module and viewport; every service still gets a drawn connector ending in an anchor.
   await expect(connectors).toHaveCount(5);
-  await expect(story.locator(".server-story-connector-anchor")).toHaveCount(5);
-  await expect.poll(
-    () => connectors.first().evaluate((group) => [...group.querySelectorAll(":scope > line")].reduce((length, line) => length + Math.hypot(
-      Number(line.getAttribute("x2")) - Number(line.getAttribute("x1")),
-      Number(line.getAttribute("y2")) - Number(line.getAttribute("y1")),
-    ), 0)),
-    { timeout: 2500 },
-  ).toBeGreaterThan(4);
+  await expect(story.locator(".server-story-service-connectors .server-pin")).toHaveCount(5);
+  await expect(story.locator(".assembly")).toHaveAttribute("data-phase","ready",{timeout:6000});
+  const strokes = connectors.locator(":scope > path");
+  await expect(strokes).toHaveCount(5);
+  for (const path of await strokes.all()) {
+    const d = await path.getAttribute("d") ?? "";
+    expect(d).toMatch(/^M[0-9.]+ [0-9.]+ H[0-9.]+(?: V[0-9.]+)?$/);
+    expect(await path.evaluate(node => (node as SVGPathElement).getTotalLength())).toBeGreaterThan(4);
+    await expect(path).toHaveCSS("stroke-dashoffset", "0px");
+  }
   await expect.poll(
     () => firstServiceNode.evaluate((node) => Number.parseFloat(getComputedStyle(node).opacity)),
     { timeout: 2500 },
@@ -822,8 +834,35 @@ test("server story uses click-only focus and blank-space reset", async ({ page }
   await page.waitForTimeout(850);
   await expect(story.getByRole("heading", { name: "Agent 与 AI" })).toBeVisible();
   await expect(story.locator(".server-story-module-list > li")).toHaveCount(5);
-  await expect(story.locator('.server-machine-gpu .machine-real-image[href*="gpu-line"]')).toHaveCSS("opacity", "1");
-  await story.locator(".server-machine-gpu .machine-real-image").dispatchEvent("click");
+  // At rest all parts keep their original textures. No cut to the fallback poster.
+  await expect(plane.locator(':scope > img[src*="gpu-studio-"]')).toHaveCSS("opacity","0");
+  await expect(plane.locator(".assembly")).toHaveCSS("opacity","1");
+  expect(await plane.locator("[data-piece]").evaluateAll(els=>els.every(el=>
+    (el instanceof HTMLCanvasElement ? el.width>0 : el instanceof HTMLImageElement && el.naturalWidth>0) && getComputedStyle(el).opacity==="1"
+  ))).toBe(true);
+  const rotors=plane.locator("canvas[data-rotor]");
+  await expect(rotors).toHaveCount(5);
+  // Read rendered pixels, including canvases driven by an OffscreenCanvas.
+  // All five rotors must display more phases than the eight-cell starter.
+  const phases=await rotors.evaluateAll(async elements=>{
+    const sample=document.createElement("canvas");
+    sample.width=sample.height=36;
+    const ctx=sample.getContext("2d",{willReadFrequently:true})!;
+    ctx.globalCompositeOperation="copy";
+    const distinct=elements.map(()=>new Set<number>());
+    for(let frame=0;frame<72;frame++){
+      await new Promise<void>(done=>requestAnimationFrame(()=>done()));
+      elements.forEach((el,i)=>{
+        ctx.drawImage(el as HTMLCanvasElement,0,0,36,36);
+        const pixels=new Uint32Array(ctx.getImageData(0,0,36,36).data.buffer);
+        const hash=pixels.reduce((n,v)=>(Math.imul(n,31)+v)|0,0);
+        if(hash)distinct[i].add(hash);
+      });
+    }
+    return distinct.map(frames=>frames.size);
+  });
+  expect(Math.min(...phases)).toBeGreaterThan(8);
+  await story.locator(".server-story-stage").click({position:{x:655,y:302}});
   await expect(story).toHaveAttribute("data-story-stage", "agent");
   await expect(story).toHaveAttribute("data-story-exploded", "true");
   const geometry = await story.evaluate((node) => {
@@ -841,9 +880,28 @@ test("server story uses click-only focus and blank-space reset", async ({ page }
   expect(geometry.visualTop).toBeCloseTo(geometry.stageTop, 0);
   expect(geometry.visualBottom).toBeCloseTo(geometry.stageBottom, 0);
   await story.locator(".server-story-stage").click({ position: { x: 720, y: 24 } });
+  await expect(plane.locator(".assembly")).toHaveAttribute("data-phase","leaving");
+  // The layers must stay mounted and opaque for the reverse flight.
+  // They now run on a common compositor timeline, without manual seeks.
+  const returning=await plane.locator("[data-piece]").evaluateAll(async els=>{
+    const ts=els.map(el=>el.getAnimations()[0]);
+    const starts=ts.map(a=>Number(a?.startTime));
+    const before=ts.map(a=>Number(a?.currentTime));
+    let visible=els.length===13;
+    for(let i=0;i<3;i++){
+      await new Promise<void>(done=>requestAnimationFrame(()=>done()));
+      visible=visible&&els.every((el,j)=>el.isConnected && getComputedStyle(el).opacity==="1" &&
+        el.getAnimations()[0]===ts[j] && ts[j].effect?.getTiming().direction==="reverse");
+    }
+    return {visible,aligned:Math.max(...starts)-Math.min(...starts)<.1,
+      moving:ts.every((a,j)=>Number(a.currentTime)>before[j])};
+  });
+  expect(returning).toEqual({visible:true,aligned:true,moving:true});
   await expect(story).toHaveAttribute("data-story-exploded", "false");
   await expect(story).toHaveAttribute("data-story-overview-entry", "return");
   await expect(story.locator(".machine-load-shell")).toHaveCSS("animation-name", "none");
+  await expect(story.locator(".machine-module-hotspots")).toHaveCSS("animation-name", "none");
+  await expect(story.locator(".machine-module-hotspots")).toHaveCSS("opacity", "1");
   await expect(story.locator(".server-machine-gpu .machine-component-fill").first()).toHaveCSS("animation-name", "none");
   await expect(story.getByRole("heading", { level: 2, name: "我的服务器" })).toBeVisible();
 
@@ -1035,4 +1093,98 @@ test("about page loads with grouped motion and a bounded animation budget", asyn
   }));
   expect(motionBudget.animatedTextGroups).toBe(28);
   expect(motionBudget.runningAnimations).toBeLessThanOrEqual(12);
+});
+
+test("server story animates the selected service title and detail text in both directions", async ({page}, testInfo)=>{
+  test.skip(testInfo.project.name!=="desktop","The mobile service list scrolls into view.");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/en/systems");
+  const story=page.locator(".server-story");
+  await story.locator(".machine-module-action").nth(1).click();
+  await expect(story.locator(".server-story-focus-visual .assembly")).toHaveAttribute("data-phase","ready");
+  const button=story.locator('li[data-service="gpu"] button');
+  const panel=story.locator(".server-story-service-page");
+  await button.click();
+  const frames=await panel.evaluate(async el=>{
+    const title=el.querySelector("h2")!;
+    const body=el.querySelector("p")!;
+    const rows=Array.from(el.querySelectorAll("dd"));
+    const samples=[];
+    for(let frame=0;frame<60;frame++){
+      await new Promise<void>(done=>requestAnimationFrame(()=>done()));
+      samples.push({x:title.getBoundingClientRect().x,opacity:Number(getComputedStyle(body).opacity),
+        facts:rows.map(node=>Number(getComputedStyle(node).opacity))});
+      if(samples.at(-1)!.facts.every(n=>n===1))break;
+    }
+    return samples;
+  });
+  expect(frames[0].x-frames.at(-1)!.x).toBeGreaterThan(450);
+  expect(frames.some(s=>s.opacity>0&&s.opacity<1)).toBe(true);
+  expect(frames.some(s=>s.facts[0]>s.facts[1]&&s.facts[1]>s.facts[2])).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeVisible();
+  await story.locator('li[data-service="nvme"] button').click();
+  await page.waitForTimeout(140);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(story.locator(".server-story-focus-copy")).toHaveCSS("opacity","1");
+  expect(await story.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.id.startsWith("service/")))).toBe(false);
+});
+
+test("server story keeps its model through a delayed detail load and return", async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Desktop chapter to service handoff.");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    let release!:()=>void;
+    const gate=new Promise<void>(resolve=>{release=resolve});
+    window.addEventListener("release-service-images",release,{once:true});
+    const decode=HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode=async function(){
+      const native=decode.call(this);
+      if(this.closest(".server-story-service-page") && this.hasAttribute("data-piece"))await gate;
+      return native;
+    };
+  });
+  await page.goto("/en/systems");
+  const story=page.locator(".server-story");
+  await story.locator(".machine-module-action").nth(1).click();
+  const previous=story.locator(".server-story-focus-visual");
+  await expect(previous.locator(".assembly")).toHaveAttribute("data-phase","ready");
+  await story.locator('li[data-service="gpu"] button').click();
+  const subject=story.locator(".server-story-service-page .service-model");
+  await expect(subject).toBeAttached();
+  await page.waitForTimeout(650);
+  await expect(previous).toHaveCSS("opacity","1");
+  await expect(subject).toHaveCSS("opacity","0");
+  const result=await story.evaluate(async root=>{
+    const first=root.querySelector(".server-story-focus-visual")!;
+    const second=root.querySelector(".service-model")!;
+    const opacity=(node:Element)=>Number(getComputedStyle(node).opacity);
+    const frames:number[][]=[];
+    const watch=async (done:()=>boolean)=>{
+      const deadline=performance.now()+2200;
+      do {
+        await new Promise<void>(r=>requestAnimationFrame(()=>r()));
+        frames.push([opacity(first),opacity(second)]);
+      } while(!done() && performance.now()<deadline);
+    };
+    window.dispatchEvent(new Event("release-service-images"));
+    await watch(()=>!!second.querySelector('[data-phase="ready"]'));
+    const pivot=frames.length;
+    (root.querySelector(".server-story-service-back") as HTMLButtonElement).click();
+    await watch(()=>!second.isConnected || opacity(first)===1 && opacity(second)===0);
+    return [frames.slice(0,pivot),frames.slice(pivot)].map(rows=>({
+      floor:Math.min(...rows.map(([a,b])=>Math.max(a,b))),
+      overlap:rows.filter(([a,b])=>a>.2&&b>.2).length,
+    }));
+  });
+  for(const phase of result){
+    expect(phase.floor).toBeGreaterThan(.55);
+    expect(phase.overlap).toBeGreaterThan(1);
+  }
+  await expect(subject).toHaveCount(0);
+  await expect(previous).toHaveCSS("opacity","1");
 });

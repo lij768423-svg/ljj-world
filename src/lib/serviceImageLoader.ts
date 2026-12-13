@@ -17,6 +17,13 @@ export function loadServiceImage(source: string): Promise<void> {
     image.onerror = () => reject(new Error("Service image could not load"));
     image.src = source;
   }).then(() => {
+    // A single full-resolution poster can occupy 16–25 MB when decoded.
+    // Only retain the last three instead of pinning the entire gallery.
+    if (loadedImages.size >= 3) {
+      const oldest = loadedImages.keys().next().value!;
+      loadedImages.delete(oldest);
+      pendingImages.delete(oldest);
+    }
     loadedImages.set(source, image);
   }, error => {
     pendingImages.delete(source);

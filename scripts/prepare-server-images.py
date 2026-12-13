@@ -139,6 +139,17 @@ def convert_folder(folder: str, export_name: str, mapping_file: str, punch_blobs
             "punched": punched,
             "after": target.stat().st_size,
         })
+    # Blender exports already have a deliberate alpha channel. Keep the original line
+    # art available for rollback and give pre-rendered files precedence in the manifest.
+    studio: dict[str, str] = {}
+    for item in sorted(directory.glob("*-studio-*.webp")):
+        name, digest = item.stem.rsplit("-studio-", 1)
+        key = f"{name}-line" if folder == "server-parts" else name
+        if key in studio or hashlib.sha256(item.read_bytes()).hexdigest()[:12] != digest:
+            raise RuntimeError(f"duplicate or invalid Blender asset: {item.name}")
+        studio[key] = f"/assets/{folder}/{item.name}"
+        produced.add(item.name)
+    mapping.update(studio)
     for leftover in directory.iterdir():
         if leftover.suffix == ".webp" and leftover.name not in produced:
             leftover.unlink()

@@ -33,9 +33,10 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 type WeightWaveProps = {
   text: string;
   className?: string;
+  paused?: boolean;
 };
 
-export function WeightWave({ text, className = "" }: WeightWaveProps) {
+export function WeightWave({ text, className = "", paused = false }: WeightWaveProps) {
   const reduceMotion = useReducedMotion();
   const characters = [...text];
   const lineRef = useRef<HTMLSpanElement>(null);
@@ -49,7 +50,7 @@ export function WeightWave({ text, className = "" }: WeightWaveProps) {
 
   useAnimationFrame((_, delta) => {
     const line = lineRef.current;
-    if (reduceMotion || !line) return;
+    if (paused || reduceMotion || !line) return;
     const state = wave.current;
     const dt = Math.min(delta / 1000, 1 / 30);
 

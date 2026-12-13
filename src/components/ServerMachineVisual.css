@@ -194,30 +194,8 @@ html[data-theme="dark"] .server-machine.original-refined .machine-ground {
   stroke-linecap: square;
 }
 
-.server-story[data-story-exploded="false"] .original-refined .machine-orbit {
+.server-story .original-refined .machine-orbit {
   opacity: .5;
-}
-
-.server-story.is-visual-only[data-story-exploded="true"] .original-refined .machine-measure,
-.server-story.is-visual-only[data-story-exploded="true"] .original-refined .machine-register,
-.server-story.is-visual-only[data-story-exploded="true"] .original-refined .machine-ground {
-  opacity: 0;
-  transition: opacity 360ms ease;
-}
-
-.server-story-service-connectors .server-story-connector-anchor line {
-  stroke-linecap: round;
-  filter: none;
-}
-
-.server-story-service-connectors .server-story-connector-anchor .server-story-connector-anchor-ring {
-  stroke: var(--accent);
-  stroke-width: 8;
-}
-
-.server-story-service-connectors .server-story-connector-anchor .server-story-connector-anchor-core {
-  stroke: var(--bg);
-  stroke-width: 4.5;
 }
 
 /* Keep service names whole: when a name and its tag do not fit on one line, the tag moves

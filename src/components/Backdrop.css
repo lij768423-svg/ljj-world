@@ -1,0 +1,123 @@
+/* Full-viewport image plane. The parent sets the three film coordinates
+   for both the moving assembly and the final, transparent still. */
+.server-story .server-story-focus-copy {
+  z-index:5;
+  container-type:size;
+  display:block;
+  padding:0;
+}
+.server-story .server-story-focus-copy .server-story-focus-visual {
+  position:absolute;
+  width:100%;height:100%;inset:0;
+  display:block; translate:none; max-width:none;max-height:none;
+  filter:none;pointer-events:none;z-index:1;
+}
+.assembly {position:absolute;inset:0;pointer-events:none}
+.server-story .server-story-focus-copy .server-story-focus-visual > img,
+.server-mobile-story .server-mobile-visual > img {
+  display:block;position:absolute;inset:auto;
+  width:var(--film-side,100%);height:var(--film-side,100%);
+  top:var(--film-y,0);left:var(--film-x,0);max-width:none;max-height:none;
+  margin:0;object-fit:contain;pointer-events:none;padding:0;
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 14px 13px rgb(0 0 0 / .11)) drop-shadow(0 3px 2px rgb(0 0 0 / .045));
+}
+.server-story.is-visual-only .server-story-stage {
+  --fine-line:rgb(0 0 0 / .033);--major-line:rgb(0 0 0 / .05);
+  --hair:#cc1724;--paper:#fafafa;
+}
+:root[data-theme=dark] .server-story.is-visual-only .server-story-stage {--hair:#ff4552;--paper:#131313}
+
+/* The five service entries flank the artwork, preserving a clear middle
+   lane for the assembly and its shadow at every desktop aspect ratio. */
+.server-story .server-story-focus-copy .server-story-focus-heading {
+  left:3.2%; width:min(18.8%,385px);top:50%;translate:0 -50%;
+}
+.server-story .server-story-focus-copy .server-story-focus-heading h2 {
+  font-size:clamp(22px,min(2.75cqw,5.4cqh),64px);
+  line-height:1.07;letter-spacing:-.041em;text-wrap:balance;
+  font-weight:670;overflow-wrap:break-word;
+}
+.server-story .server-story-focus-copy .server-story-focus-heading p {
+  font-size:clamp(12px,1.02cqw,18px);line-height:1.55;
+  margin-top:clamp(10px,1.8cqh,22px);max-width:34ch;
+}
+.server-story .server-story-focus-heading .server-module-key {
+  margin-bottom:clamp(11px,1.85cqh,24px);letter-spacing:.13em;
+}
+.server-story .server-story-focus-copy .server-story-module-list {
+  --wing:24.5%;
+  --row:clamp(15.5%,50% - 31cqw,27%);
+  --outer:2.9%;
+  --card:min(17.6cqw,312px);
+  margin:0;padding:0;position:absolute;inset:0;display:block;
+}
+.server-story .server-story-focus-copy .server-story-module-list li {width:var(--card)}
+.server-story .server-story-focus-copy .server-story-module-list li:nth-child(1) {left:var(--wing);top:var(--row);translate:-100% -50%}
+.server-story .server-story-focus-copy .server-story-module-list li:nth-child(2) {left:calc(100% - var(--wing));top:var(--row);translate:0 -50%}
+.server-story .server-story-focus-copy .server-story-module-list li:nth-child(3) {left:calc(100% - var(--outer) - var(--card));top:50%;translate:0 -50%}
+.server-story .server-story-focus-copy .server-story-module-list li:nth-child(4) {left:calc(100% - var(--wing));top:calc(100% - var(--row));translate:0 -50%}
+.server-story .server-story-focus-copy .server-story-module-list li:nth-child(5) {left:var(--wing);top:calc(100% - var(--row));translate:-100% -50%}
+.server-story .server-story-focus-copy .server-story-module-list button {
+  min-height:clamp(58px,8cqh,92px);
+  padding:clamp(9px,1.32cqh,16px) .63cqw;
+  align-items:baseline;
+}
+.server-story .server-story-focus-copy .server-story-module-list button:is(:hover,:focus-visible) strong {color:var(--mark)}
+.server-story .server-story-focus-copy .server-story-module-list strong {
+  font-size:clamp(13px,1.12cqw,21px);line-height:1.18;font-weight:670;letter-spacing:-.024em;
+}
+.server-story .server-story-focus-copy .server-story-module-list em {font-size:clamp(10px,.72cqw,13px);line-height:1.25}
+.server-story .server-story-focus-copy .server-story-module-list small {font-size:clamp(11px,.845cqw,15px);line-height:1.33}
+.server-story .server-story-focus-copy .server-story-service-connectors {z-index:7}
+.server-story .server-story-focus-copy .server-story-service-connectors path {stroke-width:1.18}
+.server-story .server-story-focus-copy .server-story-service-connectors g {color:var(--hair);transition:opacity .16s}
+.server-story .server-story-focus-copy:has(li:is(:hover,:focus-within)) .server-story-service-connectors g{opacity:.25}
+.server-story .server-story-focus-copy:has(li:nth-child(1):is(:hover,:focus-within)) .server-story-service-connectors g:nth-child(1) {opacity:1;color:var(--mark)}
+.server-story .server-story-focus-copy:has(li:nth-child(2):is(:hover,:focus-within)) .server-story-service-connectors g:nth-child(2) {opacity:1;color:var(--mark)}
+.server-story .server-story-focus-copy:has(li:nth-child(3):is(:hover,:focus-within)) .server-story-service-connectors g:nth-child(3) {opacity:1;color:var(--mark)}
+.server-story .server-story-focus-copy:has(li:nth-child(4):is(:hover,:focus-within)) .server-story-service-connectors g:nth-child(4) {opacity:1;color:var(--mark)}
+.server-story .server-story-focus-copy:has(li:nth-child(5):is(:hover,:focus-within)) .server-story-service-connectors g:nth-child(5) {opacity:1;color:var(--mark)}
+/* Where the aspect ratio lets us, pull the upper and lower labels inward. */
+@container (min-aspect-ratio: 7/4) {
+  .server-story .server-story-focus-copy[data-part=agent] .server-story-module-list {--wing:min(30%,50% - 42cqh)}
+}
+@container (max-width:970px) or (max-height:565px) {
+  .server-story .server-story-focus-copy .server-story-module-list small {display:none}
+}
+@container (max-width:1150px) or (max-height:565px) {
+  .server-story .server-story-focus-copy .server-story-module-list button {padding:8px .55cqw;min-height:50px;gap:4px;grid-template-columns:minmax(0,1fr) 13px}
+  .server-story .server-story-focus-copy .server-story-module-index {display:none}
+  .server-story .server-story-focus-copy .server-story-module-list strong {overflow-wrap:anywhere}
+}
+@container (max-height:490px) {
+  .server-story .server-story-focus-copy .server-story-focus-heading p {display:none}
+  .server-story .server-story-focus-copy .server-module-key {margin-bottom:7px}
+  .server-story .server-story-focus-copy .server-story-module-list em {display:none}
+  .server-story .server-story-focus-copy .server-story-module-list button {min-height:42px}
+  .server-story .server-story-focus-copy .server-story-module-list {--row:17%}
+}
+@container (max-width:980px) {
+  .server-story .server-story-focus-copy .server-story-focus-heading {left:2.5%;width:19.4%}
+  .server-story .server-story-focus-copy .server-story-module-list {--card:18.5cqw;--outer:2%}
+  .server-story .server-story-focus-copy .server-story-focus-heading h2 {font-size:clamp(20px,2.55cqw,25px)}
+  .server-story .server-story-focus-copy .server-story-focus-heading p {font-size:12px}
+}
+
+@media(max-width:767px) {
+ .server-mobile-story .server-mobile-category {display:flex;flex-direction:column;position:relative;margin-inline:-16px;width:100vw;padding:0!important}
+ .server-mobile-story .server-mobile-visual:has(.assembly) {
+  position:relative;overflow:hidden;width:100vw;max-width:none;height:clamp(340px,calc(98vw + 120px),73svh);margin:0;aspect-ratio:auto;
+ }
+ .server-mobile-story .server-mobile-category-copy {position:absolute;left:16px;right:16px;top:0;z-index:4;border-bottom:0;padding:13px 0;pointer-events:none}
+ .server-mobile-story .server-mobile-category-copy h2 {font-size:clamp(22px,6.2vw,36px);line-height:1.03;letter-spacing:-.046em;margin:6px 0;max-width:100%}
+ .server-mobile-story .server-mobile-category-copy p {font-size:12px;line-height:1.3;margin-top:7px;max-width:38ch}
+ .server-mobile-story .server-mobile-category-copy > span {letter-spacing:.09em}
+ .server-mobile-story .server-mobile-services {margin-top:14px}
+}
+/* Leave a straight run between the labels and the square socket. */
+.server-story .server-story-focus-copy[data-part="hardware"] .server-story-module-list {
+  --wing:clamp(21.15%, 49% - 54cqh, 29%);
+  --outer:calc(var(--wing) - var(--card));
+  --row:clamp(18%,50% - 14cqw,31%);
+}
