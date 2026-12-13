@@ -1120,6 +1120,9 @@ test("server story animates the selected service title and detail text in both d
     return samples;
   });
   expect(frames[0].x-frames.at(-1)!.x).toBeGreaterThan(450);
+  await expect(panel.locator("h2 > i")).toHaveCount(0);
+  await expect(panel.locator("h2")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  await expect(panel.locator("h2")).toHaveCSS("box-shadow","none");
   expect(frames.some(s=>s.opacity>0&&s.opacity<1)).toBe(true);
   expect(frames.some(s=>s.facts[0]>s.facts[1]&&s.facts[1]>s.facts[2])).toBe(true);
   await page.keyboard.press("Escape");

@@ -466,7 +466,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                 </div>
                 <div className="server-story-service-page-copy">
                   <span>{activeCategory.shortLabel} / {openedService.kind}</span>
-                  <h2><i aria-hidden="true" />{openedService.name}</h2>
+                  <h2>{openedService.name}</h2>
                   <p>{openedService.description}</p>
                 </div>
                 <dl className="server-story-service-details" aria-label={`${openedService.name}部署详情`}>

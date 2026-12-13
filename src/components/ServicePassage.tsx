@@ -39,7 +39,7 @@ function makeTracks(page:HTMLElement, focus:HTMLElement, id:string) {
     tween(el,name,a,b,{opacity:1},{opacity:0},"cubic-bezier(.4,0,.64,1)");
 
   // Peel the labels away from the socket, leaving the selected name in place
-  // until the larger heading has picked it up. Keep the card boxes fixed.
+  // until the larger heading has picked it up.
   cards.forEach((card,i)=>{
     const side=i===0||i===4?-1:1;
     const delay=card===chosen ? 0 : Math.abs(i-selected)*14;
@@ -59,8 +59,6 @@ function makeTracks(page:HTMLElement, focus:HTMLElement, id:string) {
   tween(title,"title",44,528,
     {transform:move(dx,dy)+" scale("+ratio+")"},{transform:"none"},"cubic-bezier(.32,.045,.13,1)");
   tween(title,"ink",12,64,{opacity:0},{opacity:1},"linear");
-  const paper=title.querySelector("i");
-  tween(paper,"paper",381,522,{opacity:1},{opacity:0});
   show(page.querySelector(".server-story-service-back"),"back",115,411,-12,0);
   show(copy.querySelector(":scope > span"),"category",190,461,0,12);
   show(copy.querySelector("p"),"summary",356,659,0,18);

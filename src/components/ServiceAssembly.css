@@ -40,15 +40,15 @@
 .service-figure:is([data-highlight="cpu"],[data-highlight="ram"]) [data-component="board"] {opacity:.44}
 .server-story .server-story-focus-copy[inert] {pointer-events:none}
 .server-story-service-page[data-departing=true],.server-story-service-page[data-departing=true] * {pointer-events:none!important}
-.server-story .server-story-service-page-copy h2 {position:relative;isolation:isolate;transform-origin:0 0;width:fit-content;max-width:100%}
-.server-story .server-story-service-page-copy h2 i {
-  position:absolute;inset:-.09em -.18em;z-index:-1;pointer-events:none;
-  background:color-mix(in srgb,var(--paper) 94%,transparent);box-shadow:inset 2px 0 var(--mark);opacity:0;
-}
+.server-story .server-story-service-page-copy h2 {transform-origin:0 0;width:fit-content;max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .server-story .server-story-focus-copy[inert] {opacity:0;visibility:hidden}
 }
 @media(prefers-reduced-motion:no-preference){
+  /* Keep the letters legible over the model without covering the artwork. */
+  .server-story .server-story-service-page-copy h2 {
+    text-shadow:0 0 .06em var(--paper),0 0 .14em var(--paper);
+  }
   .assembly [data-component] {transition:opacity .2s ease}
   .server-mobile-story .service-figure:has(.assembly[data-phase=arriving]) .service-legend {opacity:0;pointer-events:none}
   .server-mobile-story .service-legend {transition:opacity .16s}
