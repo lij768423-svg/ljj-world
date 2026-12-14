@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-24",
+  "capturedAt": "2026-12-14",
   "host": "home-serve",
   "cpu": {
     "model": "Ryzen 9 9950X",
@@ -33,7 +33,7 @@
   "nvidiaDriver": "615.71.09",
   "docker": {
     "version": "29.1.3",
-    "runningContainers": 154,
-    "composeProjects": 72
+    "runningContainers": 157,
+    "composeProjects": 73
   }
 }
