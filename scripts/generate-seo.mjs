@@ -9,7 +9,7 @@
 // page metadata, project list and blog posts.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runnerImport } from "vite";
 
@@ -144,6 +144,7 @@ function renderRoute(html, route) {
       `<meta property="article:author" content="${escapeHtml(`${siteOrigin}/about`)}" />`,
     );
   }
+  extra.push(...renderPreloads(route.path));
   output = output.replace(`<title>${title}</title>`, `<title>${title}</title>\n    ${extra.join("\n    ")}`);
 
   const jsonLd = renderJsonLd(route);
@@ -158,6 +159,47 @@ function renderRoute(html, route) {
     output = replaceOne(output, jsonLdPattern, `\n    <script type="application/ld+json">\n      ${json}\n    </script>`, "JSON-LD block");
   }
   return output;
+}
+
+// Each page's own code is a lazy chunk that the app requests only after the main bundle has run, one
+// more round trip before a directly opened page can draw. Name the chunk, the chunks it imports and its
+// stylesheets in that page's HTML so they download alongside the main bundle.
+const manifestPath = path.join(dist, ".vite", "manifest.json");
+const manifest = existsSync(manifestPath) ? JSON.parse(await readFile(manifestPath, "utf8")) : null;
+if (!manifest) console.warn("generate-seo: dist/.vite/manifest.json is missing (rebuild first); pages get no chunk preloads");
+const pageModules = [
+  [/^\/projects$/, "src/pages/ProjectPages.tsx"],
+  [/^\/systems$/, "src/pages/SystemsPage.tsx"],
+  [/^\/about$/, "src/pages/AboutPage.tsx"],
+  [/^\/desk$/, "src/pages/DeskArchivePage.tsx"],
+  [/^\/blog(\/.*)?$/, "src/components/BlogPages.tsx"],
+];
+
+function chunkClosure(key, seen = new Set()) {
+  const chunk = manifest[key];
+  if (!chunk || seen.has(key)) return seen;
+  seen.add(key);
+  for (const next of chunk.imports ?? []) chunkClosure(next, seen);
+  return seen;
+}
+
+function renderPreloads(routePath) {
+  if (!manifest) return [];
+  const base = routePath.replace(/^\/en(?=\/|$)/, "") || "/";
+  const source = pageModules.find(([pattern]) => pattern.test(base))?.[1];
+  if (!source) return [];
+  if (!manifest[source]) throw new Error(`The Vite manifest has no chunk for ${source}`);
+  const entryKey = Object.keys(manifest).find((key) => manifest[key].isEntry);
+  const shell = chunkClosure(entryKey); // the main bundle and its imports already have tags
+  const shellStyles = new Set([...shell].flatMap((key) => manifest[key].css ?? []));
+  const keys = [...chunkClosure(source)].filter((key) => !shell.has(key));
+  const scripts = keys.map((key) => manifest[key].file);
+  const styles = [...new Set(keys.flatMap((key) => manifest[key].css ?? []))].filter((file) => !shellStyles.has(file));
+  // crossorigin matches how Vite's own loader requests them, so the preloaded copies are reused.
+  return [
+    ...scripts.map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    ...styles.map((file) => `<link rel="preload" as="style" crossorigin href="/${file}" />`),
+  ];
 }
 
 function outputFile(routePath) {
@@ -232,4 +274,6 @@ for (const language of seo.seoLanguages) {
 }
 await writeFile(path.join(dist, "sitemap.xml"), renderSitemap());
 await writeFile(path.join(dist, "rss.xml"), renderFeed());
+// The manifest is only for this script; keep it off the static host.
+await rm(path.join(dist, ".vite"), { recursive: true, force: true });
 console.log(`generate-seo: ${routes.length} routes × ${seo.seoLanguages.length} languages + 404 pages, ${seo.retiredProjectPaths.length * seo.seoLanguages.length} redirects, sitemap.xml (${localizedRoutes.length} urls), rss.xml (${feedItems.length} items)`);
