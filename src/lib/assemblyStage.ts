@@ -24,10 +24,10 @@ export function warmFilm(part:string) {
   if (old) {warm.delete(part);warm.set(part,old);return}
   if (warm.size>=2) warm.delete(warm.keys().next().value!);
   for(const piece of flightParts[part]) if (piece.rotor) void primeRotor(piece);
-  const images=flightParts[part].filter(piece=>!piece.rotor).map(piece=>{
+  const images=flightParts[part].flatMap(piece=>piece.rotor ? [] : piece.needle ? [piece.src,piece.needle.src] : [piece.src]).map(src=>{
     const image=new Image();
     image.decoding="async";
-    image.src=piece.src;
+    image.src=src;
     void image.decode().catch(()=>warm.delete(part));
     return image;
   });

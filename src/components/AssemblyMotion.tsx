@@ -4,6 +4,7 @@ import { flightParts } from "../assets/flightParts";
 import { ASSEMBLE_MS, RELEASE_MS, CLEAR_MS, exchangeTracks } from "../lib/sceneExchange";
 import { area, constrained, filmKey } from "../lib/assemblyStage";
 import { createMotorBank } from "../lib/rotors";
+import { activityPlate, observeActivity } from "./AssemblyActivity";
 import "./Backdrop.css";
 import "./AssemblyMotion.css";
 
@@ -59,7 +60,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     const mobile=detail ? null : host.closest<HTMLElement>(".mobile-flight");
     const desktopDetail=detail && !!host.closest(".server-story-service-page");
     const elements=Array.from(plane.querySelectorAll<HTMLElement>("[data-piece]"));
-    const imgs=elements.filter((el):el is HTMLImageElement=>el instanceof HTMLImageElement);
+    const imgs=Array.from(plane.querySelectorAll<HTMLImageElement>("img[data-piece], img[data-needle]"));
     const manual=false;
     const mounts=elements.flatMap((el,i)=>el instanceof HTMLCanvasElement ? [{canvas:el,piece:pieces[i]}] : []);
     const bank=createMotorBank(mounts,manual);
@@ -99,7 +100,8 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
       const serviceDistance=side*(fromDetailSet ? .80 : .285);
       const previous=tracks;
       tracks=detail?exchangeTracks(host,side):[];
-      for(const [i,el] of elements.entries()){
+      for(const [i,asset] of elements.entries()){
+        const el=asset.closest<HTMLElement>("[data-mount]") ?? asset;
         const {box:[l,t,bw,bh],path:[mx,my,a,b,angle]}=pieces[i];
         const cx=x+ratio*(l+bw/2),cy=y+ratio*(t+bh/2);
         const rad=Math.abs(angle)*Math.PI/180;
@@ -197,6 +199,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     driver.current={close,pause:bank.pause};
     arrange();
     let viewport:IntersectionObserver|undefined;
+    const disconnectActivity=observeActivity(plane);
     const observer=new ResizeObserver(arrange);
     observer.observe(host);
     let waitForStill:MutationObserver|undefined;
@@ -246,6 +249,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     return ()=>{
       cancelled=true;cancelAnimationFrame(frame);clearTimeout(readiness);
       waitForStill?.disconnect();viewport?.disconnect();observer.disconnect();driver.current=null;
+      disconnectActivity?.();
       bank.release();
       mobile?.style.removeProperty("--home-opacity");
       for(const track of tracks)track.cancel();
@@ -261,12 +265,12 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     if(!groups.has(label))groups.set(label,[]);
     groups.get(label)!.push(piece);
   });
-  return <div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-no-translate="">
+  return <div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-covered={suspended || undefined} data-no-translate="">
     {!still && pieces[0].shadow && <img className="assembly-shadow" src={pieces[0].shadow} alt="" draggable={false} />}
     {[...groups].map(([label,batch])=><div key={label} data-component={label}>
       {batch.map(piece=>piece.rotor ?
       <canvas key={piece.name} data-piece={piece.name} data-rotor="0" width={piece.box[2]} height={piece.box[3]} /> :
-      <img key={piece.name} data-piece={piece.name} src={piece.src} alt="" draggable={false} decoding="async" fetchPriority="high" />)}
+      activityPlate(filmKey(part), pieces.indexOf(piece), piece))}
     </div>)}
   </div>;
 }

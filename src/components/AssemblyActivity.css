@@ -1,0 +1,118 @@
+/* Small moving items stay in plate space. The labels, routes and backing
+   never take part in these loops. */
+.assembly [data-mount] {
+  position:absolute;left:0;top:0;transform-origin:center;
+  will-change:transform;backface-visibility:hidden;pointer-events:none;
+}
+.assembly [data-idle] {position:absolute;inset:0;pointer-events:none}
+:is(.server-story,.server-mobile-story) .assembly [data-mount] [data-piece] {
+  width:100%;height:100%;will-change:auto;backface-visibility:visible;
+}
+.assembly [data-idle] :is([data-needle],.activity-field,.activity-trace,.activity-light,.activity-lens) {
+  position:absolute;display:block;pointer-events:none;max-width:none;max-height:none;
+  margin:0;padding:0;border:none;filter:none;transition:none;
+}
+.assembly [data-needle] {object-fit:fill}
+.activity-trace polyline {
+  fill:none;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dashoffset:.55;opacity:0;
+}
+.activity-light {
+  opacity:0;border-radius:16%;color:#ff5541;background:currentColor;
+  box-shadow:0 0 4px currentColor;
+}
+.activity-light.power,.activity-light.typing {border-radius:50%;color:#ff5845}
+.activity-light.power {color:#ffaf88;box-shadow:0 0 6px #ff6241}
+.activity-light.reply {color:#fff3c8}
+.activity-light.step {box-shadow:0 0 3px #ff5842}
+.activity-lens {overflow:hidden;border-radius:50%}
+.activity-aperture {position:absolute;inset:0}
+.activity-aperture > div {position:absolute;background-size:100% 100%;background-repeat:no-repeat}
+
+/* The first and last poses coincide. Pause in place through the reverse flight
+   and when an outgoing scene is underneath a detail or outside the viewport. */
+@media (prefers-reduced-motion:no-preference) {
+  .assembly[data-phase=ready]:not([data-sleep],[data-covered]) {--mechanism:running}
+  [inert] .assembly[data-phase=ready] [data-idle] {--mechanism:paused}
+  .assembly [data-needle] {animation:instrument-readout 5.6s ease-in-out infinite}
+  [data-detail=homepage] .assembly [data-needle] {animation-duration:7.1s;animation-direction:reverse}
+  .activity-trace polyline {animation:trace-travel 3s linear infinite both}
+  .activity-light {animation:port-data 3.4s ease-in-out infinite both}
+  .activity-light.step {animation:bank-data 3.3s ease-in-out infinite both}
+  .activity-light.power {animation:power-light 3.1s ease-in-out infinite both}
+  .activity-light.typing {animation:session-dot 2.45s ease-in-out infinite both}
+  .activity-light.cursor {animation:token-caret 1.62s ease-in-out infinite both}
+  .activity-aperture {animation:lens-iris 5.35s ease-in-out infinite}
+  [data-detail=immich] .activity-aperture {animation-duration:6.4s;animation-direction:reverse}
+  .assembly [data-idle=scanner] {animation:flatbed-pass 5.9s cubic-bezier(.42,0,.4,1) infinite}
+  .assembly [data-idle=receipt] {animation:printer-roll 5.6s ease-in-out infinite}
+  .assembly [data-idle=pencil] {animation:pencil-mark 5.1s ease-in-out infinite;transform-origin:12% 87%}
+  .assembly [data-idle=ribbon] {animation:bookmark-settle 5.2s ease-in-out infinite;transform-origin:45% 9%}
+  .assembly [data-idle=sheet-left] {--feed:-2.7% 3.7%;animation:tray-feed 5.7s ease-in-out infinite}
+  .assembly [data-idle=sheet-right] {--feed:-.82% 4.8%;animation:tray-feed 5.7s .59s ease-in-out infinite}
+  .assembly [data-mount] [data-idle],
+  .assembly [data-idle] :is([data-needle],.activity-light,.activity-aperture, .activity-trace polyline) {
+    animation-play-state:var(--mechanism,paused);
+  }
+}
+@keyframes instrument-readout {
+  0%,100% {transform:rotate(0deg)}
+  14% {transform:rotate(-5deg)}
+  28% {transform:rotate(-2.6deg)}
+  46% {transform:rotate(6deg)}
+  53% {transform:rotate(4.4deg)}
+  70% {transform:rotate(7.8deg)}
+  88% {transform:rotate(-1.2deg)}
+}
+@keyframes trace-travel {
+  0% {stroke-dashoffset:.34;opacity:0}
+  14% {opacity:1}
+  59% {opacity:1}
+  78%,100% {stroke-dashoffset:-1.02;opacity:0}
+}
+@keyframes port-data {
+  0%,17%,31%,58%,85%,100% {opacity:0}
+  7%,23%,69% {opacity:.97}
+  41% {opacity:.4}
+}
+@keyframes bank-data {
+  0%,29%,100% {opacity:0}
+  8% {opacity:.98}
+  15% {opacity:.67}
+}
+@keyframes power-light {0%,100% {opacity:0} 43% {opacity:.96} 70% {opacity:.23}}
+@keyframes session-dot {0%,47%,100% {opacity:0} 16%,26% {opacity:.96}}
+@keyframes token-caret {0%,55%,100% {opacity:0} 13%,39% {opacity:.99;background:#ffe3bf}}
+@keyframes lens-iris {
+  0%,8%,100% {transform:rotate(0)}
+  28% {transform:rotate(21deg)}
+  35%,47% {transform:rotate(17deg)}
+  66% {transform:rotate(-9deg)}
+  77% {transform:rotate(-6deg)}
+}
+@keyframes flatbed-pass {
+  0%,9%,100% {transform:none}
+  51%,58% {transform:translate(-9.7%,17.9%)}
+}
+@keyframes printer-roll {
+  0%,5%,100% {transform:none}
+  12%,21% {transform:translate(-1.55%,3.2%)}
+  28%,37% {transform:translate(-3.1%,6.4%)}
+  44%,72% {transform:translate(-4.65%,9.6%)}
+}
+@keyframes pencil-mark {
+  0%,15%,100% {transform:none}
+  32% {transform:translate(-3%,-1.5%) rotate(-2.5deg)}
+  42% {transform:translate(-1.4%,-3.2%) rotate(-1.4deg)}
+  52% {transform:translate(-.7%,-1%) rotate(1deg)}
+  67% {transform:translate(1.3%,.4%) rotate(2deg)}
+}
+@keyframes bookmark-settle {
+  0%,100% {transform:none}
+  32% {transform:rotate(2.7deg)}
+  71% {transform:rotate(-1.8deg)}
+}
+@keyframes tray-feed {
+  0%,10%,100% {translate:0 0}
+  36%,63% {translate:var(--feed)}
+}

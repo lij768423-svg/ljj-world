@@ -36,7 +36,7 @@ export function exchangeTracks(host:HTMLElement, side:number) {
     // Translate composes with the original transform without changing
     // the alignment of the motor surfaces or restarting their animation.
     const away=`${path[0]*distance}px ${path[1]*distance}px`;
-    effect(el,"drift-"+i,[
+    effect(el.closest("[data-mount]") ?? el,"drift-"+i,[
       {translate:"0px 0px",offset:0,easing:"cubic-bezier(.38,0,.65,1)"},
       {translate:away,offset:CLEAR_MS/ASSEMBLE_MS},{translate:away,offset:1},
     ]);
