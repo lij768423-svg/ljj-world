@@ -33,7 +33,7 @@ export function primeRotor(piece: FlightPiece) {
 // Cycles render around the shaft axis, with a fixed centre cap and shroud.
 export function createRotor(canvas:HTMLCanvasElement, piece:FlightPiece, index:number) {
   const w=canvas.width,h=canvas.height;
-  const ctx=canvas.getContext("2d",{alpha:true,willReadFrequently:true})!;
+  const ctx=canvas.getContext("2d",{alpha:true})!;
   let first:Sheet;
   const period=piece.name.startsWith("3080") ? .42 : .4;
   const wait=piece.path[2]*.0057;

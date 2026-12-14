@@ -129,7 +129,7 @@ function detail(key: string, i: number, piece: FlightPiece): ReactNode {
       if (i===3) return light(105.9,176.4,3,41.2,1.15,0,"cursor");
       break;
     case "detail-agent-console":
-      if (i===2) return bank(279.6,191.3,7.18,2.3,9,0,4.7,5.4);
+      if (i===2) return bank(277.85,190.13,7.1,1.99,9,0,5.2,4.8);
       break;
     case "detail-grok2api":
       if (i===1) return <>
