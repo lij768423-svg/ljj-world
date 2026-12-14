@@ -265,7 +265,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     if(!groups.has(label))groups.set(label,[]);
     groups.get(label)!.push(piece);
   });
-  return <div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-covered={suspended || undefined} data-no-translate="">
+  return <div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-covered={suspended || undefined} data-no-translate="" data-theme-live="">
     {!still && pieces[0].shadow && <img className="assembly-shadow" src={pieces[0].shadow} alt="" draggable={false} />}
     {[...groups].map(([label,batch])=><div key={label} data-component={label}>
       {batch.map(piece=>piece.rotor ?
