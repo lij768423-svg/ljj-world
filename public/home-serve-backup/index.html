@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Serve Backup | ljj.world</title>
+  <meta name="description" content="用于个人服务器的 Google Drive 加密异地备份工具。">
+  <link rel="canonical" href="https://ljj.world/home-serve-backup/">
+  <style>
+:root{color-scheme:light dark;--bg:#f2f1eb;--paper:#faf9f4;--ink:#121210;--muted:#625f56;--line:#d8d7cf;--accent:#1d39f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-underline-offset:4px}a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}header,main,footer{width:min(860px,calc(100% - 40px));margin:auto}
+header{display:flex;justify-content:space-between;gap:20px;padding:26px 0;border-bottom:1px solid var(--line);font-size:14px}header a{color:var(--ink)}main{padding:60px 0 46px}
+.eyebrow{font:12px/1.5 ui-monospace,monospace;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}.intro{max-width:660px;font-size:20px;color:var(--muted)}
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:-.045em;line-height:1.12;margin:18px 0 24px;overflow-wrap:anywhere}h2{font-size:23px;line-height:1.5;margin:0 0 14px;letter-spacing:-.02em}
+section{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}p{margin:12px 0}ul,ol{padding-left:25px}li{margin:9px 0}code{overflow-wrap:anywhere;font-size:.85em;background:var(--paper);padding:2px 5px}
+.note{background:var(--paper);padding:22px 26px;border-left:3px solid var(--accent);margin:30px 0}.meta,footer{font-size:14px;color:var(--muted)}footer{padding:24px 0 40px;border-top:1px solid var(--line)}footer nav{display:flex;flex-wrap:wrap;gap:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#121210;--paper:#1c1c19;--ink:#f2f1eb;--muted:#aaa89d;--line:#3a3a36;--accent:#8090ff}}
+@media(max-width:480px){main{padding-top:38px}body{font-size:16px}.intro{font-size:18px}.note{padding:18px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+  <header><a href="https://ljj.world/en/">LJJ.WORLD</a><span>个人工具 · Personal utility</span></header>
+  <main>
+<div class="eyebrow">Home Serve / Backup</div>
+<h1>Home Serve Backup</h1>
+<p class="intro">把个人服务器上选定的数据备份到自己的 Google Drive，保留可用于恢复的异地副本。</p>
+<p class="meta" lang="en">A personal utility for encrypted, offsite backups to the owner's Google Drive.</p>
+<div class="note">这是由 ljj.world 网站维护者自用的备份工具，仅供维护者授权的个人账户使用。此页面介绍应用与数据处理方式，不提供公众注册或在线文件上传。</div>
+<section><h2>工具的用途</h2><p>Home Serve Backup 使用 rclone 连接 Google Drive，并通过 Restic 管理加密备份。用途包括上传备份、校验完整性、下载恢复，以及按维护者设定的保留策略清理旧备份。</p><p>备份任务在维护者控制的设备上运行；本网页只提供说明，不运行备份任务。</p></section>
+<section><h2>授权后会访问什么</h2><p>应用申请 Google Drive 的 <code>drive.file</code> 权限。当前配置使用应用自己创建的文件和文件夹保存备份；该权限也允许访问由用户明确选择交给应用的文件，不授予整个云盘的通用访问权。</p><p>应用会处理备份文件、相关文件元数据与存储配额信息，以完成传输、校验、恢复和容量检查。Google 账户密码只在 Google 的登录页面输入，应用不接收该密码。</p></section>
+<section><h2>备份与数据控制</h2><p>配置中的 Restic 备份在上传前加密。授权令牌保存在维护者控制的设备上，用于无人值守备份。维护者可以停止任务、撤销 Google 授权，并删除相应的云端备份。</p><p>具体的数据访问、保存、共享与删除方式见 <a href="https://ljj.world/home-serve-backup/privacy/">Home Serve Backup 隐私政策</a>。</p></section>
+<section><h2>联系维护者</h2><p>如需咨询授权、隐私或删除问题，请使用 Google OAuth 授权页面显示的“用户支持邮箱”联系维护者。</p></section>
+</main>
+  <footer><nav aria-label="页脚导航"><a href="https://ljj.world/home-serve-backup/">应用介绍</a><a href="https://ljj.world/home-serve-backup/privacy/">隐私政策</a><a href="https://ljj.world/en/">维护者网站</a></nav><p>Home Serve Backup · 由 ljj.world 网站维护者管理</p></footer>
+</body>
+</html>

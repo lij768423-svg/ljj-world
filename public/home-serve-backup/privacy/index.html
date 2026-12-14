@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 | Home Serve Backup</title>
+  <meta name="description" content="Home Serve Backup 的数据访问、用途、保存与删除说明。">
+  <link rel="canonical" href="https://ljj.world/home-serve-backup/privacy/">
+  <style>
+:root{color-scheme:light dark;--bg:#f2f1eb;--paper:#faf9f4;--ink:#121210;--muted:#625f56;--line:#d8d7cf;--accent:#1d39f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-underline-offset:4px}a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}header,main,footer{width:min(860px,calc(100% - 40px));margin:auto}
+header{display:flex;justify-content:space-between;gap:20px;padding:26px 0;border-bottom:1px solid var(--line);font-size:14px}header a{color:var(--ink)}main{padding:60px 0 46px}
+.eyebrow{font:12px/1.5 ui-monospace,monospace;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}.intro{max-width:660px;font-size:20px;color:var(--muted)}
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:-.045em;line-height:1.12;margin:18px 0 24px;overflow-wrap:anywhere}h2{font-size:23px;line-height:1.5;margin:0 0 14px;letter-spacing:-.02em}
+section{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}p{margin:12px 0}ul,ol{padding-left:25px}li{margin:9px 0}code{overflow-wrap:anywhere;font-size:.85em;background:var(--paper);padding:2px 5px}
+.note{background:var(--paper);padding:22px 26px;border-left:3px solid var(--accent);margin:30px 0}.meta,footer{font-size:14px;color:var(--muted)}footer{padding:24px 0 40px;border-top:1px solid var(--line)}footer nav{display:flex;flex-wrap:wrap;gap:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#121210;--paper:#1c1c19;--ink:#f2f1eb;--muted:#aaa89d;--line:#3a3a36;--accent:#8090ff}}
+@media(max-width:480px){main{padding-top:38px}body{font-size:16px}.intro{font-size:18px}.note{padding:18px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+  <header><a href="https://ljj.world/en/">LJJ.WORLD</a><span>个人工具 · Personal utility</span></header>
+  <main>
+<div class="eyebrow">Home Serve / Privacy</div>
+<h1>隐私政策</h1>
+<p class="intro">Home Serve Backup</p>
+<p class="meta">更新日期：2026 年 11 月 7 日</p>
+<p>本政策说明由 ljj.world 网站维护者管理的 Home Serve Backup 如何处理数据。该工具用于维护者自用的个人服务器异地备份，不向公众提供账户注册。</p>
+<section><h2>1. 访问和处理的数据</h2><ul>
+<li><strong>Google 授权数据：</strong>OAuth 访问令牌及刷新令牌，用于连接维护者授权的 Google Drive 账户。应用不会接收或保存 Google 账户密码。</li>
+<li><strong>备份文件及元数据：</strong>应用可访问的备份文件内容、文件与文件夹名称、ID、大小、修改时间和校验信息，用于备份、完整性检查、恢复及清理。</li>
+<li><strong>存储信息：</strong>Google Drive 返回的存储配额、已用空间及必要的账户信息，用于确认备份目的地和可用容量。</li>
+<li><strong>任务记录：</strong>任务时间、状态、传输量和错误信息；故障日志可能包含文件路径或文件标识，用于维护和排错。</li>
+</ul><p>应用申请 <code>https://www.googleapis.com/auth/drive.file</code> 权限。当前部署仅使用应用创建的备份文件；该权限还可覆盖用户明确选择交给应用的文件。应用不申请读取全部 Google Drive 文件的权限，也不申请 Gmail、通讯录或日历权限。</p></section>
+<section><h2>2. 使用目的</h2><p>上述数据仅用于维护者要求的备份上传、下载恢复、容量检查、完整性校验、故障排查，以及按配置清理旧备份。Google 用户数据不用于广告、出售、用户画像或训练通用人工智能模型。</p></section>
+<section><h2>3. 保存位置与保护措施</h2><p>云端备份保存在维护者授权的 Google Drive 中。Restic 在上传前加密备份内容及其备份元数据；Google Drive 仍会处理外层对象信息，例如文件大小和上传时间。恢复数据会下载到维护者指定的设备。</p><p>OAuth 令牌、备份配置和任务日志保存在维护者控制的设备上，凭据文件通过操作系统文件权限限制访问。Restic 解密所需的密码由维护者保管，不写入本网站。与 Google API 的通信使用 HTTPS。</p></section>
+<section><h2>4. 数据共享</h2><p>为实现备份，应用会向 Google Drive 传输备份对象和必要的请求信息，Google 按其服务条款及隐私政策处理这些数据。工具本身不将备份文件公开发布，不出售数据，也不将 Google 用户数据提供给广告商或分析服务。维护者自行配置的 Google Drive 共享设置由维护者控制。</p><p>Home Serve Backup 对 Google API 数据的使用遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>，包括其中适用的 Limited Use 限制。</p></section>
+<section><h2>5. 保存期限与删除</h2><p>备份按维护者设置的保留策略保存，直至按策略清理或由维护者主动删除。授权令牌保留到维护者断开连接并删除配置；日志按设备上的日志管理策略轮换。工具没有对外统一承诺的固定保存天数。</p><p>停止使用时，维护者可以依次：</p><ol>
+<li>停止设备上的备份任务。</li>
+<li>在 <a href="https://myaccount.google.com/connections">Google 账户的第三方连接页面</a>撤销应用访问权限。</li>
+<li>删除设备上的 OAuth 令牌和不再需要的配置、日志及恢复副本。</li>
+<li>在 Google Drive 中删除相应备份文件；如需永久删除，还需清空相关回收站内容，后续处理遵循 Google 的数据删除机制。</li>
+</ol><p>撤销授权会阻止后续访问，但不会自动删除已上传的备份。本地已有备份与云端副本分别管理。</p></section>
+<section><h2>6. 本说明网站</h2><p>这些说明页面不接收备份文件或 OAuth 令牌，不提供 Google 登录表单，也没有自行嵌入广告或行为分析脚本。访问网站时，托管与网络服务仍可能处理 IP 地址、请求时间和浏览器信息等必要的访问及安全日志。</p></section>
+<section><h2>7. 联系与政策更新</h2><p>如有数据访问、删除或隐私问题，请通过 Google OAuth 授权页面显示的“用户支持邮箱”联系维护者。处理方式变化时，本页面会更新日期和内容；新增 Google 数据用途或扩大权限时，会在实际使用前重新取得相应授权。</p></section>
+</main>
+  <footer><nav aria-label="页脚导航"><a href="https://ljj.world/home-serve-backup/">应用介绍</a><a href="https://ljj.world/home-serve-backup/privacy/">隐私政策</a><a href="https://ljj.world/en/">维护者网站</a></nav><p>Home Serve Backup · 由 ljj.world 网站维护者管理</p></footer>
+</body>
+</html>
