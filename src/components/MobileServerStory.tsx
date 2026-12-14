@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 import { MachineDrawing } from "./ServerExplodedStory";
-import { ServiceAssembly, primeService, warmService } from "./ServiceAssembly";
+import { ServiceAssembly, prefetchServices, primeService, warmService } from "./ServiceAssembly";
 import { serverPartImages } from "../assets/serverParts";
 import "./MobileFlight.css";
 
@@ -148,6 +148,7 @@ export function MobileServerStory({
   useEffect(() => {
     if (!activeCategory || closing || !arrived) return;
     activeCategory.services.forEach(({id})=>primeService(id));
+    prefetchServices(activeCategory.services.map(({id})=>id));
   }, [activeCategory, closing, arrived]);
 
   useEffect(() => {

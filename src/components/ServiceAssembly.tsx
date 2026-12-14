@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { serverSnapshot as system } from "../data/server";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
-import { primeStill, warmFilm, filmKey } from "../lib/assemblyStage";
+import { primeStill, warmFilm, filmKey, prefetchFilms } from "../lib/assemblyStage";
 import { prefetchServiceImage } from "../lib/serviceImageLoader";
 import { AssemblyMotion } from "./AssemblyMotion";
 import { ServerServiceArt } from "./ServerServiceArt";
@@ -9,6 +9,11 @@ import "./ServiceAssembly.css";
 
 export function primeService(id: string) {
   primeStill(filmKey("detail-" + id));
+}
+
+// Fetch every service film of an open chapter, in list order, ahead of the click.
+export function prefetchServices(ids: string[]) {
+  prefetchFilms(ids.map(id => "detail-" + id), true);
 }
 
 export function warmService(id: string) {

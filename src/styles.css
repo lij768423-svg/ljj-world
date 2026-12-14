@@ -8947,6 +8947,16 @@ body.home-intro-active {
   background: linear-gradient(rgba(240, 100, 73, 0.16), transparent);
 }
 
+/* Repeat visit in the same browser session: no grid, and a quicker wipe of the dark boot screen. */
+.home-entry-intro.is-quick .home-entry-grid {
+  display: none;
+}
+
+.home-entry-intro.is-quick.is-revealing,
+.home-entry-intro.is-quick.is-revealing .home-entry-scan {
+  animation-duration: 0.55s;
+}
+
 @keyframes home-entry-scan {
   from { transform: translateY(0); }
   to { transform: translateY(100vh); }

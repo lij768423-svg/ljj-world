@@ -10,6 +10,8 @@ export function loadServiceImage(source: string): Promise<void> {
   if (existing) return existing;
   const image = new Image();
   image.decoding = "async";
+  // The poster only shows when the moving layers cannot play; it must not hold up their download.
+  image.fetchPriority = "low";
   const promise = new Promise<void>((resolve, reject) => {
     image.onload = () => {
       image.decode().then(resolve, reject);

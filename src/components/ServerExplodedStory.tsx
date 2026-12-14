@@ -5,10 +5,10 @@ import { SceneLineOrnaments } from "./effects/SceneLineOrnaments";
 import { WeightWave } from "./effects/WeightWave";
 import { ServicePassage } from "./ServicePassage";
 import { ServiceLeaders } from "./ServiceLeaders";
-import { ServiceAssembly, primeService, warmService } from "./ServiceAssembly";
+import { ServiceAssembly, prefetchServices, primeService, warmService } from "./ServiceAssembly";
 import { serverPartImages } from "../assets/serverParts";
 import { BoardArt, ChassisArt, FanTrayArt, GraphicsArt, MachineBackdrop, MachineDefinitions, MemoryArt, NetworkArt, ProcessorArt, StorageArt } from "./ServerMachineParts";
-import { annotations, primeStill, warmFilm, hoverFilm, cancelHover } from "../lib/assemblyStage";
+import { annotations, primeStill, warmFilm, hoverFilm, cancelHover, prefetchFilms } from "../lib/assemblyStage";
 import "./ServerMachineVisual.css";
 
 type ServerCategoryId = "network" | "hardware" | "agent" | "data" | "containers";
@@ -315,7 +315,9 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
   const showsFocusVisual = visualOnly && isExploded;
   useEffect(() => {
     const idle = window.setTimeout(() => { categoryOrder.forEach(primeStill); }, 120);
-    return () => window.clearTimeout(idle);
+    // Once the overview has settled, fetch the five chapter films so the first click flies at once.
+    const later = window.setTimeout(() => prefetchFilms(categoryOrder), 1500);
+    return () => { window.clearTimeout(idle); window.clearTimeout(later); };
   }, []);
   useEffect(() => {
     const frame=connectorFrameRef.current;
@@ -348,6 +350,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
     if (!showsFocusVisual) return;
     const t = window.setTimeout(() => {
       activeCategory.services.forEach(({id})=>primeService(id));
+      prefetchServices(activeCategory.services.map(({id})=>id));
     }, 880);
     return () => window.clearTimeout(t);
   }, [showsFocusVisual, activeCategory]);
