@@ -16962,34 +16962,10 @@ body:has(.blog-index) {
   }
 }
 
-/* Route code still loading: a thin accent line that only appears if the wait is noticeable. */
+/* Route code still loading: an empty space of the page's height, so the footer does not jump. */
 .route-loading {
-  display: grid;
   min-height: 60vh;
-  place-items: center;
-  opacity: 0;
-  animation: route-loading-in 0.3s 0.2s ease forwards;
 }
-
-.route-loading span {
-  position: relative;
-  width: 120px;
-  height: 2px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-}
-
-.route-loading span::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 38%;
-  background: var(--accent);
-  animation: route-loading-bar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes route-loading-in { to { opacity: 1; } }
-@keyframes route-loading-bar { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
 
 /* Blog index: the first cover shows a scanning skeleton until it has decoded, then resolves in. */
 .blog-topline-rule {

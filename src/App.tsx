@@ -1457,8 +1457,10 @@ function PageMeta() {
   return null;
 }
 
+// While a page's code is still loading, hold its place and show only the page background. A loader,
+// however small, breaks the continuity of the page change.
 function RouteLoading() {
-  return <div className="route-loading" role="status" aria-label="Loading"><span /></div>;
+  return <div className="route-loading" role="status" aria-label="Loading" aria-busy="true" />;
 }
 
 function ScrollToTop() {
