@@ -312,15 +312,24 @@ test("server categories and service details are touch-operable", async ({ page }
   const story = page.locator(".server-mobile-story");
   await expect(story).toBeVisible();
   await expect(story.getByRole("heading", { name: "我的服务器" })).toBeVisible();
-  await expect(story.getByRole("button")).toHaveCount(10);
-  await expect(story.locator(".server-mobile-services > ul > li")).toHaveCount(5);
+  // The page opens on the machine drawing: five chapter tabs and no chapter or service list yet.
+  const tabs = story.locator(".server-mobile-categories button");
+  await expect(tabs).toHaveCount(5);
+  await expect(story.locator(".server-mobile-services")).toHaveCount(0);
 
-  await story.locator(".server-mobile-categories button").nth(1).click();
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect(story.getByRole("heading", { name: "Agent 与 AI" })).toBeVisible();
+  await expect(story.locator(".server-mobile-services > ul > li")).toHaveCount(5);
   await writeShot(page, "systems-category", true);
   await story.locator(".server-mobile-services > ul button").filter({ hasText: "Grok2API" }).click();
-  await expect(story.locator(".server-mobile-service-detail h3")).toHaveText("Grok2API");
-  await expect(story.locator(".server-mobile-service-detail")).toContainText("部署记录");
+  const detail = story.locator(".server-mobile-service-detail:not([inert])");
+  await expect(detail.locator("h3")).toHaveText("Grok2API");
+  await expect(detail).toContainText("部署记录");
+
+  await story.getByRole("button", { name: "返回主机总览" }).click();
+  await expect(story.locator(".server-mobile-services")).toHaveCount(0);
+  await expect(tabs.nth(1)).toHaveAttribute("aria-pressed", "false");
 });
 
 test("mobile theme switch persists without changing layout width", async ({ page }) => {

@@ -26,30 +26,27 @@ for (const theme of ["light", "dark"] as const) {
       ]) {
         await story.getByRole("button", { name: trigger }).locator(".machine-module-action").click();
         await expect(story).toHaveAttribute("data-story-exploded", "true");
-        await expect(overview).toHaveCount(0);
+        // The overview copy stays mounted under the chapter, hidden and out of the tab order.
+        await expect(overview).toHaveAttribute("inert", "");
+        await expect(overview).toHaveCSS("opacity", "0");
         await expect(story.locator(".server-story-focus-heading")).toHaveCSS("opacity", "1");
 
+        // Sample from just before the blank-space click through the reverse flight.
         const sampledFrames = story.evaluate((element) => new Promise<Array<{ time: number; opacity: number; y: number }>>((resolve) => {
-          const observer = new MutationObserver(() => {
-            if (element.getAttribute("data-story-exploded") !== "false") return;
-            const copy = element.querySelector<HTMLElement>(".server-story-overview-copy");
-            if (!copy) return;
-            observer.disconnect();
-            const startedAt = performance.now();
-            const frames: Array<{ time: number; opacity: number; y: number }> = [];
-            const sample = () => {
-              const style = getComputedStyle(copy);
-              frames.push({
-                time: performance.now() - startedAt,
-                opacity: Number.parseFloat(style.opacity),
-                y: new DOMMatrixReadOnly(style.transform).m42,
-              });
-              if (performance.now() - startedAt < 850) requestAnimationFrame(sample);
-              else resolve(frames);
-            };
-            sample();
-          });
-          observer.observe(element, { attributes: true, attributeFilter: ["data-story-exploded"], childList: true, subtree: true });
+          const copy = element.querySelector<HTMLElement>(".server-story-overview-copy")!;
+          const startedAt = performance.now();
+          const frames: Array<{ time: number; opacity: number; y: number }> = [];
+          const sample = () => {
+            const style = getComputedStyle(copy);
+            frames.push({
+              time: performance.now() - startedAt,
+              opacity: Number.parseFloat(style.opacity),
+              y: new DOMMatrixReadOnly(style.transform).m42,
+            });
+            if (performance.now() - startedAt < 1100) requestAnimationFrame(sample);
+            else resolve(frames);
+          };
+          sample();
         }));
 
         await story.locator(".server-story-stage").click({ position: { x: 720, y: 24 } });
@@ -58,15 +55,15 @@ for (const theme of ["light", "dark"] as const) {
           body: JSON.stringify(frames),
           contentType: "application/json",
         });
-        if (reducedMotion === "reduce") {
-          expect(frames.every((frame) => frame.opacity === 1 && frame.y === 0)).toBe(true);
-        } else {
-          expect(frames[0].opacity).toBeLessThan(0.15);
-          expect(frames.some((frame) => frame.opacity > 0.1 && frame.opacity < 0.95)).toBe(true);
-          expect(frames.some((frame) => frame.y > 1)).toBe(true);
-        }
+        expect(frames[0].opacity).toBeLessThan(0.15);
+        const between = frames.filter((frame) => frame.opacity > 0.1 && frame.opacity < 0.95);
+        // Reduced motion swaps straight back; otherwise the copy fades in as the parts fly out.
+        if (reducedMotion === "reduce") expect(between).toHaveLength(0);
+        else expect(between.length).toBeGreaterThan(2);
+        expect(frames.every((frame) => frame.y === 0)).toBe(true);
         expect(frames.at(-1)!.opacity).toBe(1);
-        expect(frames.at(-1)!.y).toBe(0);
+        await expect(story).toHaveAttribute("data-story-exploded", "false");
+        await expect(overview).not.toHaveAttribute("inert", "");
         await expect(story).toHaveAttribute("data-story-overview-entry", "return");
         await expect(story.locator(".machine-load-shell")).toHaveCSS("animation-name", "none");
         await expect(overview.getByRole("heading", { name: "我的服务器" })).toBeVisible();

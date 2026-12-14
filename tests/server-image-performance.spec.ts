@@ -13,12 +13,17 @@ test("only the active viewport downloads its images and resize swaps the view", 
   await page.goto("/systems", { waitUntil: "networkidle" });
   const mobile = testInfo.project.name === "mobile";
   expect(images.every(source => source.endsWith(".webp"))).toBe(true);
-  expect(images.filter(source => source.includes("server-parts"))).toHaveLength(mobile ? 1 : 5);
-  expect([...new Set(images.filter(source => source.includes("service-art")))]).toHaveLength(mobile ? 5 : 0);
-  if (!mobile) {
-    await page.getByRole("button", { name: "聚焦 NVMe 数据模块" }).press("Enter");
-    await expect.poll(() => [...new Set(images.filter(source => source.includes("service-art")))].length).toBe(5);
-  }
+  // Nothing heavy loads before a chapter is opened; then only that chapter's part image.
+  expect(images.filter(source => source.includes("server-parts"))).toHaveLength(0);
+  expect(images.filter(source => source.includes("service-art"))).toHaveLength(0);
+  if (mobile) await page.locator(".server-mobile-categories button").nth(3).click();
+  else await page.getByRole("button", { name: "聚焦 NVMe 数据模块" }).press("Enter");
+  await expect.poll(() => [...new Set(images.filter(source => source.includes("server-parts")))]).toEqual([
+    expect.stringMatching(/\/server-parts\/nvme-studio-[0-9a-f]{12}\.webp$/),
+  ]);
+  // The phone lists the chapter's services below the model and shows the first one; the desktop
+  // waits until a service is opened.
+  await expect.poll(() => new Set(images.filter(source => source.includes("service-art"))).size).toBe(mobile ? 1 : 0);
   await expect(page.locator(mobile ? ".server-story" : ".server-mobile-story")).toHaveCount(0);
   await page.setViewportSize({ width: mobile ? 1440 : 390, height: 1000 });
   await expect(page.locator(mobile ? ".server-story" : ".server-mobile-story")).toBeVisible();
