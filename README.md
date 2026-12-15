@@ -1,171 +1,117 @@
 # ljj.world
 
-> A desktop-first interactive portfolio for products, experiments, and a self-hosted home lab.
+[Live site](https://ljj.world/en/) · [Quick start](#quick-start) · [Source guide](#source-guide) · [简体中文](README.zh-CN.md)
 
-[Visit the live site](https://ljj.world) · [Report an issue](https://github.com/lij768423-svg/ljj-world/issues) · [MIT license](./LICENSE)
+An interactive portfolio built with React and TypeScript. Open a project on a moving DNA helix, follow a GPU to the services it runs, or drag through two desk photo collections.
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[![GPU and AI services, Agent Console in two themes, and the Xingji project opening into a related article](docs/assets/tour.webp)](https://ljj.world/en/systems)
 
-`ljj.world` is not a landing-page template. It is a portfolio built as a set of kinetic scenes: a product index grows into a DNA helix, a server opens into the services it runs, and a desk archive becomes a pair of draggable photo arcs. The site is designed, implemented, deployed, and maintained as one personal system.
+*15-second desktop tour recorded in Chrome. [Explore the server](https://ljj.world/en/systems) · [Browse the projects](https://ljj.world/en/projects)*
 
-中文：这是一个以产品、个人经历与自建服务器为内容的交互式作品集。它更像一组可以进入的场景，而不是一张静态简历。
+## Quick start
 
-<img src="./docs/screenshots/home.jpg" alt="ljj.world home page with an illustrated developer portrait" width="100%" />
+Use Git and npm with **Node.js 22.x (22.12 or newer)**. The site runs from the files in this repository. No API keys, `.env` file, database or access to the home lab required.
 
-## What Is Inside
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/projects.jpg" alt="Project index arranged along a DNA helix" />
-      <strong>Project index</strong><br />
-      Twelve projects orbit a continuously moving DNA sequence. Selecting a card unfolds a focused dossier instead of sending the visitor through a generic card grid.
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/server.jpg" alt="GPU and AI module from the server story" />
-      <strong>Server story</strong><br />
-      A line-art machine opens into network, hardware, AI, data, and container modules. Each module exposes the services behind the visual.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/desk.jpg" alt="HOME and DORM desk photo archives on curved galleries" />
-      <strong>Desk archive</strong><br />
-      HOME and DORM collections use opposing curved galleries. Photos can be dragged, tilted on hover, opened full-screen, and browsed within their original group.
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/about.jpg" alt="About page showing the developer profile and working method" />
-      <strong>About as a system</strong><br />
-      The profile page keeps biography, working method, capabilities, and personal interests in the same visual language as the product scenes.
-    </td>
-  </tr>
-</table>
-
-## Experience Principles
-
-- **A route should have a point of view.** Home, Projects, Server, Desk, and About are distinct scenes rather than repeated page shells.
-- **Motion carries structure.** The project helix, server expansion, gallery entry, theme wipe, and language transition all reveal hierarchy or state instead of acting as decoration.
-- **Interaction stays local.** Project cards unfold in place; server modules focus by click and reset on blank space; desk photos retain their group and position in a full-screen viewer.
-- **The design remains inspectable.** A restrained grid, red connector system, stable dock, and reduced-motion fallback prevent the visual system from becoming a collection of effects.
-
-## Technical Shape
-
-| Concern | Implementation |
-| --- | --- |
-| Application | React 19, TypeScript, Vite 8, Wouter |
-| Motion | Motion for React, GSAP, custom CSS choreography |
-| 3D and canvas | Three.js DNA helix, OGL circular galleries, Canvas pointer effects |
-| Interface | CSS grid system, light/dark themes, English/Chinese language transition |
-| Quality | Playwright visual and interaction regression coverage, `prefers-reduced-motion` fallback |
-
-The portfolio is intentionally static: it has no runtime database, API, analytics dependency, or required environment variable. Content lives in the repository and the production output is a regular static build.
-
-## Run Locally
-
-Requires Node.js 20 or newer.
+**1. Get the source**
 
 ```bash
 git clone https://github.com/lij768423-svg/ljj-world.git
 cd ljj-world
-npm ci
-npm run dev
 ```
 
-Vite starts on `http://localhost:5173`. The desktop composition is the primary target; mobile keeps all routes usable but intentionally simplifies the heaviest kinetic behavior.
+**2. Install the locked dependencies**
 
-## Verify Changes
+```bash
+npm ci
+```
 
-Install Playwright Chromium once, then run the same checks used by CI:
+**3. Start the local server**
+
+```bash
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open [127.0.0.1:5173/en/](http://127.0.0.1:5173/en/). If port 5173 is busy, change the port in both the command and the URL.
+
+**Try the demo on desktop.** In [Server](http://127.0.0.1:5173/en/systems), choose **GPU / AI → Agent Console**. Toggle the theme, then press **Esc** once to return to the GPU and again to see the whole machine. In [Projects](http://127.0.0.1:5173/en/projects), open **Xingji** and follow its [related article](http://127.0.0.1:5173/en/blog/pluggable-city-travel-agent).
+
+## Four interactions to explore
+
+| [Projects](https://ljj.world/en/projects) | [Server](https://ljj.world/en/systems) |
+| --- | --- |
+| [![Twelve project cards along a double helix](docs/assets/projects.webp)](docs/assets/projects.webp) | [![Agent Console with service annotations in dark mode](docs/assets/agent-console.webp)](docs/assets/agent-console.webp) |
+| Twelve cards move with a Three.js helix. Select one to unfold its project sheet in place. On phones, a grid opens the same sheet. | Five modules lead to 25 service and hardware views. The machine figures come from a [dated snapshot](src/data/serverSnapshot.json), so you can explore the system without a live connection to it. |
+| **[Desk](https://ljj.world/en/desk)** | **[Blog](https://ljj.world/en/blog)** |
+| [![Two curved galleries for the home and dorm desks](docs/assets/desk.webp)](docs/assets/desk.webp) | [![A stack of article covers next to the scrolling list](docs/assets/blog.webp)](docs/assets/blog.webp) |
+| Drag either arc, or focus it and use the arrow keys. Open a photo and step through the rest of that collection in full screen. | Scroll the desktop article list. The cover stack follows the selection, even if you change direction mid-turn. Click the centered title to read. |
+
+## How it works
+
+The browser renders the interactive scenes. The build uses the same routes and content to generate a static HTML entry for each language and page. You can host the entire site from `dist/`.
+
+```mermaid
+flowchart LR
+  Content["Projects · Posts · Snapshot"] --> App["React 19 + Wouter"]
+  Locale["Language and URL"] --> App
+  App --> Scenes["Lazy-loaded scenes"]
+  App --> Routes["SEO route metadata"]
+  Locale --> Routes
+  Routes --> SEO["generate-seo.mjs"]
+  Vite["Vite 8"] -->|HTML and manifest| SEO
+  Scenes --> Vite
+  SEO --> Output["Localized HTML · RSS · Sitemap"]
+```
+
+- **Hardware motion.** [AssemblyMotion](src/components/AssemblyMotion.tsx) animates pre-rendered parts on a shared browser timeline. [Rotor rendering](src/lib/rotors.ts) can use a worker and OffscreenCanvas, with a main-thread fallback. [Preloading](src/lib/assemblyStage.ts) skips the animation layers on reduced motion, Save-Data or 2G.
+- **Reading and navigation.** The [article wheel](src/components/BlogWheel.tsx) and [cover stack](src/components/BlogCoverStack.tsx) share a [spring-driven selection](src/components/blogDeck.ts). The [project sheet](src/components/ProjectPaper.tsx) connects projects to posts by slug.
+- **Language.** An explicit `/en/` URL selects English. On an unprefixed path the app checks the saved language, then the browser languages. Use the header switch to change languages without leaving the current page.
+
+## Source guide
+
+| To change | Start here |
+| --- | --- |
+| Project titles, tags, covers and links | [`projects` in App.tsx](src/App.tsx) · [ProjectsPage](src/pages/ProjectPages.tsx) · [ProjectHelix](src/components/ProjectHelix.tsx) |
+| Service descriptions and hardware figures | [SystemsPage](src/pages/SystemsPage.tsx) · [ServerExplodedStory](src/components/ServerExplodedStory.tsx) · [Snapshot formatting](src/data/server.ts) |
+| Desk galleries and profile | [DeskArchivePage](src/pages/DeskArchivePage.tsx) · [OGL gallery](src/components/CircularGallery.tsx) · [AboutPage](src/pages/AboutPage.tsx) |
+| Articles and translations | [blog.ts](src/blog.ts) · [Translation map](src/i18n/portfolioTranslations.ts) · [Language routing](src/i18n/languageRouting.ts) |
+| Page titles, canonical URLs and feeds | [SEO routes](src/seo/routes.ts) · [Build script](scripts/generate-seo.mjs) |
+| Layout, effects and theme changes | [Styles](src/styles.css) · [Effects](src/effects.css) · [Theme transition](src/lib/themeTransition.ts) |
+
+**Example edit.** Find `id: "travel-agent"` in `projects`. Its `article` value matches the `slug` in `blogPosts`. Keep those values aligned when replacing the article, update both languages and regenerate [share cards](scripts/generate-share-cards.mjs) for new or retitled posts. The build checks that the cards exist.
+
+<details>
+<summary>Optional tools and configuration</summary>
+
+- [`.env.example`](.env.example) lists optional capture sources. The [capture script](scripts/capture-project-assets.mjs) reads process environment variables. Use only sources you control and review screenshots for private information.
+- The [translation helper](scripts/generate-portfolio-translations.mjs) sends text to an external translation service. Review the source text and generated changes before publishing.
+- The [snapshot tool](scripts/snapshot-server.mjs) reads a configured machine. For local development, keep the committed snapshot.
+
+</details>
+
+## Development and deployment
+
+Run these checks from the repository root. The [CI workflow](.github/workflows/ci.yml) also runs the Python deployment tests. Playwright starts its own development server on port **4186**. Keep that port free.
 
 ```bash
 npx playwright install chromium
+python3 -m unittest discover -s tests -p 'test_*.py'
 npm run typecheck
 npm run build
 npm run test:e2e
 ```
 
-If Chromium is already installed elsewhere, set `PLAYWRIGHT_CHROMIUM_PATH` before running the browser tests.
-
-## Make It Yours
-
-This repository is easiest to adapt by replacing content first, then assets, then visual details.
-
-| Change | Where |
-| --- | --- |
-| Projects, outbound links, server services, metadata | [`src/App.tsx`](./src/App.tsx) |
-| Blog posts: paragraphs plus code, list and figure blocks | [`src/blog.ts`](./src/blog.ts) |
-| Server numbers on /systems (snapshot, refreshed by `npm run snapshot:server`) | [`src/data/serverSnapshot.json`](./src/data/serverSnapshot.json) |
-| English/Chinese text mapping and global transition | [`src/i18n`](./src/i18n) |
-| Project DNA index | [`src/components/ProjectHelix.tsx`](./src/components/ProjectHelix.tsx) |
-| Project paper, shared by desktop and phone | [`src/components/ProjectPaper.tsx`](./src/components/ProjectPaper.tsx) |
-| Server machine and service expansion | [`src/components/ServerExplodedStory.tsx`](./src/components/ServerExplodedStory.tsx) |
-| Desk arcs and full-screen image viewer | [`src/components/CircularGallery.tsx`](./src/components/CircularGallery.tsx) |
-| Visual system and page layout | [`src/styles.css`](./src/styles.css) |
-| Reusable interaction layers | [`src/effects.css`](./src/effects.css) and [`src/components/effects`](./src/components/effects) |
-
-New Chinese copy can be added to the translation mapping with:
+To use an existing Chromium executable, set `PLAYWRIGHT_CHROMIUM_PATH` in your shell. To preview the production build, run the following command and open [127.0.0.1:4173](http://127.0.0.1:4173/).
 
 ```bash
-node scripts/generate-portfolio-translations.mjs
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Replace identity-specific copy and the contents of `public/assets` before publishing a derivative. The screenshot capture utility is optional and only needed when refreshing project previews:
+The current build produces **26 localized page entries** from 6 sections and 7 articles in two languages, plus two 404 pages, 24 redirects for retired project URLs, [a sitemap](https://ljj.world/sitemap.xml) and [an RSS feed](https://ljj.world/rss.xml). Serve each route’s own `index.html` and return HTTP 404 for unknown paths. See the [Caddy example](deploy/caddy/portfolio.caddy.example).
 
-```bash
-cp .env.example .env.local
-npm run capture:projects -- law
-```
+> **Maintainers only.** The [release workflow](deploy/RELEASE.md) can refresh the server snapshot, deploy the site, notify IndexNow and push to Git. Forks can use a static host directly after replacing the site origin, identity and assets.
 
-The supported capture groups are `408`, `408-demo`, `harmony`, `ios`, `law`, `wiki`, `agent`, `writing`, `hardware`, `tailscale`, `mineradio`, `mineradio-cover`, `tools`, and `variants`. See [`.env.example`](./.env.example) for optional source locations. Review any captured image before committing it: do not publish private addresses, device names, credentials, or user data.
+## Contributing and licensing
 
-## Deploy
+[Open an issue](https://github.com/lij768423-svg/ljj-world/issues) with the route, browser, viewport and steps to reproduce. See [Contributing](CONTRIBUTING.md) for pull requests and [Security](SECURITY.md) for private reports.
 
-```bash
-npm run build
-```
-
-After `vite build`, `npm run build` runs `scripts/generate-seo.mjs`. It writes one HTML entry per route and language (`dist/<route>/index.html` in Chinese and `dist/en/<route>/index.html` in English, each with its own title, description, canonical, hreflang, Open Graph tags and JSON-LD) plus `dist/404.html`, `dist/sitemap.xml` and `dist/rss.xml`. The URL carries the language: a first visit from a browser that prefers Chinese stays at `/…`, any other browser is moved to `/en/…`, and the language switch moves between the two. Route data comes from `src/seo/routes.ts`, which shares the app's page metadata, project list and blog posts.
-
-Articles also get a 1200×630 share card per language for link previews. The cards live in `public/assets/share/` and are drawn from the post data in headless Chromium; the build fails when one is missing, so run this after adding or retitling a post:
-
-```bash
-npm run share-cards
-```
-
-This site ships with one command from a clean `main`: it refreshes the /systems snapshot, packages a release, activates it on the static host with route-by-route checks and automatic rollback, submits the sitemap to IndexNow and pushes `main`. Hosts and flags are described at the top of [`scripts/release.mjs`](./scripts/release.mjs) and in [`deploy/RELEASE.md`](./deploy/RELEASE.md).
-
-```bash
-npm run release -- --dry-run
-npm run release
-```
-
-Deploy `dist/` to any static host. The app uses History API routing: known paths serve their own `index.html` first, and unknown paths serve `404.html` with a 404 status. A generic [Caddy example](./deploy/caddy/portfolio.caddy.example) is included and `vite preview` follows the same rules. For Nginx:
-
-```nginx
-location / {
-    try_files $uri $uri/index.html =404;
-}
-error_page 404 /404.html;
-```
-
-## Repository Map
-
-```text
-personal-portfolio/
-├── docs/screenshots/    # README visuals captured from the running site
-├── deploy/              # static-hosting examples
-├── public/assets/       # portfolio-specific images and generated artwork
-├── scripts/             # asset preparation, capture, and translation helpers
-├── src/components/      # visual scenes and interaction primitives
-├── src/i18n/            # language transition and text mapping
-├── src/App.tsx          # content model, routes, and page composition
-└── tests/               # Playwright regression coverage
-```
-
-## License and Asset Use
-
-The source code and documentation are released under the [MIT License](./LICENSE).
-
-The visuals in `public/assets` and `docs/screenshots` are not automatically covered by MIT. They include personal images, identity-specific copy, product screenshots, marks, and generated artwork. Their use is described in [ASSET_LICENSE.md](./ASSET_LICENSE.md); replace them before redistributing a derivative as your own portfolio.
-
-Some animation components adapt ideas or source from React Bits. Dependency and attribution details are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+Code and documentation are [MIT licensed](LICENSE). Photos, screenshots, recordings, illustrations, marks and identity-specific content have [separate terms](ASSET_LICENSE.md). Check the [third-party notices](THIRD_PARTY_NOTICES.md) before reuse.

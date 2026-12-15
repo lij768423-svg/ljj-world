@@ -1,169 +1,117 @@
 # ljj.world
 
-> 一个围绕产品、实验项目和自建服务器展开的桌面优先交互式作品集。
+[访问官网](https://ljj.world/) · [快速开始](#快速开始) · [源码导览](#源码导览) · [English](README.md)
 
-[访问线上网站](https://ljj.world) · [提交问题](https://github.com/lij768423-svg/ljj-world/issues) · [MIT 许可证](./LICENSE)
+一个用 React 和 TypeScript 构建的交互式个人作品集。沿着 DNA 双螺旋翻看项目，从一块显卡找到它运行的服务，或拖动两排弧形相册浏览桌搭。
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[![从显卡进入 Agent Console，切换深浅主题，再从项目螺旋打开行记和相关文章](docs/assets/tour.webp)](https://ljj.world/systems)
 
-`ljj.world` 不是一个落地页模板。它由多个可进入的场景组成：项目索引会展开为 DNA 螺旋，服务器会拆解成其运行的服务，桌搭相册则变成两条可拖动的照片弧线。设计、开发、部署和长期维护构成同一个个人系统。
+*Chrome 桌面端实录，约 15 秒。[拆解服务器](https://ljj.world/systems) · [浏览项目](https://ljj.world/projects)*
 
-<img src="./docs/screenshots/home.jpg" alt="ljj.world 首页与开发者数字形象" width="100%" />
+## 快速开始
 
-## 内容一览
+准备 Git、**Node.js 22.12 或更高的 22.x 版本**和 npm。仓库内已有运行所需的内容和素材，无需 API Key、`.env` 文件、数据库或家用服务器访问权限。
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/projects.jpg" alt="沿 DNA 螺旋排布的项目索引" />
-      <strong>项目索引</strong><br />
-      十二个项目围绕持续运动的 DNA 序列展开。点击卡片会在原位展开成聚焦的项目档案，而不是跳进普通卡片列表。
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/server.jpg" alt="服务器故事中的 GPU 与 AI 模块" />
-      <strong>服务器故事</strong><br />
-      一台线稿主机拆分为网络、硬件、AI、数据和容器模块，每个模块都能看到背后实际运行的服务。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/desk.jpg" alt="HOME 和 DORM 两组弧形桌搭相册" />
-      <strong>桌搭归档</strong><br />
-      HOME 与 DORM 使用相反方向的弧线相册。照片支持拖动、随鼠标倾斜、全屏查看，并保持在原来的分组内浏览。
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/screenshots/about.jpg" alt="展示开发者方法论与能力的关于页面" />
-      <strong>关于，不止是简介</strong><br />
-      个人经历、做事方法、能力范围和兴趣爱好使用与产品场景一致的视觉系统表达。
-    </td>
-  </tr>
-</table>
-
-## 体验原则
-
-- **每个路由都有自己的视角。** Home、Projects、Server、Desk 和 About 是不同的场景，不是重复的页面壳子。
-- **动效承担结构表达。** 项目螺旋、服务器拆解、相册入场、主题擦除和语言切换都在说明层级或状态，而不是单纯装饰。
-- **交互保持在当前语境。** 项目卡片原位展开；服务器模块点击聚焦、空白处复位；桌搭照片全屏后仍在原来的分组里切换。
-- **视觉系统可以被读懂。** 克制的网格、红色连接线、稳定的顶部 Dock 和减弱动态模式，让效果不会淹没内容。
-
-## 技术结构
-
-| 关注点 | 实现 |
-| --- | --- |
-| 应用 | React 19、TypeScript、Vite 8、Wouter |
-| 动效 | Motion for React、GSAP、自定义 CSS 编排 |
-| 3D 与画布 | Three.js DNA 螺旋、OGL 环形画廊、Canvas 指针效果 |
-| 界面 | 网格视觉系统、深浅主题、中英文文字过渡 |
-| 质量 | Playwright 视觉与交互回归测试、`prefers-reduced-motion` 降级 |
-
-网站本身是纯静态的：不依赖运行时数据库、API、统计服务或必填环境变量。内容保存在仓库内，生产环境是普通静态构建产物。
-
-## 本地运行
-
-需要 Node.js 20 或更高版本。
+**1. 获取源码**
 
 ```bash
 git clone https://github.com/lij768423-svg/ljj-world.git
 cd ljj-world
-npm ci
-npm run dev
 ```
 
-Vite 默认运行在 `http://localhost:5173`。桌面端是主要设计目标；移动端保持全部路由可用，但会有意简化最重的连续动效。
+**2. 按锁文件安装依赖**
 
-## 验证改动
+```bash
+npm ci
+```
 
-首次运行浏览器测试前安装 Chromium：
+**3. 启动仅本机可访问的开发服务**
+
+```bash
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+打开 [127.0.0.1:5173](http://127.0.0.1:5173/)。如果 5173 已被占用，请同时更改命令和网址中的端口。
+
+**在桌面端复现演示。** 进入[服务器](http://127.0.0.1:5173/systems)，选择 **GPU / AI → Agent Console**。切换深浅主题后，按一次 **Esc** 返回显卡，再按一次回到整机。接着进入[项目](http://127.0.0.1:5173/projects)，打开**行记**，点击[相关文章](http://127.0.0.1:5173/blog/pluggable-city-travel-agent)。
+
+## 四个值得体验的交互
+
+| [项目](https://ljj.world/projects) | [服务器](https://ljj.world/systems) |
+| --- | --- |
+| [![双螺旋上的十二张项目卡片](docs/assets/projects.webp)](docs/assets/projects.webp) | [![深色模式下的 Agent Console 与服务标注](docs/assets/agent-console.webp)](docs/assets/agent-console.webp) |
+| 12 张卡片跟随 Three.js 双螺旋移动，选中一张就能原地展开项目纸片。手机上从网格打开同一张纸片。 | 5 个模块对应 25 个服务与硬件详情。机器参数来自[带日期的快照](src/data/serverSnapshot.json)，浏览时无需连接实际服务器。 |
+| **[桌搭](https://ljj.world/desk)** | **[博客](https://ljj.world/blog)** |
+| [![家中与寝室的两组弧形桌搭相册](docs/assets/desk.webp)](docs/assets/desk.webp) | [![文章封面叠放在滚动目录旁边](docs/assets/blog.webp)](docs/assets/blog.webp) |
+| 拖动任一条弧线，或聚焦后按方向键。打开照片后，可以全屏浏览同组的其他照片。 | 滚动桌面端文章列表，封面会跟随当前选择。翻到一半反向滚动，封面也会随之折返。点击居中的标题阅读全文。 |
+
+## 实现方式
+
+浏览器负责渲染交互场景。构建脚本复用同一份路由和内容，为每个页面生成中英文 HTML 入口。部署只需要 `dist/`。
+
+```mermaid
+flowchart LR
+  Content["Projects · Posts · Snapshot"] --> App["React 19 + Wouter"]
+  Locale["Language and URL"] --> App
+  App --> Scenes["Lazy-loaded scenes"]
+  App --> Routes["SEO route metadata"]
+  Locale --> Routes
+  Routes --> SEO["generate-seo.mjs"]
+  Vite["Vite 8"] -->|HTML and manifest| SEO
+  Scenes --> Vite
+  SEO --> Output["Localized HTML · RSS · Sitemap"]
+```
+
+- **硬件动画。** [AssemblyMotion](src/components/AssemblyMotion.tsx) 在浏览器的同一条时间轴上组合预渲染部件。[风扇绘制](src/lib/rotors.ts) 可以交给 Worker 和 OffscreenCanvas，也能回退到主线程。开启减少动态效果、省流量模式或使用 2G 网络时，会跳过[动画图层预取](src/lib/assemblyStage.ts)。
+- **阅读与导航。** [文章滚轮](src/components/BlogWheel.tsx)与[封面叠页](src/components/BlogCoverStack.tsx)共用[弹簧动画驱动的选中位置](src/components/blogDeck.ts)。[项目纸片](src/components/ProjectPaper.tsx)通过文章标识关联博客。
+- **语言。** `/en/` 前缀指定英文。无前缀时优先读取已保存的语言，再参考浏览器语言。可以在顶栏切换语言，保留当前页面。
+
+## 源码导览
+
+| 想修改的内容 | 从这里开始 |
+| --- | --- |
+| 项目标题、标签、封面与链接 | [App.tsx 的 `projects`](src/App.tsx) · [项目页](src/pages/ProjectPages.tsx) · [双螺旋](src/components/ProjectHelix.tsx) |
+| 服务说明与硬件参数 | [服务器页](src/pages/SystemsPage.tsx) · [整机拆解](src/components/ServerExplodedStory.tsx) · [快照格式化](src/data/server.ts) |
+| 桌搭相册与个人介绍 | [桌搭页](src/pages/DeskArchivePage.tsx) · [OGL 画廊](src/components/CircularGallery.tsx) · [关于页](src/pages/AboutPage.tsx) |
+| 文章与翻译 | [文章数据](src/blog.ts) · [翻译映射](src/i18n/portfolioTranslations.ts) · [语言路由](src/i18n/languageRouting.ts) |
+| 页面标题、规范网址和订阅源 | [SEO 路由](src/seo/routes.ts) · [构建脚本](scripts/generate-seo.mjs) |
+| 布局、动效与主题切换 | [样式](src/styles.css) · [动效](src/effects.css) · [主题过渡](src/lib/themeTransition.ts) |
+
+**试改一个项目。** 在 `projects` 中搜索 `id: "travel-agent"`。它的 `article` 对应 `blogPosts` 中的 `slug`。更换文章时要让两者保持一致，并更新两种语言。新增文章或改标题后，重新生成[分享卡片](scripts/generate-share-cards.mjs)。构建时会检查卡片是否存在。
+
+<details>
+<summary>可选工具与配置</summary>
+
+- [`.env.example`](.env.example) 列出可选截图来源。[采集脚本](scripts/capture-project-assets.mjs)从进程环境读取参数。只使用有权访问的来源，公开前检查画面是否包含隐私信息。
+- [翻译工具](scripts/generate-portfolio-translations.mjs)会向外部翻译服务发送文字。运行前检查原文，发布前审阅生成的译文。
+- [快照工具](scripts/snapshot-server.mjs)会读取配置的机器。本地开发直接使用仓库已有的快照即可。
+
+</details>
+
+## 开发与部署
+
+在仓库根目录运行以下检查。[CI](.github/workflows/ci.yml) 也会运行 Python 部署测试。Playwright 自行启动开发服务器，请留出 **4186** 端口。
 
 ```bash
 npx playwright install chromium
+python3 -m unittest discover -s tests -p 'test_*.py'
 npm run typecheck
 npm run build
 npm run test:e2e
 ```
 
-若 Chromium 已安装在其他位置，可在运行测试前设置 `PLAYWRIGHT_CHROMIUM_PATH`。
-
-## 改成你自己的作品集
-
-推荐按“内容、素材、视觉细节”的顺序替换。
-
-| 要改什么 | 位置 |
-| --- | --- |
-| 项目、外部链接、服务器服务、页面元数据 | [`src/App.tsx`](./src/App.tsx) |
-| 博客文章：段落以及代码、列表、配图块 | [`src/blog.ts`](./src/blog.ts) |
-| /systems 上的服务器数字（快照，用 `npm run snapshot:server` 刷新） | [`src/data/serverSnapshot.json`](./src/data/serverSnapshot.json) |
-| 中英文映射与全局文字过渡 | [`src/i18n`](./src/i18n) |
-| DNA 项目索引 | [`src/components/ProjectHelix.tsx`](./src/components/ProjectHelix.tsx) |
-| 电脑和手机共用的项目纸片 | [`src/components/ProjectPaper.tsx`](./src/components/ProjectPaper.tsx) |
-| 服务器主机和服务拆解 | [`src/components/ServerExplodedStory.tsx`](./src/components/ServerExplodedStory.tsx) |
-| 桌搭弧线画廊与全屏查看器 | [`src/components/CircularGallery.tsx`](./src/components/CircularGallery.tsx) |
-| 主视觉与页面布局 | [`src/styles.css`](./src/styles.css) |
-| 可复用交互层 | [`src/effects.css`](./src/effects.css) 与 [`src/components/effects`](./src/components/effects) |
-
-新增中文文案后，可以运行：
+已有 Chromium 时可在终端设置 `PLAYWRIGHT_CHROMIUM_PATH` 指向可执行文件。预览生产构建时，运行以下命令并打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。
 
 ```bash
-node scripts/generate-portfolio-translations.mjs
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-发布衍生版本前，请替换身份相关文案和 `public/assets` 中的素材。截图采集工具是可选的，只在刷新项目预览图时使用：
+当前版本共有 6 个栏目和 7 篇文章，生成 **26 个中英文页面入口**，另有两个 404 页面、24 个旧项目地址跳转、[站点地图](https://ljj.world/sitemap.xml)和 [RSS](https://ljj.world/rss.xml)。静态托管应优先返回各路由自己的 `index.html`，未知路径返回 HTTP 404。可参考 [Caddy 示例](deploy/caddy/portfolio.caddy.example)。
 
-```bash
-cp .env.example .env.local
-npm run capture:projects -- law
-```
+> **仅供维护者使用。** [发布流程](deploy/RELEASE.md)会刷新服务器快照、部署网站、通知 IndexNow 并推送 Git。派生站点替换站点域名、个人信息和素材后，可直接使用自己的静态托管服务。
 
-支持的采集分组包括 `408`、`408-demo`、`harmony`、`ios`、`law`、`wiki`、`agent`、`writing`、`hardware`、`tailscale`、`mineradio`、`mineradio-cover`、`tools` 和 `variants`。可选源地址见 [`.env.example`](./.env.example)。任何截图提交前都应人工检查，避免公开内网地址、设备名、凭据和用户数据。
+## 贡献与许可
 
-## 部署
+[报告问题](https://github.com/lij768423-svg/ljj-world/issues)时请附上页面路径、浏览器、视口尺寸和复现步骤。提交改动请参考[贡献指南](CONTRIBUTING.md)，涉及隐私或安全的问题请按[安全说明](SECURITY.md)私下报告。
 
-```bash
-npm run build
-```
-
-`npm run build` 在 `vite build` 之后会运行 `scripts/generate-seo.mjs`：为每个路由生成独立的 `dist/<路由>/index.html`（各自的 title、description、canonical、Open Graph 与 JSON-LD），以及 `dist/404.html`、`dist/sitemap.xml` 和 `dist/rss.xml`。路由数据来自 `src/seo/routes.ts`，与应用内的页面元数据、项目列表和文章共用同一份来源。
-
-每篇文章还会按语言各有一张 1200×630 的分享卡片，用于链接预览。卡片放在 `public/assets/share/`，由文章数据在无头 Chromium 里绘制；缺少卡片时构建会失败，新增或改标题后运行：
-
-```bash
-npm run share-cards
-```
-
-本站在干净的 `main` 上一条命令发布：刷新 /systems 快照、打包、在静态主机上激活并逐条核对路由（失败自动回滚）、向 IndexNow 提交 sitemap，最后推送 `main`。主机与参数见 [`scripts/release.mjs`](./scripts/release.mjs) 顶部和 [`deploy/RELEASE.md`](./deploy/RELEASE.md)。
-
-```bash
-npm run release -- --dry-run
-npm run release
-```
-
-将 `dist/` 部署到任意静态托管服务即可。项目使用 History API 路由：已知路径优先返回该路由自己的 `index.html`，未知路径返回 `404.html` 并带 404 状态码。仓库提供通用的 [Caddy 示例](./deploy/caddy/portfolio.caddy.example)，`vite preview` 也遵循同样的规则。Nginx 可使用：
-
-```nginx
-location / {
-    try_files $uri $uri/index.html =404;
-}
-error_page 404 /404.html;
-```
-
-## 目录说明
-
-```text
-personal-portfolio/
-├── docs/screenshots/    # 从运行中网站截取的 README 展示图
-├── deploy/              # 静态托管示例
-├── public/assets/       # 作品集专属图片和生成式视觉素材
-├── scripts/             # 素材处理、截图和翻译辅助脚本
-├── src/components/      # 视觉场景与交互组件
-├── src/i18n/            # 语言切换与文字映射
-├── src/App.tsx          # 内容模型、路由和页面组成
-└── tests/               # Playwright 回归测试
-```
-
-## 许可证与素材使用
-
-源码和文档使用 [MIT License](./LICENSE)。
-
-`public/assets` 与 `docs/screenshots` 中的视觉素材不自动适用 MIT，其中包括个人照片、身份相关文案、产品截图、标志和生成式视觉内容。具体使用边界见 [ASSET_LICENSE.md](./ASSET_LICENSE.md)。如果基于本仓库制作自己的作品集，请先替换这些素材。
-
-部分动效组件参考或改编自 React Bits，依赖与署名信息见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+代码和文档使用 [MIT 许可证](LICENSE)。照片、截图、录屏、插画、标志及身份相关内容适用[单独的素材条款](ASSET_LICENSE.md)。复用前请查看[第三方声明](THIRD_PARTY_NOTICES.md)。
