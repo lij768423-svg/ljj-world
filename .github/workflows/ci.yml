@@ -10,6 +10,13 @@ permissions:
 
 jobs:
   verify:
+    # Split desktop and mobile by file so that animation tests
+    # keep a single Playwright worker per runner.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+        shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -30,13 +37,15 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Deploy script tests
+        if: matrix.project == 'desktop' && matrix.shard == 1
         run: python3 -m unittest discover -s tests -p 'test_*.py'
 
       - name: Type check
+        if: matrix.project == 'desktop' && matrix.shard == 1
         run: npm run typecheck
 
       - name: Build
         run: npm run build
 
       - name: Run end-to-end tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2

@@ -733,16 +733,18 @@ test("a project reopened while its paper is closing can be closed again", async 
   await expect(paper).toHaveCount(0);
 });
 
-test("retired project addresses all land on the project index", async ({ page }) => {
-  expect(retiredProjectPaths).toHaveLength(12);
-  for (const prefix of ["", "/en"]) {
-    for (const retired of retiredProjectPaths) {
+// Give each retired address its own timeout and retry boundary. Loading all
+// 24 pages in one test could exhaust the budget while the last page mounted.
+for (const retired of retiredProjectPaths) {
+  test(`retired address ${retired} lands on both localized project indexes`, async ({ page }) => {
+    expect(retiredProjectPaths).toHaveLength(12);
+    for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}${retired}`, { waitUntil: "domcontentloaded" });
-      await expect(page, retired).toHaveURL(new RegExp(`:\\d+${prefix}/projects$`));
+      await expect(page).toHaveURL(`${prefix}/projects`);
       await expect(page.locator("#project-dna-title")).toHaveText(prefix ? "Project index" : "项目索引");
     }
-  }
-});
+  });
+}
 
 test("server story stays visual-only", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The exploded server story is desktop-first.");
