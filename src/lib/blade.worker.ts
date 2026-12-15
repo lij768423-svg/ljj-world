@@ -1,20 +1,27 @@
-import { bladePhase } from "./bladeClock";
+import { bladePhase, bladeTick, drawStarter } from "./bladeClock";
 
 type Hub = {
   canvas: OffscreenCanvas; ctx: OffscreenCanvasRenderingContext2D;
-  pilot: ImageBitmap; sheet?: ImageBitmap; period:number; delay:number; phase:number;
+  pilot: ImageBitmap; sheet?: ImageBitmap; period:number; delay:number; phase:number; blend:number;
 };
 const hubs:Hub[]=[];
 let start=-1, release=-1, paused=false, frame=0;
 const now=()=>performance.timeOrigin+performance.now();
 
 function paint(h:Hub,seconds:number) {
-  const next=bladePhase(seconds,h.delay,h.period,!!h.sheet);
-  if(next===h.phase)return;
-  const tile=h.sheet?next:next/3;
-  const cols=h.sheet?6:4;
   const {width:w,height:b}=h.canvas;
-  h.ctx.drawImage(h.sheet??h.pilot,(tile%cols)*w,Math.floor(tile/cols)*b,w,b,0,0,w,b);
+  if(!h.sheet){
+    // Blend neighbouring starter cells every frame until the full sheet is decoded.
+    const tick=bladeTick(seconds,h.delay,h.period);
+    const key=Math.round(tick*8);
+    if(key===h.blend)return;
+    h.blend=key;
+    drawStarter(h.ctx,h.pilot,tick,w,b);
+    return;
+  }
+  const next=bladePhase(seconds,h.delay,h.period,true);
+  if(next===h.phase)return;
+  h.ctx.drawImage(h.sheet,(next%6)*w,Math.floor(next/6)*b,w,b,0,0,w,b);
   h.phase=next;
 }
 function animate(){
@@ -30,7 +37,7 @@ async function upgrade(h:Hub, data:Blob) {
     if(image.width!==6*h.canvas.width||image.height!==4*h.canvas.height){image.close();return}
     h.sheet=image;
     h.pilot.close();
-  }catch{ /* the starter remains a seamless lower-rate loop */ }
+  }catch{ /* the blended starter keeps turning */ }
 }
 self.onmessage=({data}:MessageEvent)=>{
   switch(data.type) {
@@ -39,7 +46,7 @@ self.onmessage=({data}:MessageEvent)=>{
         const ctx=handle.canvas.getContext("2d",{alpha:true});
         if(!ctx)throw Error("Offscreen 2D context unavailable");
         ctx.globalCompositeOperation="copy";
-        const hub={...handle,ctx,phase:-1};
+        const hub={...handle,ctx,phase:-1,blend:-1};
         hubs.push(hub);
         paint(hub,0);
       }

@@ -1,5 +1,5 @@
 import BladeWorker from "./blade.worker?worker&inline";
-import { bladePhase } from "./bladeClock";
+import { bladePhase, bladeTick, drawStarter } from "./bladeClock";
 import type { FlightPiece } from "../assets/flightParts";
 
 type Sheet = HTMLImageElement | ImageBitmap;
@@ -37,18 +37,20 @@ export function createRotor(canvas:HTMLCanvasElement, piece:FlightPiece, index:n
   let first:Sheet;
   const period=piece.name.startsWith("3080") ? .42 : .4;
   const wait=piece.path[2]*.0057;
-  let last=-1,disposed=false;
+  let last=-1,blend=-1,disposed=false;
   let strip:ImageBitmap|HTMLImageElement|undefined;
+  let source:CanvasImageSource|undefined;
   let scheduled=0;
   const stop=new AbortController();
   const draw=(img:CanvasImageSource,frame:number)=>{
-    if(disposed || frame===last)return;
+    if(disposed)return;
     ctx.globalCompositeOperation="copy";
     const firstLoop=img===first;
     const tile=firstLoop ? frame/3 : frame;
     const cols=firstLoop ? 4 : 6;
     ctx.drawImage(img,w*(tile%cols),h*Math.floor(tile/cols),w,h,0,0,w,h);
     canvas.dataset.rotor=String(frame);
+    source=img;
     last=frame;
   };
   const ready=primeRotor(piece).then(sheet=>{
@@ -88,8 +90,20 @@ export function createRotor(canvas:HTMLCanvasElement, piece:FlightPiece, index:n
   // The same shaft clock drives both sheets from the start of the part's flight.
   function update(seconds:number,_recording=false){
     if(disposed || last<0)return;
-    const phase=bladePhase(seconds,wait,period,!!strip);
-    if(phase!==last)draw(strip ?? first,phase);
+    if(strip){
+      const phase=bladePhase(seconds,wait,period,true);
+      if(phase!==last || source!==strip)draw(strip,phase);
+      return;
+    }
+    // Until the full sheet is decoded, blend neighbouring starter cells every frame.
+    const tick=bladeTick(seconds,wait,period);
+    const key=Math.round(tick*8);
+    if(key===blend)return;
+    blend=key;
+    drawStarter(ctx,first,tick,w,h);
+    source=first;
+    last=bladePhase(seconds,wait,period,false);
+    canvas.dataset.rotor=String(last);
   }
   function release(){
     disposed=true;

@@ -23,7 +23,7 @@ export function warmFilm(part:string) {
   const old=warm.get(part);
   if (old) {warm.delete(part);warm.set(part,old);return}
   if (warm.size>=2) warm.delete(warm.keys().next().value!);
-  for(const piece of flightParts[part]) if (piece.rotor) void primeRotor(piece);
+  const starters=flightParts[part].flatMap(piece=>piece.rotor ? [primeRotor(piece)] : []);
   const images=flightParts[part].flatMap(piece=>piece.rotor ? [] : piece.needle ? [piece.src,piece.needle.src] : [piece.src]).map(src=>{
     const image=new Image();
     image.decoding="async";
@@ -32,6 +32,11 @@ export function warmFilm(part:string) {
     return image;
   });
   warm.set(part,images);
+  // The full motor sheets take over from the starters once the flight is under way, and until
+  // they arrive the fans run on the coarser starter. Download them as soon as the layers the
+  // flight waits for are in, instead of after the click, so they come from the HTTP cache.
+  const sheets=flightParts[part].flatMap(piece=>piece.rotor ? [piece.rotor] : []);
+  if(sheets.length) void Promise.allSettled([...starters,...images.map(image=>image.decode())]).then(()=>fetchNow(sheets));
 }
 
 // Download whole films before they are opened, so a click starts the flight from the HTTP cache
@@ -49,6 +54,18 @@ function pump() {
       .then(response => response.ok ? response.blob() : Promise.reject(new Error(response.statusText)))
       .catch(() => queued.delete(src))
       .finally(() => { inFlight--; pump(); });
+  }
+}
+// Take files out of the low-priority backlog (or start them) at once, for a film about to open.
+function fetchNow(files: string[]) {
+  for (const src of files) {
+    const waiting = backlog.indexOf(src);
+    if (waiting >= 0) backlog.splice(waiting, 1);
+    else if (queued.has(src)) continue;
+    queued.add(src);
+    fetch(src)
+      .then(response => response.ok ? response.blob() : Promise.reject(new Error(response.statusText)))
+      .catch(() => queued.delete(src));
   }
 }
 function filmFiles(part: string) {
