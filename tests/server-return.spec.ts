@@ -17,6 +17,10 @@ for (const theme of ["light", "dark"] as const) {
       const overview = story.locator(".server-story-overview-copy");
       await expect(overview).toHaveCSS("opacity", "1");
 
+      // The overview fade is driven by document.timeline, not a CSS transition.
+      // Slow just the return trip so the short fade is observable on software-rendered CI.
+      const timeline = await page.context().newCDPSession(page);
+      await timeline.send("Animation.enable");
       for (const trigger of [
         "聚焦 GPU 与 AI 模块",
         "聚焦 CPU 与内存模块",
@@ -31,7 +35,10 @@ for (const theme of ["light", "dark"] as const) {
         await expect(overview).toHaveCSS("opacity", "0");
         await expect(story.locator(".server-story-focus-heading")).toHaveCSS("opacity", "1");
 
-        // Sample from just before the blank-space click through the reverse flight.
+        await expect(story.locator(".server-story-focus-visual .assembly")).toHaveAttribute("data-phase", "ready");
+        if (reducedMotion !== "reduce") await timeline.send("Animation.setPlaybackRate", { playbackRate: 0.25 });
+
+        // Start before the click and stop when React has restored the overview.
         const sampledFrames = story.evaluate((element) => new Promise<Array<{ time: number; opacity: number; y: number }>>((resolve) => {
           const copy = element.querySelector<HTMLElement>(".server-story-overview-copy")!;
           const startedAt = performance.now();
@@ -43,14 +50,17 @@ for (const theme of ["light", "dark"] as const) {
               opacity: Number.parseFloat(style.opacity),
               y: new DOMMatrixReadOnly(style.transform).m42,
             });
-            if (performance.now() - startedAt < 1100) requestAnimationFrame(sample);
-            else resolve(frames);
+            const restored = element.getAttribute("data-story-exploded") === "false" && frames.at(-1)!.opacity === 1;
+            if (restored || performance.now() - startedAt > 5000) {
+              resolve(frames);
+            } else requestAnimationFrame(sample);
           };
           sample();
         }));
 
         await story.locator(".server-story-stage").click({ position: { x: 720, y: 24 } });
         const frames = await sampledFrames;
+        if (reducedMotion !== "reduce") await timeline.send("Animation.setPlaybackRate", { playbackRate: 1 });
         await testInfo.attach(`${trigger}-${theme}-${reducedMotion}`, {
           body: JSON.stringify(frames),
           contentType: "application/json",

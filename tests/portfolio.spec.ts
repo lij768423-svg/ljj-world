@@ -1105,21 +1105,34 @@ test("server story animates the selected service title and detail text in both d
   await expect(story.locator(".server-story-focus-visual .assembly")).toHaveAttribute("data-phase","ready");
   const button=story.locator('li[data-service="gpu"] button');
   const panel=story.locator(".server-story-service-page");
+  const origin = await button.locator("strong").evaluate(el => el.getBoundingClientRect().x);
   await button.click();
-  const frames=await panel.evaluate(async el=>{
-    const title=el.querySelector("h2")!;
-    const body=el.querySelector("p")!;
-    const rows=Array.from(el.querySelectorAll("dd"));
-    const samples=[];
-    for(let frame=0;frame<60;frame++){
-      await new Promise<void>(done=>requestAnimationFrame(()=>done()));
-      samples.push({x:title.getBoundingClientRect().x,opacity:Number(getComputedStyle(body).opacity),
-        facts:rows.map(node=>Number(getComputedStyle(node).opacity))});
-      if(samples.at(-1)!.facts.every(n=>n===1))break;
+  const frames = await panel.evaluate(async el => {
+    const title = el.querySelector("h2")!;
+    const body = el.querySelector("p")!;
+    const rows = Array.from(el.querySelectorAll("dd"));
+    const tracks = el.getAnimations({ subtree: true }).filter(a => a.id.startsWith("service/"));
+    const heading = tracks.find(a => a.id === "service/title");
+    if (!heading?.effect) throw new Error("Missing service heading animation");
+
+    // Wait for real playback, then inspect the same tracks at known points.
+    // A loaded runner can miss the first frames between click() and evaluate().
+    await Promise.all(tracks.map(a => a.finished));
+    const duration = heading.effect.getComputedTiming().endTime;
+    const samples = [];
+    for (let step = 0; step <= 60; step++) {
+      for (const track of tracks) track.currentTime = duration * step / 60;
+      samples.push({
+        x: title.getBoundingClientRect().x,
+        opacity: Number(getComputedStyle(body).opacity),
+        facts: rows.map(node => Number(getComputedStyle(node).opacity)),
+      });
     }
     return samples;
   });
-  expect(frames[0].x-frames.at(-1)!.x).toBeGreaterThan(450);
+  expect(Math.abs(frames[0].x - origin)).toBeLessThan(2);
+  expect(frames[0].x - frames.at(-1)!.x).toBeGreaterThan(450);
+  expect(frames.at(-1)!.facts.every(opacity => opacity === 1)).toBe(true);
   await expect(panel.locator("h2 > i")).toHaveCount(0);
   await expect(panel.locator("h2")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
   await expect(panel.locator("h2")).toHaveCSS("box-shadow","none");
