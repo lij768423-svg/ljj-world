@@ -1031,21 +1031,12 @@ function HomeSceneRail({ activeScene, onSelect }: { activeScene: HomeSceneId; on
 const homeEntryVerticalLines = Array.from({ length: 49 }, (_, index) => index);
 const homeEntryHorizontalLines = Array.from({ length: 28 }, (_, index) => index);
 let hasPlayedHomeEntryIntro = false;
-// The full intro plays once per browser session (a session cookie, shared by every tab). Later cold
-// loads still start on the dark boot screen from index.html, which is painted before any script may
-// run, so they wipe it away with a quick scan instead of cutting to the page.
-const introCookie = "ljj_intro=1";
-const hasSeenHomeEntryIntro = () => {
-  try { return document.cookie.split("; ").includes(introCookie); } catch { return false; }
-};
-const markHomeEntryIntroSeen = () => {
-  try { document.cookie = `${introCookie}; path=/; SameSite=Lax`; } catch { /* storage blocked: replay next time */ }
-};
 
-// Cold-load intro on the home page. It continues the dark boot screen in index.html (same
-// wordmark and square) and draws the grid. Once the hero can be shown complete, a scan line runs
-// down the screen and wipes the dark layer and the wordmark away, revealing the page top down.
-function HomeEntryIntro({ onComplete, quick = false }: { onComplete: () => void; quick?: boolean }) {
+// Cold-load intro on the home page, played in full on every load. It continues the dark boot
+// screen in index.html (same wordmark and square) and draws the grid. Once the hero can be shown
+// complete, a scan line runs down the screen and wipes the dark layer and the wordmark away,
+// revealing the page top down.
+function HomeEntryIntro({ onComplete }: { onComplete: () => void }) {
   const introRef = useRef<HTMLDivElement>(null);
   const hasCompletedRef = useRef(false);
   const finishIntro = useCallback(() => {
@@ -1069,17 +1060,16 @@ function HomeEntryIntro({ onComplete, quick = false }: { onComplete: () => void;
       document.fonts?.ready ?? Promise.resolve(),
       portrait ? portrait.decode().catch(() => undefined) : Promise.resolve(),
     ]);
-    // A repeat visit skips the grid: reveal as soon as the hero is ready.
-    const minimum = new Promise((resolve) => window.setTimeout(resolve, quick ? 0 : 1200));
+    const minimum = new Promise((resolve) => window.setTimeout(resolve, 1200));
     void Promise.all([heroReady, minimum]).then(reveal);
-    const cap = window.setTimeout(reveal, quick ? 1200 : 3500);
+    const cap = window.setTimeout(reveal, 3500);
     const fallback = window.setTimeout(finishIntro, 5200);
     return () => {
       revealed = true;
       window.clearTimeout(cap);
       window.clearTimeout(fallback);
     };
-  }, [finishIntro, quick]);
+  }, [finishIntro]);
 
   const lineStyle = (index: number, offset: number) => ({
     "--home-entry-line-index": index,
@@ -1089,7 +1079,7 @@ function HomeEntryIntro({ onComplete, quick = false }: { onComplete: () => void;
   return createPortal(
     <div
       ref={introRef}
-      className={quick ? "home-entry-intro is-quick" : "home-entry-intro"}
+      className="home-entry-intro"
       aria-hidden="true"
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && event.animationName === "home-entry-surface") {
@@ -1132,7 +1122,6 @@ function HomePage({ theme }: { theme: ThemeMode }) {
   const [shouldPlayEntryIntro] = useState(() => (
     !hasPlayedHomeEntryIntro && !Boolean(reduceMotion)
   ));
-  const [quickEntryIntro] = useState(hasSeenHomeEntryIntro);
   const { scrollYProgress } = useScroll({ container: storyRef });
   const completeEntryIntro = useCallback(() => {
     document.body.classList.remove("home-intro-active");
@@ -1142,7 +1131,6 @@ function HomePage({ theme }: { theme: ThemeMode }) {
   useEffect(() => {
     if (!shouldPlayEntryIntro) return;
     hasPlayedHomeEntryIntro = true;
-    markHomeEntryIntroSeen();
     document.body.classList.add("home-intro-active");
     return () => document.body.classList.remove("home-intro-active");
   }, [shouldPlayEntryIntro]);
@@ -1198,7 +1186,7 @@ function HomePage({ theme }: { theme: ThemeMode }) {
 
   return (
     <>
-      {shouldPlayEntryIntro ? <HomeEntryIntro onComplete={completeEntryIntro} quick={quickEntryIntro} /> : null}
+      {shouldPlayEntryIntro ? <HomeEntryIntro onComplete={completeEntryIntro} /> : null}
       <div ref={storyRef} className="home-story" aria-busy={shouldPlayEntryIntro ? true : false}>
         <Hero theme={theme} onSelectScene={selectScene} />
         <AboutScene photosRequested={aboutPhotosRequested} stickersReady={aboutStickersReady} />

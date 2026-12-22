@@ -41,6 +41,14 @@ test("home entry draws the grid, then a scan line wipes the page in", async ({ p
   await primaryNav.getByRole("link", { name: "项目" }).click();
   await primaryNav.getByRole("link", { name: "首页" }).click();
   await expect(page.locator(".home-entry-intro:visible")).toHaveCount(0);
+
+  // Every full load plays the whole intro again, not a shortened one.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(intro).toHaveCount(1);
+  await expect(intro).not.toHaveClass(/is-revealing/);
+  await expect(intro.locator(".home-entry-grid")).toBeVisible();
+  await expect(intro).toHaveClass(/is-revealing/, { timeout: 4000 });
+  await expect(intro).toHaveCSS("animation-duration", "0.95s");
 });
 
 test("the portrait still stays until the blink loop fully covers it", async ({ page }, testInfo) => {
