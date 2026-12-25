@@ -45,6 +45,95 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "shared-memory-with-hindsight",
+    title: "用 Hindsight 让 AI 助手共用记忆",
+    category: "自建基础设施",
+    date: "2026.12.25",
+    readingTime: "7 分钟阅读",
+    excerpt: "Claude Code、Codex 和 ChatGPT 各记各的，我在家里的服务器上跑了一个 Hindsight 给它们共用。这里记的是一篇记忆怎么写才搜得到，怎么问才不漏，过时了怎么发现。",
+    image: "/assets/project-covers/hindsight-memory.webp",
+    imageAlt: "陶灰色卡片目录柜的概念封面，右边的抽屉拉开，一张砖红色卡片略高出其他卡片",
+    imagePosition: "center",
+    intro: "我平时换着用 Claude Code、Codex 和 ChatGPT，它们的记忆互相看不到。机器上改了一处配置，只有当时干活的那个助手知道，换一个就得重新交代。从今年十月起，我在家里的服务器上跑 Hindsight，让它们查同一份记忆。它是 MIT 许可的开源项目，安装和接口看官方文档就够，这篇只写用了两个多月以后留下来的做法，以及中间做错过什么。",
+    sections: [
+      {
+        anchor: "记忆库只收结论",
+        title: "记忆库只收结论，过程留在日志里",
+        content: [
+          "Hindsight 的主要操作有三个：retain 写入，recall 检索，reflect 根据记忆生成回答。每个记忆库都有一个 MCP 地址，支持 MCP 的客户端可以直接接上。下面只说前两个。",
+          "我这边跑着应用本体和一个带 pgvector 的 Postgres，嵌入和重排用的是小模型，在 CPU 上算。另外接了一个本地大模型，只有写入时用到，负责从正文里抽出实体和日期。检索不经过它，所以这个模型停着的时候照样能查，要写的内容等它回来再写。",
+          "库按用途分：一个放机器和项目的现状、规则和待办，一个放我的偏好和跨项目的习惯，被取代的旧原文搬进单独的归档库。哪天跑了什么命令、试了几次，这些留在服务器的维护日志里。偏好有没有变，要我确认过才改。",
+        ],
+      },
+      {
+        anchor: "一个主题只留一篇",
+        title: "一个主题一篇，变了就整篇重写",
+        content: [
+          "一开始我把它当日志写，一件事一篇，ID 带日期，情况变了就在文末追加一段更正。问题是旧说法还留在正文里，检索时会先命中旧的那句。",
+          "现在一个主题只有一篇，ID 固定，不带日期，结尾写明类型：status 是现状，rules 是规则，lessons 是教训，decisions 是决定，todo 是待办。情况变了，就把整篇改好，用同一个 ID 再写一次。Hindsight 会先删掉这个 ID 的旧版本和由它生成的记忆，再处理新内容。如果漏了 document_id，它会分配一个随机 UUID，下次就没法按 ID 覆盖。",
+          "11 月 10 日我按这个办法改了一轮：52 篇旧记录搬进归档库，换上 18 篇固定 ID 的短文档。拿 28 个真实查询前后各跑一遍，正确文档排在第 1 的从 17 个变成 23 个，进前 3 的从 22 个变成 27 个，主库平均检索时间从 7.67 秒降到 4.24 秒。其中有一个查询掉出过前 3，我往文档里补了关键词才回来，所以这不算盲测。",
+        ],
+      },
+      {
+        anchor: "关键词写进第一行",
+        title: "关键词写进第一行，靠后的内容很难搜到",
+        content: [
+          "我用的多语言嵌入模型只读每块文本开头的 128 个 token，大约 230 个汉字；重排模型大约能看到 900 个汉字。更靠后的内容基本搜不到。所以每篇的第一句要把以后会拿来搜的词写全：中文叫法、英文名、在哪台机器上、哪天核对的。现状文档控制在 800 字以内，其他文档尽量不超过 900 字；非写长不可的，每隔 900 字左右重新带一遍主题词。",
+          {
+            type: "code",
+            language: "text",
+            caption: "现状文档的骨架，内容是虚构的",
+            code: "document_id: balcony-sensor-status\ntags: scope:home, topic:balcony-sensor, kind:status\n\nBalcony sensor (balcony-sensor, temperature logger, hallway hub), checked 2026-01-15.\n\n- Reads every 10 minutes and keeps 90 days of data.\n- Last calibrated 2026-01-10 against a glass thermometer.\n- Battery level: see the device page, not copied here.\n- Open: readings drift in direct sun, shade not installed yet.\n\nmetadata\n  sources: device page, maintenance log 2026-01-10\n  verified: 2026-01-15, compared the live value with the log\n  written_by: which assistant, on which machine",
+          },
+          "版本号、余量这类会变的数字，要写清是哪天核对的；一条命令或一个文件就能查到的，只写去哪里查。最后三项元数据记的是依据、核对到什么程度和谁写的，以后核对时从这里开始。",
+          "我也试过不改文档，只改切块：在实验库里把每块从 4096 字缩到 512 字，重切了 157 篇，命中反而下降，就没有用到正式库。",
+        ],
+      },
+      {
+        anchor: "先检查问法",
+        title: "搜不到的时候，先检查问法",
+        content: [
+          "明明写过却搜不到，我先看是不是问法出了问题。现在固定守这几条：",
+          {
+            type: "list",
+            items: [
+              "max_tokens 用默认的 4096，再省也不低于 2000。剩余额度装不下的结果会被整条跳过，换成排在后面、更短的，返回里不会提醒",
+              "用关键词加专有名词，少写整句。一秒内就返回空结果，是整句没过相似度门槛，拆成几个词再问",
+              "一次只发一个 recall。同时发几个会争用重排模型，单次从 6 秒左右拖到 20 秒以上",
+              "要全文就按 ID 取文档，不拿检索到的片段去拼",
+            ],
+          },
+          {
+            type: "code",
+            language: "text",
+            caption: "MCP 工具的查和写，示意",
+            code: "# read: names and keywords, default token budget\nrecall(query=\"balcony-sensor calibration date\", max_tokens=4096)\nget_document(document_id=\"balcony-sensor-status\")\n\n# write: same ID, whole text, all tags, then read it back\nsync_retain(document_id=\"balcony-sensor-status\", content=FULL_TEXT, tags=ALL_TAGS)\nget_document(document_id=\"balcony-sensor-status\")",
+          },
+          "写法和问法有没有改好，我用 68 个固定问题来量。每题标好应该命中哪几篇，大改前后各跑一遍，一遍约 8 分钟。12 月 23 日整理完，排在第 1 的还是 52 题，进前 5 的从 62 题到 64 题，完全找不到的从 6 题降到 4 题。看完这轮结果，我又给其中两题对应的文档补了首行，再跑是 54、65 和 2。补过的两题不能算独立证据。",
+        ],
+      },
+      {
+        anchor: "抽查结论只当线索",
+        title: "每天抽查过时内容，结论只当线索",
+        content: [
+          "写的时候没错的内容，机器一改就可能不对了。服务器上有个脚本每天早上跑一次，对记忆库只读：先检查全部文档的长度、标签和随机 ID，再挑 15 篇交给 Codex，对照维护日志和现场状态，判断仍然有效、部分过时、过时、已被取代，还是查不到依据。大约两三周轮完一遍。它只出报告，不改记忆。",
+          "这些判断不能直接照着改。11 月试跑时，有一篇现状文档，两个较强的模型都判有效，原因是我的提示词里写了“快照不算过时”。改成“现状文档必须描述现在”以后，才有模型挑出那句没更正的话。12 月 23 日集中核对了 84 篇：65 篇有效，1 篇过时，18 篇查不到依据，因为写的是别的机器上的事，在服务器上看不到。",
+          "收到报告以后，先回日志、配置和仓库里逐条核实，查实了再改，而且整篇一起看，没被点名的旧说法可能就在同一篇里。写之前导出旧版，写完读回来比对，改错了可以退回去。压缩旧文时还容易把限定条件一起删掉，有一篇就是这样改错的，复核时才发现。",
+        ],
+      },
+      {
+        anchor: "抽查也会坏",
+        title: "抽查会坏，写好的规矩也会过时",
+        content: [
+          "12 月 5 日到 21 日这 17 天，每日抽查只核成了 5 天。其余的日子，有的是上游模型调用失败或超时，有的是输出解析不了，还有一天正赶上机器重启。推送里没写原因，所以没人发现。现在脚本会先用一句短问题试探模型，不通就不跑整批；没核成的那天，推送标题直接写明，并带上连续第几天和原因。",
+          "写入偶尔也会失败。12 月 6 日到 23 日的 295 次写入里，有 4 次因为本地模型返回的 JSON 带重复键而没写进去，再写一次就好。客户端报超时的时候要先读回来看，服务端可能已经写完了。",
+          "写记忆的规矩自己也会过时。整理那天我改了七份给助手看的规则文件，里面还留着“追加”这类旧写法。现在完整的规则只写在一页里，别的文件只写要点，再指到那一页。",
+          "Hindsight 管存和找，一句话对不对，它不知道。机器状态可以回现场核对，别的机器上的事要到那台机器上查，偏好只能由我确认。项目在 https://github.com/hindsightai/hindsight 。以前的 vectorize-io 地址会跳转过去。",
+        ],
+      },
+    ],
+  },
+  {
     slug: "spa-crawlable-pages",
     title: "给纯 SPA 补上可被抓取的页面",
     category: "独立开发",
