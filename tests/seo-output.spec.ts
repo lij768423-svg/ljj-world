@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect, test } from "@playwright/test";
 import { blogPosts } from "../src/blog";
 import { retiredProjectPaths } from "../src/seo/retiredProjects";
@@ -8,6 +9,9 @@ import { retiredProjectPaths } from "../src/seo/retiredProjects";
 // CI builds before running the suite; locally run `npm run build` first.
 const dist = path.resolve(import.meta.dirname, "../dist");
 const read = (relative: string) => readFileSync(path.join(dist, relative), "utf8");
+/** The page's text in the HTML itself, as a reader without JavaScript gets it. */
+const pageText = (html: string) => /<div id="root"><div class="page-text">\n([\s\S]*?)\n<\/div><div class="boot-loader/.exec(html)?.[1] ?? "";
+const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const meta = (html: string, attribute: string, name: string) =>
   new RegExp(`<meta\\s+${attribute}="${name}"\\s+content="([^"]*)"`).exec(html)?.[1];
 
@@ -94,6 +98,63 @@ test.describe("SEO build output", () => {
     }
     // Pages without a card keep their own image and no card dimensions.
     expect(meta(read("projects/index.html"), "property", "og:image:width")).toBeUndefined();
+  });
+
+  test("every page carries its own text in the HTML", () => {
+    const routes = [...read("sitemap.xml").matchAll(/<loc>https:\/\/ljj\.world([^<]*)<\/loc>/g)].map((match) => match[1]);
+    const seen = new Map<string, string>();
+    for (const route of routes) {
+      const text = pageText(read(path.join(route, "index.html")));
+      expect(text.match(/<h1>/g), route).toHaveLength(1);
+      expect(plain(text).length, route).toBeGreaterThan(350);
+      // Only what a reader needs: no controls, scripts, images, inline styles or leftover state.
+      expect(text, route).not.toMatch(/<(script|style|button|svg|img|template)\b| (class|style|id)=/);
+      expect(seen.get(text), route).toBeUndefined();
+      seen.set(text, route);
+      // English pages are translated; code samples may contain Chinese.
+      if (route.startsWith("/en/")) {
+        expect(text.replace(/<pre>[\s\S]*?<\/pre>/g, ""), route).not.toMatch(/[\u3400-\u9fff]/u);
+        expect(text, route).not.toMatch(/href="\/(?!en\/)/);
+      }
+    }
+    expect(pageText(read("404.html"))).toContain("<h1>这个页面不存在。</h1>");
+    expect(pageText(read("en/404.html"))).toContain("<h1>");
+  });
+
+  test("article text in the HTML is complete, code included", () => {
+    for (const post of blogPosts) {
+      const text = plain(pageText(read(`blog/${post.slug}/index.html`)));
+      const expected = [post.title, post.intro, ...post.sections.flatMap((section) => [
+        section.title,
+        ...section.content.flatMap((block) => {
+          if (typeof block === "string") return [block];
+          if (block.type === "code") return [block.code];
+          return block.type === "list" ? block.items : [];
+        }),
+      ])];
+      for (const part of expected) expect(text, post.slug).toContain(part);
+    }
+  });
+
+  test("project and server pages include what the live page keeps behind a click", () => {
+    const list = pageText(read("projects/index.html"));
+    expect(list).toContain("把刷题、错题复盘、间隔复习、AI 讲题和 Markdown 知识库串成一条学习路径。");
+    expect(list).toContain('<a href="https://github.com/lij768423-svg/408-">GitHub</a>');
+    const server = pageText(read("systems/index.html"));
+    expect(server).toContain("<strong>Immich</strong>");
+    // Ports and private entry points stay out of the crawlable text.
+    expect(server).not.toMatch(/vault\.hermesjj\.com|Tailnet \d{4}/);
+  });
+
+  test("without JavaScript the text shows instead of the boot screen", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    for (const file of ["index.html", "en/index.html", "blog/grok-register-panel/index.html"]) {
+      await page.goto(pathToFileURL(path.join(dist, file)).href);
+      await expect(page.locator(".boot-loader"), file).toBeHidden();
+      await expect(page.locator(".page-text h1"), file).toBeVisible();
+    }
+    await context.close();
   });
 
   test("only the home pages boot on the dark first frame of the home intro", () => {

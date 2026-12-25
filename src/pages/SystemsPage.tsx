@@ -41,7 +41,7 @@ type TopologyCategory = {
   services: TopologyService[];
 };
 
-const topologyCategories: TopologyCategory[] = [
+export const topologyCategories: TopologyCategory[] = [
   {
     id: "network",
     label: "网络与入口",

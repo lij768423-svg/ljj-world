@@ -40,6 +40,9 @@
       }
     </script>
     <style>
+      /* The page's text, which scripts/generate-seo.mjs puts in each built page for readers without JavaScript.
+         Never painted or laid out while the app loads, and out of the page's height. */
+      .page-text { position: absolute; inset: 0; overflow: hidden; content-visibility: hidden; }
       /* Before the app starts, every page except home shows only its background: no wordmark and no
          loader, from the first paint, so a quick load never flashes anything. */
       .boot-loader { position: fixed; inset: 0; background: #f3f4f1; color: #171815; font: 700 22px/1 "Manrope Variable", "Manrope", system-ui, sans-serif; letter-spacing: -0.01em; }
@@ -59,6 +62,12 @@
         .boot-loader.is-home .boot-loader-bar { display: none; }
       }
     </style>
+    <noscript>
+      <style>
+        .boot-loader, .boot-loader.is-home { display: none; }
+        .page-text { position: static; content-visibility: visible; max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"><div class="boot-loader" role="status" aria-label="Loading"><div class="boot-loader-mark">ljj.world<i></i></div><div class="boot-loader-bar"><i></i></div></div></div>

@@ -1,12 +1,13 @@
 // Post-build SEO output. Runs after `vite build` and turns the single dist/index.html into:
 //   - one HTML entry per route (dist/<route>/index.html) with its own title, description,
 //     canonical, Open Graph / Twitter tags and JSON-LD, so crawlers and link previews see the
-//     page instead of the home page shell;
+//     page instead of the home page shell, and with the page's text in the body, so readers that
+//     do not run JavaScript (most AI crawlers) get more than an empty root;
 //   - dist/404.html and dist/en/404.html (noindex) for the static host to serve with a 404 status;
 //   - a redirect to the project index at each retired project address;
 //   - dist/sitemap.xml and dist/rss.xml.
-// Route data comes from src/seo/routes.ts, loaded through Vite so it shares the app's own
-// page metadata, project list and blog posts.
+// Route data comes from src/seo/routes.ts and page text from src/seo/prerender.tsx, loaded through
+// Vite so they share the app's own page metadata, components, project list and blog posts.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -32,7 +33,27 @@ const stubStylesheets = {
   },
 };
 
-const { module: seo } = await runnerImport("/src/seo/routes.ts", {
+// Components read a few browser globals while rendering. Answer as a phone with reduced motion: that
+// layout is plain lists and text, without the intro overlay or per-letter animation. This has to be in
+// place before anything is imported, because motion checks for a browser as it loads.
+const noop = () => {};
+const location = { origin: "https://ljj.world", pathname: "/", search: "", hash: "" };
+globalThis.location = location;
+globalThis.history = { state: null, pushState: noop, replaceState: noop };
+globalThis.window = {
+  location,
+  history,
+  localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+  matchMedia: (query) => ({ matches: /max-width|prefers-reduced-motion/.test(query), addEventListener: noop, removeEventListener: noop }),
+  addEventListener: noop,
+  removeEventListener: noop,
+};
+// React and motion pick their production builds from this.
+process.env.NODE_ENV = "production";
+// The home page shuffles its featured projects; keep the build output the same from run to run.
+Math.random = () => 0.5;
+
+const { module: seo } = await runnerImport("/src/seo/prerender.tsx", {
   root,
   configFile: path.join(root, "vite.config.ts"),
   plugins: [stubStylesheets],
@@ -67,6 +88,8 @@ if (missingCards.length) throw new Error(`Share cards are missing (run \`npm run
 const untranslated = [...localizedRoutes, ...notFoundPages].filter((route) => route.language === "en" && /[㐀-鿿]/u.test(`${route.title} ${route.description}`));
 if (untranslated.length) throw new Error(`English entries still carry Chinese copy (add translations): ${untranslated.map((route) => route.path).join(", ")}`);
 // Titles end in " | lij768423-svg"; a translation that drops a space around the bar slips in easily.
+const emptyPages = [...localizedRoutes, ...notFoundPages].filter((route) => !/<h1>[^<]/.test(seo.pageText[route.path] ?? ""));
+if (emptyPages.length) throw new Error(`Prerendered pages have no heading: ${emptyPages.map((route) => route.path).join(", ")}`);
 const badSeparators = [...localizedRoutes, ...notFoundPages].filter((route) => /\S\||\|\S/u.test(route.title));
 if (badSeparators.length) throw new Error(`Titles need spaces around "|": ${badSeparators.map((route) => `${route.path} (${route.title})`).join(", ")}`);
 
@@ -111,6 +134,9 @@ function renderRoute(html, route) {
     // The home boot screen doubles as the first frame of the home intro (see index.html).
     output = replaceOne(output, /<div class="boot-loader"/, `<div class="boot-loader is-home"`, "boot screen");
   }
+  // The page's text sits behind the boot screen, unpainted (.page-text in index.html), until React replaces
+  // both. A function, because article code contains "$".
+  output = replaceOne(output, /<div id="root">/, () => `<div id="root"><div class="page-text">\n${seo.pageText[route.path]}\n</div>`, "root element");
   output = replaceOne(output, metaPattern("property", "og:locale"), `<meta property="og:locale" content="${route.language === "en" ? "en_US" : "zh_CN"}" />`, "og:locale meta");
   output = replaceOne(output, /<title>[^<]*<\/title>/, `<title>${title}</title>`, "<title>");
   output = replaceOne(output, metaPattern("name", "description"), `<meta name="description" content="${description}" />`, "description meta");

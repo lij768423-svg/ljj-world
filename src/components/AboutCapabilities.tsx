@@ -61,6 +61,7 @@ function useFloatingPanel() {
       return () => query.removeEventListener("change", notify);
     },
     () => window.matchMedia(floatingQuery).matches,
+    () => false, // the build-time render (src/seo/prerender.tsx)
   );
 }
 

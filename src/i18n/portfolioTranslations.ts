@@ -706,6 +706,7 @@ export const portfolioTranslations: Record<string, string> = {
   "本文内容": "In this article",
   "学校的暖色学习工位与桌面设备": "A warm study desk at school",
   "全部文章": "All articles",
+  "返回列表": "Back to the list",
   "返回博客": "Back to blog",
   "发布": "Published",
   "阅读": "Read",
