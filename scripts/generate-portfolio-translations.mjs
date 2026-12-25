@@ -101,7 +101,7 @@ for (let cursor = 0; cursor < strings.length;) {
 const manual = {
   "lij768423-svg / 独立开发者": "lij768423-svg / Independent developer",
   "408 刷题库": "408 Question Bank",
-  "根旺律所数字站": "Genwang Law Website",
+  "崇律律所数字站": "Chonglü Law Website",
   "Tailscale 延迟测试": "Tailscale Latency Test",
   "Home Lab 基础设施": "Home Lab Infrastructure",
   "个持续生长的项目": "evolving projects",

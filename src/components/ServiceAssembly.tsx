@@ -29,8 +29,8 @@ function selections(id: string, en: boolean): View[] {
     case "gpu":
       return [
         ["all", all, en ? "4090 above  ·  3080 below" : "上方 4090  ·  下方 3080"],
-        ["4090", system.primaryGpu.name, system.primaryGpu.memoryGB + (en ? " GB  ·  Strata  /  Local LLM" : " GB  ·  Strata 常驻本地大模型")],
-        ["3080", system.secondaryGpu.name, system.secondaryGpu.memoryGB + " GB  ·  ComfyUI  /  Immich ML  /  vLLM"],
+        ["4090", system.primaryGpu.name, system.primaryGpu.memoryGB + " GB  ·  vLLM  /  Muse Glimmer 1.5"],
+        ["3080", system.secondaryGpu.name, system.secondaryGpu.memoryGB + " GB  ·  Strata  /  Qwen4-35B-A3B"],
       ];
     case "nvme":
       return [

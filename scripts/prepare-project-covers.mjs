@@ -12,7 +12,7 @@ const covers = {
   "408-harmony": "408-harmony_001.jpg",
   ioschat: "ioschat.png",
   "law-site": "law-site.png",
-  mineradio: "mineradio_001.jpg",
+  "local-inference-lab": "local-inference-lab.png",
   "agent-console": "agent-console.png",
   meshatlas: "meshatlas.png",
   "wiki-api": "wiki-api.png",

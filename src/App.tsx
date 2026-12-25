@@ -7,7 +7,6 @@ import { Cpu } from "@phosphor-icons/react/Cpu";
 import { DeviceMobile } from "@phosphor-icons/react/DeviceMobile";
 import { GithubLogo } from "@phosphor-icons/react/GithubLogo";
 import { GlobeHemisphereEast } from "@phosphor-icons/react/GlobeHemisphereEast";
-import { GlobeHemisphereWest } from "@phosphor-icons/react/GlobeHemisphereWest";
 import { HardDrives } from "@phosphor-icons/react/HardDrives";
 import { MapTrifold } from "@phosphor-icons/react/MapTrifold";
 import { Moon } from "@phosphor-icons/react/Moon";
@@ -256,26 +255,29 @@ export const projects: Project[] = [
   },
   {
     id: "law-site",
-    title: "根旺律所数字站",
+    title: "崇律律所数字站",
     description: "机构官网、在线咨询、AI 摘要、人工接管与 CMS 后台组成的真实客户交付。",
     category: "product",
     kind: "客户项目",
     tags: ["Next.js", "Payload CMS", "Playwright"],
     site: "https://lawweb.hermesjj.com/",
     icon: <Browser size={22} weight="duotone" />,
-    cardPreview: projectCardPreview("law-site", "根旺律所数字站"),
+    cardPreview: projectCardPreview("law-site", "崇律律所数字站"),
   },
   {
-    id: "mineradio",
-    title: "Mineradio Web 适配",
-    description: "参与沉浸式音乐播放器的视觉与工程迭代，并完成 Web 迁移、访问保护与发布链路重建。",
-    category: "product",
-    kind: "协作项目",
-    tags: ["React", "Three.js", "Electron"],
-    site: "https://mineradio.hermesjj.com/",
-    repo: "https://github.com/English-worse/Mineradio",
-    icon: <GlobeHemisphereWest size={22} weight="duotone" />,
-    cardPreview: projectCardPreview("mineradio", "Mineradio Web 适配"),
+    id: "local-inference-lab",
+    title: "Local Inference Lab",
+    description: "把自己显卡上跑大模型的启动参数、引擎补丁、实测数据和复测工具整理成可复现的配方，每套都写明显存和测试条件。",
+    category: "ai",
+    kind: "本地推理",
+    tags: ["C++", "CUDA", "Benchmarks"],
+    repo: "https://github.com/lij768423-svg/local-inference-lab",
+    icon: <Cpu size={22} weight="duotone" />,
+    cardPreview: {
+      ...projectCardPreview("local-inference-lab", "Local Inference Lab"),
+      alt: "Local Inference Lab 三维渲染概念海报",
+      position: "50% 50%",
+    },
   },
   {
     id: "grok-register-panel",

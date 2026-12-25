@@ -124,14 +124,14 @@ function detail(key: string, i: number, piece: FlightPiece): ReactNode {
         {bank(119.9,250,5.2,1.1,8,.87,2.3,6)}
       </>;
       break;
-    case "detail-qwen38":
+    case "detail-qwen4":
       if (i===4) return light(416.3,289,3.6,10.7,0,0,"cursor");
       if (i===3) return light(105.9,176.4,3,41.2,1.15,0,"cursor");
       break;
     case "detail-agent-console":
       if (i===2) return bank(277.85,190.13,7.1,1.99,9,0,5.2,4.8);
       break;
-    case "detail-grok2api":
+    case "detail-cli-proxy-api":
       if (i===1) return <>
         {light(132.5,204.3,14.5,16.7,0,-16,"typing")}
         {light(156.9,209.1,14.5,16.7,.22,-16,"typing")}
@@ -164,10 +164,10 @@ function detail(key: string, i: number, piece: FlightPiece): ReactNode {
 // Use the actual moving piece for mechanical actions. Its parent owns only the
 // flight transform so reversing mid-action cannot snap it back to its rest pose.
 const travel: Record<string, Record<number, string>> = {
-  "detail-paperless": {3:"scanner"},
+  "detail-hindsight": {3:"scanner"},
   "detail-agent-console": {4:"receipt"},
   "detail-memos": {3:"pencil"},
-  "detail-linkwarden": {4:"ribbon"},
+  "detail-wechat-archive": {4:"ribbon"},
   "detail-stirling": {3:"sheet-left",4:"sheet-right"},
 };
 

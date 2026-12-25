@@ -10,16 +10,6 @@
     "treatment": "Original paths retained; displayed as a monochrome identification mark, not an official endorsed illustration."
   },
   {
-    "id": "paperless",
-    "repository": "paperless-ngx/paperless-ngx",
-    "commit": "54a6f0fd2b777fd6eec9331c873c5e14ebf35083",
-    "originalPath": "docs/assets/logo_leaf.svg",
-    "source": "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/54a6f0fd2b777fd6eec9331c873c5e14ebf35083/docs/assets/logo_leaf.svg",
-    "filename": "paperless-27a6a4519fa4.svg",
-    "sha256": "27a6a4519fa481a1181a3b9b52513763740dce9d0eb073bc874a1a4ae3d7d759",
-    "treatment": "Original paths retained; displayed as a monochrome identification mark, not an official endorsed illustration."
-  },
-  {
     "id": "minio",
     "repository": "minio/minio",
     "commit": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f",

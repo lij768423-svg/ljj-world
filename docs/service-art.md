@@ -10,7 +10,9 @@ side faces, transparent backgrounds, no text in the raster. Theme inversion
 uses the same filter as the category hardware images. Desktop details and
 mobile detail cards share the same artwork.
 
-Each service has a distinct physical object keyed by its service ID. Unknown
+Each service has a distinct physical object keyed by its service ID. When a service is
+retired, a running one with the same job takes over its drawing and the files are renamed
+(2026-12-25: CLIProxyAPI, Qwen4, Hindsight and WeChat Archive). Unknown
 IDs render an empty frame rather than an unrelated category hardware image.
 
 Official project marks are kept locally for provenance but are not shown on

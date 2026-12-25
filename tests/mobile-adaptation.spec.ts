@@ -322,9 +322,9 @@ test("server categories and service details are touch-operable", async ({ page }
   await expect(story.getByRole("heading", { name: "Agent 与 AI" })).toBeVisible();
   await expect(story.locator(".server-mobile-services > ul > li")).toHaveCount(5);
   await writeShot(page, "systems-category", true);
-  await story.locator(".server-mobile-services > ul button").filter({ hasText: "Grok2API" }).click();
+  await story.locator(".server-mobile-services > ul button").filter({ hasText: "CLIProxyAPI" }).click();
   const detail = story.locator(".server-mobile-service-detail:not([inert])");
-  await expect(detail.locator("h3")).toHaveText("Grok2API");
+  await expect(detail.locator("h3")).toHaveText("CLIProxyAPI");
   await expect(detail).toContainText("部署记录");
 
   await story.getByRole("button", { name: "返回主机总览" }).click();
