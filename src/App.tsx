@@ -45,13 +45,15 @@ const loadSystemsPage = () => import("./pages/SystemsPage");
 const loadAboutPage = () => import("./pages/AboutPage");
 const loadDeskArchivePage = () => import("./pages/DeskArchivePage");
 const loadBlogPages = () => import("./components/BlogPages");
+const loadOpenSourcePage = () => import("./pages/OpenSourcePage");
 const ProjectsPage = lazy(() => loadProjectPages().then((module) => ({ default: module.ProjectsPage })));
 const SystemsPage = lazy(() => loadSystemsPage().then((module) => ({ default: module.SystemsPage })));
 const AboutPage = lazy(() => loadAboutPage().then((module) => ({ default: module.AboutPage })));
 const DeskArchivePage = lazy(() => loadDeskArchivePage().then((module) => ({ default: module.DeskArchivePage })));
 const BlogPage = lazy(() => loadBlogPages().then((module) => ({ default: module.BlogPage })));
 const BlogArticlePage = lazy(() => loadBlogPages().then((module) => ({ default: module.BlogArticlePage })));
-const routeChunkLoaders = [loadProjectPages, loadSystemsPage, loadAboutPage, loadDeskArchivePage, loadBlogPages];
+const OpenSourcePage = lazy(() => loadOpenSourcePage().then((module) => ({ default: module.OpenSourcePage })));
+const routeChunkLoaders = [loadProjectPages, loadSystemsPage, loadAboutPage, loadDeskArchivePage, loadBlogPages, loadOpenSourcePage];
 const prefetchRoute = (load: () => Promise<unknown>) => { void load().catch(() => undefined); };
 const deskGalleryPreloads = new Map<string, HTMLImageElement>();
 const projectCardPreloads = new Map<string, HTMLImageElement>();
@@ -1406,6 +1408,11 @@ const pageMetadata: Record<string, { title: string; description: string; image: 
     description: "关于产品、学习、自建基础设施和独立交付的文章与实践笔记。",
     image: "/assets/project-covers/home-lab.webp",
   },
+  "/open-source": {
+    title: "开源动态 | lij768423-svg",
+    description: "我提交给其他开源项目并已合并的 PR，以及我自己公开仓库的 star 数。",
+    image: "/assets/project-covers/local-inference-lab.webp",
+  },
 };
 
 export function getPageMetadata(pathname: string) {
@@ -1575,6 +1582,7 @@ function PortfolioRoutes({
               <Route path="/desk"><DeskArchivePage theme={theme} /></Route>
               <Route path="/blog/:slug"><BlogArticlePage /></Route>
               <Route path="/blog"><BlogPage /></Route>
+              <Route path="/open-source"><OpenSourcePage /></Route>
               <Route><NotFoundPage /></Route>
             </Routes>
           </Suspense>

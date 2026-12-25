@@ -85,6 +85,7 @@ flowchart LR
 - [`.env.example`](.env.example) 列出可选截图来源。[采集脚本](scripts/capture-project-assets.mjs)从进程环境读取参数。只使用有权访问的来源，公开前检查画面是否包含隐私信息。
 - [翻译工具](scripts/generate-portfolio-translations.mjs)会向外部翻译服务发送文字。运行前检查原文，发布前审阅生成的译文。
 - [快照工具](scripts/snapshot-server.mjs)会读取配置的机器。本地开发直接使用仓库已有的快照即可。
+- [GitHub 快照工具](scripts/snapshot-github.mjs)通过已登录的 `gh` 命令行为[开源动态页](https://ljj.world/open-source)采集数据，只读公开内容。换账号时设置 `GITHUB_USER`。
 
 </details>
 
@@ -106,9 +107,9 @@ npm run test:e2e
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-当前版本共有 6 个栏目和 7 篇文章，生成 **26 个中英文页面入口**，另有两个 404 页面、24 个旧项目地址跳转、[站点地图](https://ljj.world/sitemap.xml)和 [RSS](https://ljj.world/rss.xml)。静态托管应优先返回各路由自己的 `index.html`，未知路径返回 HTTP 404。可参考 [Caddy 示例](deploy/caddy/portfolio.caddy.example)。
+当前版本共有 7 个栏目和 7 篇文章，生成 **28 个中英文页面入口**，另有两个 404 页面、24 个旧项目地址跳转、[站点地图](https://ljj.world/sitemap.xml)和 [RSS](https://ljj.world/rss.xml)。静态托管应优先返回各路由自己的 `index.html`，未知路径返回 HTTP 404。可参考 [Caddy 示例](deploy/caddy/portfolio.caddy.example)。
 
-> **仅供维护者使用。** [发布流程](deploy/RELEASE.md)会刷新服务器快照、部署网站、通知 IndexNow 并推送 Git。派生站点替换站点域名、个人信息和素材后，可直接使用自己的静态托管服务。
+> **仅供维护者使用。** [发布流程](deploy/RELEASE.md)会刷新服务器和 GitHub 快照、部署网站、通知 IndexNow 并推送 Git。派生站点替换站点域名、个人信息和素材后，可直接使用自己的静态托管服务。
 
 ## 贡献与许可
 

@@ -6,7 +6,9 @@
 //
 // Steps, stopping at the first failure:
 //   1. Preflight: on main, no uncommitted tracked changes, not behind the remote.
-//   2. Refresh the /systems snapshot from home-serve and commit it when the numbers changed.
+//   2. Refresh the /systems snapshot from home-serve and the /open-source snapshot from GitHub, and
+//      commit each when its content changed. If GitHub or the `gh` CLI is unavailable the release goes
+//      on with the committed /open-source snapshot and says so.
 //   3. Optional: typecheck and the end-to-end suite.
 //   4. Package with `npm run release:package` (clean `npm ci` + build in a scratch copy).
 //   5. Upload the package and the deploy helpers to the static host and activate it with
@@ -16,8 +18,8 @@
 //
 // Settings (environment): RELEASE_HOST (ssh target, default root@100.98.6.14, the japan-gateway
 // Tailscale address), RELEASE_ROOT (default /srv/ljj-world), SITE_ORIGIN (default https://ljj.world),
-// SNAPSHOT_HOST (see scripts/snapshot-server.mjs). Flags: --dry-run, --test, --skip-snapshot,
-// --skip-indexnow, --no-push. The npm script sets NODE_USE_ENV_PROXY=1 so fetch honours
+// SNAPSHOT_HOST (see scripts/snapshot-server.mjs). Flags: --dry-run, --test, --skip-snapshot (both
+// snapshots), --skip-indexnow, --no-push. The npm script sets NODE_USE_ENV_PROXY=1 so fetch honours
 // HTTPS_PROXY on machines (like home-serve) that reach the internet through a local proxy.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -97,12 +99,27 @@ const previous = dryRun ? null : remote(`readlink ${quote(`${releaseRoot}/curren
 if (previous) console.log(`live release: ${previous}`);
 
 if (!flags.has("--skip-snapshot")) {
+  const refresh = (script) => run("node", [script, ...(dryRun ? ["--dry-run"] : [])]);
+  const commitChanged = (file, message) => {
+    if (dryRun || !git("status", "--porcelain", "--", file)) return;
+    run("git", ["commit", "--quiet", "-m", message, "--", file]);
+    console.log(`committed ${git("rev-parse", "--short", "HEAD")} ${message}`);
+  };
   step("Server snapshot");
-  run("node", ["scripts/snapshot-server.mjs", ...(dryRun ? ["--dry-run"] : [])]);
-  if (!dryRun && git("status", "--porcelain", "--", "src/data/serverSnapshot.json")) {
-    run("git", ["commit", "--quiet", "-m", "Refresh the server snapshot", "--", "src/data/serverSnapshot.json"]);
-    console.log(`committed ${git("rev-parse", "--short", "HEAD")} Refresh the server snapshot`);
+  refresh("scripts/snapshot-server.mjs");
+  commitChanged("src/data/serverSnapshot.json", "Refresh the server snapshot");
+  step("GitHub snapshot");
+  const githubSnapshot = "src/data/githubSnapshot.json";
+  let refreshed = true;
+  try {
+    refresh("scripts/snapshot-github.mjs");
+  } catch (error) {
+    // The page only gets a little older, so this does not hold up a release.
+    refreshed = false;
+    const { capturedAt } = JSON.parse(readFileSync(path.join(root, githubSnapshot), "utf8"));
+    console.warn(`warning: the GitHub snapshot was not refreshed (${error.message}); /open-source keeps the committed one from ${capturedAt}`);
   }
+  if (refreshed) commitChanged(githubSnapshot, "Refresh the GitHub snapshot");
 }
 
 if (flags.has("--test")) {

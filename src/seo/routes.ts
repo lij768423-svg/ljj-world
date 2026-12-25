@@ -1,5 +1,6 @@
 import { getPageMetadata } from "../App";
 import { blogPosts, type BlogContent, type BlogPost } from "../blog";
+import githubSnapshot from "../data/githubSnapshot.json" with { type: "json" };
 import { withLanguagePrefix } from "../i18n/languageRouting";
 import { translatePortfolioText, type PortfolioLanguage } from "../i18n/PortfolioLanguage";
 import { shareCardPath, shareCardSize } from "./shareCards";
@@ -111,6 +112,7 @@ export function getSeoRoutes(): SeoRoute[] {
     staticRoute("/about"),
     staticRoute("/desk"),
     staticRoute("/blog", latestPostDate),
+    staticRoute("/open-source", githubSnapshot.capturedAt),
     ...posts.map(articleRoute),
   ];
 }
