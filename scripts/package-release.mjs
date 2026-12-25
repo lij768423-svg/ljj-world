@@ -14,6 +14,9 @@ const git = args => execFileSync("git", args, { cwd: root, encoding: "utf8" }).t
 const candidates = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
 const files = [...new Set(candidates)].filter(filename => roots.has(filename.split("/")[0]) || rootFiles.has(filename)).sort();
 const sourceFiles = [];
+// macOS tar otherwise adds a "._" file next to every entry, and deploy-release.py rejects files the
+// manifest does not list. Other systems ignore this.
+process.env.COPYFILE_DISABLE = "1";
 await mkdir(source, { recursive: true });
 
 for (const filename of files) {
