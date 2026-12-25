@@ -13735,6 +13735,15 @@ body:has(.about-page) {
   }
 }
 
+/* Narrower than that it takes a line of its own, without the divider. */
+@media (max-width: 389px) {
+  .project-dna-heading > .project-dna-link {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 @media (max-width: 380px) {
   .hero-intro .hero-actions {
     align-items: stretch;
