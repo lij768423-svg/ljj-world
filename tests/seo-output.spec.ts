@@ -111,9 +111,9 @@ test.describe("SEO build output", () => {
       expect(text, route).not.toMatch(/<(script|style|button|svg|img|template)\b| (class|style|id)=/);
       expect(seen.get(text), route).toBeUndefined();
       seen.set(text, route);
-      // English pages are translated; code samples may contain Chinese.
+      // English pages are translated; code samples and pull request titles keep their own language.
       if (route.startsWith("/en/")) {
-        expect(text.replace(/<pre>[\s\S]*?<\/pre>/g, ""), route).not.toMatch(/[\u3400-\u9fff]/u);
+        expect(text.replace(/<pre>[\s\S]*?<\/pre>|<a href="https:\/\/github\.com\/[^"]+\/pull\/\d+">[\s\S]*?<\/a>/g, ""), route).not.toMatch(/[\u3400-\u9fff]/u);
         expect(text, route).not.toMatch(/href="\/(?!en\/)/);
       }
     }
@@ -190,7 +190,8 @@ test.describe("SEO build output", () => {
     expect(new Set(locs).size).toBe(locs.length);
     expect(locs).toContain("https://ljj.world/");
     expect(locs).toContain("https://ljj.world/projects");
-    expect(locs).toHaveLength(28);
+    // Seven sections and the articles, in two languages.
+    expect(locs).toHaveLength((7 + blogPosts.length) * 2);
     expect(sitemap).not.toContain("/projects/");
     expect(locs).toContain("https://ljj.world/blog/grok-register-panel");
     expect(locs).toContain("https://ljj.world/en/");

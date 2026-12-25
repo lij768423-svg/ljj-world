@@ -93,7 +93,7 @@ if os.readlink(current) != expected_previous:
     raise RuntimeError("Public release changed before activation")
 swap("releases/" + release_id)
 try:
-    routes = ["/", "/projects", "/systems", "/about", "/desk", "/blog", "/en/", "/en/projects", "/en/blog"]
+    routes = ["/", "/projects", "/systems", "/about", "/desk", "/blog", "/open-source", "/en/", "/en/projects", "/en/blog", "/en/open-source"]
     routes += sorted("/" + str(path.parent.relative_to(release)) for path in (release / "blog").glob("*/index.html"))
     for route in routes:
         expected = release / route.strip("/") / "index.html" if route.strip("/") else release / "index.html"

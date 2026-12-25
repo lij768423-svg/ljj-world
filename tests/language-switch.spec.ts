@@ -104,7 +104,7 @@ test("English follows every primary route and newly mounted content", async ({ p
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
-  for (const route of ["/projects", "/systems", "/desk", "/blog", "/blog/home-server-as-a-product", "/about"]) {
+  for (const route of ["/projects", "/systems", "/desk", "/blog", "/blog/home-server-as-a-product", "/about", "/open-source"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveAttribute("data-language", "en");
     await page.waitForTimeout(route === "/systems" || route === "/desk" ? 900 : 250);

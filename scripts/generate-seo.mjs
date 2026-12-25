@@ -199,6 +199,7 @@ const pageModules = [
   [/^\/about$/, "src/pages/AboutPage.tsx"],
   [/^\/desk$/, "src/pages/DeskArchivePage.tsx"],
   [/^\/blog(\/.*)?$/, "src/components/BlogPages.tsx"],
+  [/^\/open-source$/, "src/pages/OpenSourcePage.tsx"],
 ];
 
 function chunkClosure(key, seen = new Set()) {

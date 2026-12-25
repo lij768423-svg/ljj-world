@@ -11,6 +11,7 @@ const routes = [
   { path: "/blog", heading: "文章与笔记", title: "文章与笔记 | lij768423-svg" },
   { path: "/about", heading: "关于我", title: "关于 | lij768423-svg" },
   { path: "/desk", heading: "我的桌搭", title: "我的桌搭 | lij768423-svg" },
+  { path: "/open-source", heading: "开源动态", title: "开源动态 | lij768423-svg" },
 ] as const;
 
 test.beforeAll(async () => {

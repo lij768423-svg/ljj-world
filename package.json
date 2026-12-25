@@ -26,6 +26,7 @@
     "release:package": "node scripts/package-release.mjs",
     "release": "NODE_USE_ENV_PROXY=1 node --disable-warning=UNDICI-EHPA scripts/release.mjs",
     "snapshot:server": "node scripts/snapshot-server.mjs",
+    "snapshot:github": "node scripts/snapshot-github.mjs",
     "typecheck": "tsc -b --pretty false",
     "test:e2e": "playwright test",
     "indexnow": "NODE_USE_ENV_PROXY=1 node --disable-warning=UNDICI-EHPA scripts/submit-indexnow.mjs"

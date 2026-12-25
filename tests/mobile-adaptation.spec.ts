@@ -12,6 +12,7 @@ const PUBLIC_ROUTES = [
   { path: "/systems", heading: "我的服务器", shot: "systems" },
   { path: "/about", heading: "关于我", shot: "about" },
   { path: "/desk", heading: "我的桌搭", shot: "desk" },
+  { path: "/open-source", heading: "开源动态", shot: "open-source" },
   { path: "/blog", heading: "文章与笔记", shot: "blog" },
   { path: "/blog/grok-register-panel", heading: getBlogPost("grok-register-panel")!.title, shot: "blog-article" },
 ] as const;

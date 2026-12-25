@@ -11,12 +11,13 @@ npm run release -- --test      # also typecheck, build and run the Playwright su
 ```
 
 `scripts/release.mjs` refuses to start off `main`, with uncommitted tracked changes, or behind
-the remote. It then refreshes `src/data/serverSnapshot.json` from home-serve and commits it when
-the numbers changed, runs `npm run release:package`, uploads the package with the three deploy
+the remote. It then refreshes `src/data/serverSnapshot.json` from home-serve and
+`src/data/githubSnapshot.json` through the `gh` CLI and commits each when it changed (without
+GitHub or `gh` it warns and keeps the committed one), runs `npm run release:package`, uploads the package with the three deploy
 helpers to `RELEASE_HOST` (default `root@100.98.6.14`, japan-gateway over Tailscale), runs
 `deploy-release.py` there (steps 1–6 below, with rollback), prunes to three releases, checks the
 public site, submits the sitemap to IndexNow and pushes `main`. A failed push after activation is
-a warning: the site is already live, so push by hand. `--skip-snapshot`, `--skip-indexnow` and
+a warning: the site is already live, so push by hand. `--skip-snapshot` (both), `--skip-indexnow` and
 `--no-push` turn single steps off.
 
 ## By hand

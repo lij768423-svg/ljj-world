@@ -85,6 +85,7 @@ flowchart LR
 - [`.env.example`](.env.example) lists optional capture sources. The [capture script](scripts/capture-project-assets.mjs) reads process environment variables. Use only sources you control and review screenshots for private information.
 - The [translation helper](scripts/generate-portfolio-translations.mjs) sends text to an external translation service. Review the source text and generated changes before publishing.
 - The [snapshot tool](scripts/snapshot-server.mjs) reads a configured machine. For local development, keep the committed snapshot.
+- The [GitHub snapshot tool](scripts/snapshot-github.mjs) fills the [open-source page](https://ljj.world/en/open-source) through the logged-in `gh` CLI. Set `GITHUB_USER` to use another account. It reads public data only.
 
 </details>
 
@@ -106,9 +107,9 @@ To use an existing Chromium executable, set `PLAYWRIGHT_CHROMIUM_PATH` in your s
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-The current build produces **26 localized page entries** from 6 sections and 7 articles in two languages, plus two 404 pages, 24 redirects for retired project URLs, [a sitemap](https://ljj.world/sitemap.xml) and [an RSS feed](https://ljj.world/rss.xml). Serve each route’s own `index.html` and return HTTP 404 for unknown paths. See the [Caddy example](deploy/caddy/portfolio.caddy.example).
+The current build produces **30 localized page entries** from 7 sections and 8 articles in two languages, plus two 404 pages, 24 redirects for retired project URLs, [a sitemap](https://ljj.world/sitemap.xml) and [an RSS feed](https://ljj.world/rss.xml). Serve each route’s own `index.html` and return HTTP 404 for unknown paths. See the [Caddy example](deploy/caddy/portfolio.caddy.example).
 
-> **Maintainers only.** The [release workflow](deploy/RELEASE.md) can refresh the server snapshot, deploy the site, notify IndexNow and push to Git. Forks can use a static host directly after replacing the site origin, identity and assets.
+> **Maintainers only.** The [release workflow](deploy/RELEASE.md) can refresh the server and GitHub snapshots, deploy the site, notify IndexNow and push to Git. Forks can use a static host directly after replacing the site origin, identity and assets.
 
 ## Contributing and licensing
 

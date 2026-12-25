@@ -10729,8 +10729,23 @@ body:has(.about-page) {
   pointer-events: auto;
 }
 
+.about-topline-pulls {
+  position: relative;
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.about-topline-pulls + .about-topline-status {
+  margin-left: 6px;
+}
+
 /* A comfortable target without making the row taller. */
-.about-topline-status::before {
+.about-topline-status::before,
+.about-topline-pulls::before {
   content: "";
   position: absolute;
   inset: -11px -6px;
@@ -10754,7 +10769,8 @@ body:has(.about-page) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .about-topline-status:hover {
+  .about-topline-status:hover,
+  .about-topline-pulls:hover {
     color: var(--text);
   }
 }
@@ -12381,6 +12397,40 @@ body:has(.about-page) {
   line-height: 1;
 }
 
+/* The helix (z-index 49) covers the whole page, so the line has to sit above it for its link to be clickable. It
+   goes back under while a project sheet is open or closing. */
+.project-dna-shell:not(:has(> :is(.is-transitioning, .is-releasing))) > .project-dna-heading {
+  z-index: 50;
+}
+
+/* A quiet way to the merged pull requests. The target is larger than the words but takes no room. */
+.project-dna-link {
+  position: relative;
+  padding-left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--muted-strong);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.project-dna-link::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px -14px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-dna-link:hover {
+    color: var(--accent);
+  }
+}
+
 /* Three.js server story: Anime.js-inspired single-object stage choreography. */
 .server-three-story {
   position: relative;
@@ -13214,6 +13264,15 @@ body:has(.about-page) {
 
   .project-dna-heading h1 {
     font-size: 0.92rem;
+  }
+
+  /* Tight enough to keep all three on one line at 390 px in either language. */
+  .project-dna-heading {
+    column-gap: 7px;
+  }
+
+  .project-dna-heading > :is(p, .project-dna-link) {
+    padding-left: 7px;
   }
 
   .project-helix-nodes {
