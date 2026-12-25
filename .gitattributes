@@ -1,5 +1,8 @@
 * text=auto eol=lf
 
+# Names carry a hash of the exact bytes, so line endings must not change.
+public/assets/**/*.svg -text
+
 *.png binary
 *.jpg binary
 *.jpeg binary
