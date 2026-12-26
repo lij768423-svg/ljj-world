@@ -21,7 +21,7 @@ export function ProjectsPage() {
         <header className="project-dna-heading">
           <h1 id="project-dna-title">项目索引</h1>
           <p>{projects.length} 个持续生长的项目</p>
-          <Link className="project-dna-link" to="/open-source"><span>开源动态</span><ArrowRight size={11} weight="bold" aria-hidden="true" /></Link>
+          <Link className="project-dna-link" to="/open-source"><span>开源贡献</span><ArrowRight size={11} weight="bold" aria-hidden="true" /></Link>
         </header>
         {isPhone ? (
           <MobileProjectGrid projects={indexProjects} />

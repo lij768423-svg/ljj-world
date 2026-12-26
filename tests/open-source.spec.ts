@@ -29,7 +29,7 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 
 test("every number and link comes from the snapshot", async ({ page }) => {
   await open(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("开源动态");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("开源贡献");
   await expect(page.locator(".oss-totals dd")).toHaveText([
     count(snapshot.pullRequests.length), count(snapshot.repositories.length), count(snapshot.own.totalStars),
   ]);
@@ -232,13 +232,15 @@ test("the project index and the about page lead here and keep their layout", asy
   }
   await page.locator(".project-dna-link").click();
   await expect(page).toHaveURL(/\/open-source$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("开源动态");
-  await page.locator(".oss-back").click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("开源贡献");
+  // The page belongs to /about: the navigation says so and the way back leads there.
+  if (desktop) await expect(page.locator('.desktop-nav a[aria-current="page"]')).toHaveText("关于");
+  await page.locator(".sub-back").click();
+  await expect(page).toHaveURL(/\/about$/);
 
   await page.goto("/about", { waitUntil: "networkidle" });
   if (desktop) expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
-  const link = page.getByRole("link", { name: `${snapshot.pullRequests.length} 个被采用的 PR。查看开源动态` });
+  const link = page.getByRole("link", { name: `开源贡献 ${snapshot.pullRequests.length} 个被采用的 PR` });
   await link.click();
   await expect(page).toHaveURL(/\/open-source$/);
 });

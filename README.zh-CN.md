@@ -85,7 +85,7 @@ flowchart LR
 - [`.env.example`](.env.example) 列出可选截图来源。[采集脚本](scripts/capture-project-assets.mjs)从进程环境读取参数。只使用有权访问的来源，公开前检查画面是否包含隐私信息。
 - [翻译工具](scripts/generate-portfolio-translations.mjs)会向外部翻译服务发送文字。运行前检查原文，发布前审阅生成的译文。
 - [快照工具](scripts/snapshot-server.mjs)会读取配置的机器。本地开发直接使用仓库已有的快照即可。
-- [GitHub 快照工具](scripts/snapshot-github.mjs)通过已登录的 `gh` 命令行为[开源动态页](https://ljj.world/open-source)采集数据，只读公开内容。换账号时设置 `GITHUB_USER`。
+- [GitHub 快照工具](scripts/snapshot-github.mjs)通过已登录的 `gh` 命令行为[开源贡献页](https://ljj.world/open-source)采集数据，只读公开内容。换账号时设置 `GITHUB_USER`。
 
 </details>
 

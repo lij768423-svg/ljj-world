@@ -8,8 +8,9 @@ import { AboutBlurText } from "../components/AboutBlurText";
 import { AboutCapabilities } from "../components/AboutCapabilities";
 import { AboutInterests } from "../components/AboutInterests";
 import { AboutLeadUnderline } from "../components/AboutLeadUnderline";
+import { AboutLinks } from "../components/AboutLinks";
 import { AboutPortrait } from "../components/AboutPortrait";
-import { AboutAcceptedPulls, AboutStatus } from "../components/AboutStatus";
+import { AboutStatus } from "../components/AboutStatus";
 import { DynamicText } from "../components/effects/DynamicText";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 
@@ -42,7 +43,6 @@ export function AboutPage({ theme }: { theme: ThemeMode }) {
           <span className="about-topline-index" aria-hidden="true">01 / ABOUT</span>
           <span className="about-topline-rule" aria-hidden="true" />
           <span className="about-topline-copy" aria-hidden="true">PERSONAL OPERATING SYSTEM</span>
-          <AboutAcceptedPulls />
           <AboutStatus />
         </div>
 
@@ -81,18 +81,7 @@ export function AboutPage({ theme }: { theme: ThemeMode }) {
           transition={{ duration: reduceMotion ? 0 : 0.68, ease: [0.22, 1, 0.36, 1] }}
         >
           <AboutPortrait theme={theme} onReady={() => setPortraitReady(true)} />
-          <div className="about-console-signal" aria-hidden="true">
-            <span className="about-signal-rail about-signal-rail-top" />
-            <span className="about-signal-rail about-signal-rail-middle" />
-            <span className="about-signal-rail about-signal-rail-bottom" />
-            <span className="about-signal-pulse about-signal-pulse-a" />
-            <span className="about-signal-pulse about-signal-pulse-b" />
-            <span className="about-signal-kink about-signal-kink-left" />
-            <span className="about-signal-kink about-signal-kink-right" />
-            <span className="about-signal-node about-signal-node-left" />
-            <span className="about-signal-node about-signal-node-center" />
-            <span className="about-signal-node about-signal-node-right" />
-          </div>
+          <AboutLinks />
         </motion.div>
 
         <motion.div

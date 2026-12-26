@@ -46,11 +46,12 @@ function translateDynamicText(value: string) {
   if (server) return `Compose projects on Docker ${server[1]} are archived in one place, and Portainer inspects containers and volumes through the Docker socket.`;
 
   // /open-source copy built from the GitHub snapshot (src/data/github.ts).
-  const oss = value.match(/^(?:([\w.-]+\/[\w.-]+) 的分支|(\d+) 个 PR|全部 (\d+) 个公开仓库|更新于 ([\d.]+))$/u);
+  const oss = value.match(/^(?:([\w.-]+\/[\w.-]+) 的分支|(\d+) 个 PR|(\d+) 个被采用的 PR|全部 (\d+) 个公开仓库|更新于 ([\d.]+))$/u);
   if (oss) {
-    const [, parent, pulls, repositories, date] = oss;
+    const [, parent, pulls, accepted, repositories, date] = oss;
     if (parent) return `Fork of ${parent}`;
     if (pulls) return pulls === "1" ? "1 PR" : `${pulls} PRs`;
+    if (accepted) return `${accepted} accepted PRs`;
     return repositories ? `All ${repositories} public repositories` : `Updated ${date}`;
   }
 

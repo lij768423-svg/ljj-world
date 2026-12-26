@@ -43,7 +43,7 @@ export function MergeRail() {
 
   return (
     <section className="oss-rail" aria-labelledby="oss-rail-title" style={variables({ "--step": rail.step, "--up": rail.up, "--down": rail.down, "--lanes": lanes.length })}>
-      <div className="oss-heading">
+      <div className="sub-heading">
         <h2 id="oss-rail-title">采用记录</h2>
         <p data-no-translate><time dateTime={pulls[0].date}>{formatDate(pulls[0].date)}</time> – <time dateTime={latest.date}>{formatDate(latest.date)}</time></p>
       </div>

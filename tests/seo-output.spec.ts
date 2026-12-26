@@ -190,8 +190,9 @@ test.describe("SEO build output", () => {
     expect(new Set(locs).size).toBe(locs.length);
     expect(locs).toContain("https://ljj.world/");
     expect(locs).toContain("https://ljj.world/projects");
-    // Seven sections and the articles, in two languages.
-    expect(locs).toHaveLength((7 + blogPosts.length) * 2);
+    // Eight sections and the articles, in two languages.
+    expect(locs).toHaveLength((8 + blogPosts.length) * 2);
+    expect(locs).toContain("https://ljj.world/en/resume");
     expect(sitemap).not.toContain("/projects/");
     expect(locs).toContain("https://ljj.world/blog/grok-register-panel");
     expect(locs).toContain("https://ljj.world/en/");

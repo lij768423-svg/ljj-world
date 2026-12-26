@@ -1,61 +1,6 @@
 /* /open-source: accepted pull requests drawn as lines on a time rail, then my own repositories.
    The base rules are the plain list that phones and touch screens get, with each line lying on its side next to
-   its title. The rail is the last block, for wide windows with a pointer. Shares the grid paper, dashed edge
-   tracks and top line of /about. */
-.route-main:has(.oss-page) {
-  min-height: 0;
-}
-
-.oss-page {
-  min-height: calc(100dvh - 69px);
-  color: var(--text);
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.oss-sheet {
-  position: relative;
-  isolation: isolate;
-  min-height: inherit;
-  padding-block: 78px 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
-}
-
-.oss-sheet > :not(.about-console-field, .about-console-topline) {
-  position: relative;
-  z-index: 1;
-}
-
-.oss-page :is(h1, h2, h3, p, ul, dl, dd) {
-  margin: 0;
-  padding: 0;
-}
-
-.oss-page ul {
-  list-style: none;
-}
-
-/* Top line */
-.oss-back {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted-strong);
-  white-space: nowrap;
-  pointer-events: auto;
-}
-
-.oss-back::before {
-  content: "";
-  position: absolute;
-  inset: -14px -10px;
-}
-
+   its title. The rail is the last block, for wide windows with a pointer. SubPage.css has the sheet. */
 /* Title and totals */
 .oss-lead {
   display: grid;
@@ -110,25 +55,7 @@
   line-height: 1;
 }
 
-/* Section headings */
-.oss-heading {
-  padding-bottom: 10px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.oss-heading h2 {
-  font-family: var(--display);
-  font-size: 1.18rem;
-  font-weight: 640;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.oss-heading > p,
+.sub-heading > p,
 .oss-more {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -335,7 +262,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .oss-back:hover,
   .oss-more:hover {
     color: var(--text);
   }
@@ -372,23 +298,9 @@
   }
 }
 
-@media (max-width: 767px) {
-  .oss-page {
-    min-height: calc(100svh - 64px);
-  }
-
-  .oss-sheet {
-    width: calc(100% - 32px);
-  }
-
-  .oss-sheet .about-topline-rule {
-    display: none;
-  }
-}
-
 /* The time rail */
 @media (min-width: 981px) and (hover: hover) {
-  .oss-sheet {
+  .oss-page .oss-sheet {
     --oss-label: clamp(300px, 24.5vw, 350px);
     padding-block: 74px 28px;
     gap: 26px;
@@ -745,7 +657,7 @@
 }
 
 @media (min-width: 981px) and (max-height: 800px) and (hover: hover) {
-  .oss-sheet {
+  .oss-page .oss-sheet {
     padding-block: 60px 20px;
     gap: 16px;
   }
@@ -768,7 +680,7 @@
     font-size: 1.75rem;
   }
 
-  .oss-heading {
+  .oss-page .sub-heading {
     padding-bottom: 7px;
   }
 

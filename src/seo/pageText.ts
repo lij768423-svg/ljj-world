@@ -83,7 +83,10 @@ export function renderPageText(html: string, language: PortfolioLanguage) {
       if (!content.trim()) continue;
       // Layout sets neighbouring elements apart on the page; keep their words apart here too.
       if (afterElement && !/\s$/.test(output)) output += " ";
-      output += INLINE.has(node.tag) ? `${openTag(node)}${content}</${node.tag}>` : content;
+      const element = INLINE.has(node.tag) ? `${openTag(node)}${content}</${node.tag}>` : content;
+      // Cloudflare rewrites addresses in HTML to "[email protected]" and adds a script that puts them back; these
+      // comments tell it to leave this one readable without JavaScript.
+      output += node.tag === "a" && node.attributes.get("href")?.startsWith("mailto:") ? `<!--email_off-->${element}<!--/email_off-->` : element;
       afterElement = true;
     }
     return output;

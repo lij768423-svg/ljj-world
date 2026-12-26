@@ -167,7 +167,12 @@ test("keyboard users reach the links and Escape closes the panel", async ({ page
   await open(page);
   const buttons = page.locator(".about-capability-hit");
   const panel = page.locator(".about-capability-panel");
+  // The resume, open source and email come between the interests and the grid.
   await page.locator(".about-desk-link").focus();
+  for (const link of await page.locator(".about-console-links a").all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   await expect(buttons.nth(0)).toBeFocused();
   await expect(buttons.nth(0)).toHaveAttribute("aria-expanded", "true");
@@ -206,7 +211,7 @@ test("Escape gives focus back to the cell under the inline list", async ({ page 
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   const button = page.locator(".about-capability-hit").nth(1);
-  await page.locator(".about-desk-link").focus();
+  await page.locator(".about-console-links a").last().focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(button).toBeFocused();
@@ -227,7 +232,7 @@ test("hovering another cell does not take focus from a list link", async ({ page
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const link = page.locator('[data-capability="interface"] a').first();
-  await page.locator(".about-desk-link").focus();
+  await page.locator(".about-console-links a").last().focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();

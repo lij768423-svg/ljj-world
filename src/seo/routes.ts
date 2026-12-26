@@ -112,6 +112,7 @@ export function getSeoRoutes(): SeoRoute[] {
     staticRoute("/about"),
     staticRoute("/desk"),
     staticRoute("/blog", latestPostDate),
+    staticRoute("/resume"),
     staticRoute("/open-source", githubSnapshot.capturedAt),
     ...posts.map(articleRoute),
   ];
