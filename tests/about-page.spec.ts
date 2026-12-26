@@ -376,3 +376,72 @@ test("reduced motion shows the three steps already joined", async ({ page }) => 
   await expect(page.locator(".about-console-method ol")).toHaveAttribute("data-drawn", "true");
   expect(await page.locator(".about-console-method li").first().evaluate((step) => getComputedStyle(step, "::after").animationName)).toBe("none");
 });
+
+// Where everything on the page is, against what the window shows and what scrolling can reach. Right after a resize the
+// media queries still hold the old size, so this measures once a frame has been drawn.
+const measureFit = (page: Page) => page.evaluate(async () => {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+  const parts = [...document.querySelectorAll<HTMLElement>([
+    ".about-topline-status", ".about-console-portrait", ".about-console-links a", ".about-console-interests li",
+    ".about-console-heading > *", ".about-console-method li", ".about-console-capability-grid > div",
+    ".about-console-intro > :not(.about-column-trace)",
+  ].join(","))];
+  const intro = box(".about-console-intro");
+  const visual = box(".about-console-visual");
+  const detail = box(".about-console-detail");
+  return {
+    parts: parts.length,
+    outside: parts.filter((part) => {
+      const { left, right } = part.getBoundingClientRect();
+      return left < 0 || right > document.documentElement.clientWidth;
+    }).map((part) => part.className || part.textContent),
+    clipped: Math.max(...parts.map((part) => part.getBoundingClientRect().bottom)) - box(".about-page").bottom,
+    underTopline: box(".about-console-topline").bottom - box(".about-console-kicker").top,
+    scrollRange: document.documentElement.scrollHeight - window.innerHeight,
+    columns: visual.left < intro.right - 1 ? 1 : detail.left < visual.right - 1 ? 2 : 3,
+  };
+});
+
+for (const [path, language] of [["/about", "zh"], ["/en/about", "en"]] as const) {
+  test(`nothing on ${path} is cut off between the phone column and the one-screen console`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Sets its own widths.");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, { path, language });
+    const sizes = [
+      [767, 1024, 1], [768, 1024, 2], [820, 1180, 2], [1024, 768, 2], [1024, 1366, 2], [1080, 810, 2],
+      [1081, 810, 3], [1096, 810, 3], [1180, 820, 3], [1440, 900, 3],
+    ];
+    for (const [width, height, columns] of sizes) {
+      await test.step(`${width}x${height}`, async () => {
+        await page.setViewportSize({ width, height });
+        const fit = await measureFit(page);
+        expect(fit.columns).toBe(columns);
+        expect(fit.parts).toBeGreaterThan(20);
+        expect(fit.outside).toEqual([]);
+        expect(fit.clipped).toBeLessThanOrEqual(0);
+        expect(fit.underTopline).toBeLessThanOrEqual(0);
+        if (columns === 3) expect(fit.scrollRange).toBe(0);
+
+        // The last cell can be brought into the window by scrolling, the way a wheel or a finger would.
+        const last = page.locator(".about-console-capability-grid > div").last();
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+        await expect(last).toBeInViewport({ ratio: 1 });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      });
+    }
+  });
+}
+
+test("a mouse on a page that scrolls opens the project list under the grid", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Phones are covered above.");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await open(page);
+  await expect(page.locator(".about-capability-panel")).toHaveCount(0);
+  await page.locator(".about-capability-hit").nth(1).click();
+  const list = page.locator(".about-capability-inline");
+  await expect(list).toBeInViewport({ ratio: 1 });
+  expect(await hrefs(page, "ai")).toEqual(expectedLinks[1]);
+  const grid = (await page.locator(".about-console-capability-grid").boundingBox())!;
+  expect((await list.boundingBox())!.y).toBeGreaterThanOrEqual(grid.y + grid.height);
+});

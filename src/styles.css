@@ -10643,7 +10643,7 @@ body:has(.about-page) {
   min-height: 0;
   padding-block: 22px;
   display: grid;
-  grid-template-columns: minmax(320px, 0.86fr) minmax(390px, 1.05fr) minmax(350px, 0.95fr);
+  grid-template-columns: minmax(320px, 0.86fr) minmax(0, 1.05fr) minmax(350px, 0.95fr); /* only the portrait gives way */
   gap: 0;
   align-items: stretch;
 }
@@ -11838,6 +11838,66 @@ body:has(.about-page) {
 
   :root[data-language="en"] .about-console-interests {
     margin-top: 12px;
+  }
+}
+
+/* Between the phone column and the one-screen console, three columns do not fit. The page scrolls here: the introduction
+   beside the portrait, then the method beside the capabilities. */
+@media (min-width: 768px) and (max-width: 1080px) {
+  body:has(.about-page) {
+    height: auto;
+    overflow: clip visible;
+  }
+
+  .route-main:has(.about-page) {
+    height: auto;
+    min-height: calc(100dvh - 69px);
+    overflow: visible;
+  }
+
+  /* On screens taller than the content, the two rows share what is left. */
+  .about-page {
+    height: auto;
+    min-height: calc(100dvh - 69px);
+    display: grid;
+  }
+
+  .about-console {
+    height: auto;
+    padding-block: 72px 48px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-console-intro {
+    padding-block: 0 36px;
+  }
+
+  .about-console-visual {
+    height: auto;
+    padding-block: 0 36px;
+    padding-right: 0;
+    align-content: center;
+    grid-template-rows: auto auto;
+    border-right: 0;
+  }
+
+  .about-console-portrait,
+  .about-console-links {
+    width: min(100%, 520px);
+  }
+
+  .about-console-detail {
+    grid-column: 1 / -1;
+    padding: 36px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 5.2vw, 84px);
+    align-content: center;
+    border-top: 1px solid var(--line);
+  }
+
+  .about-column-trace {
+    display: none;
   }
 }
 
