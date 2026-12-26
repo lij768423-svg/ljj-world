@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const snapshot = JSON.parse(readFileSync(path.join(root, "src/data/githubSnapshot.json"), "utf8")) as {
-  pullRequests: Array<{ repository: string; release: string | null }>;
+  pullRequests: Array<{ repository: string; release: string | null; commit: string | null }>;
   repositories: unknown[];
   own: { totalStars: number };
 };
@@ -55,8 +55,8 @@ test("the resume names a way to write and takes its counts from the snapshot", a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ljj");
   await expect(page.locator(".resume-contact").getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
   const text = await page.locator(".resume-page").innerText();
-  const shipped = snapshot.pullRequests.filter(({ release }) => release).length;
-  expect(text).toContain(`${snapshot.pullRequests.length} 个 PR 被 ${snapshot.repositories.length} 个外部仓库采用：${snapshot.pullRequests.length - shipped} 个直接合并，${shipped} 个由维护者收进发布版`);
+  const takenIn = snapshot.pullRequests.filter(({ release, commit }) => release || commit).length;
+  expect(text).toContain(`${snapshot.pullRequests.length} 个 PR 被 ${snapshot.repositories.length} 个外部仓库采用：${snapshot.pullRequests.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭`);
   expect(text).toContain(`${snapshot.own.totalStars.toLocaleString("en-US")} star`);
   expect(text).toContain(`Strata 官方采用 ${snapshot.pullRequests.filter(({ repository }) => repository === "Niko1221/Strata").length} 个 PR`);
   // The résumé I send out has a phone number; the public page must not.

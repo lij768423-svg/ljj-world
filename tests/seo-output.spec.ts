@@ -184,6 +184,11 @@ test.describe("SEO build output", () => {
     expect(notFound).toContain('id="root"');
   });
 
+  test("the GitHub numbers are a file of their own that can be replaced between releases", () => {
+    const committed = JSON.parse(readFileSync(new URL("../src/data/githubSnapshot.json", import.meta.url), "utf8")) as object;
+    expect(JSON.parse(read("data/github.json"))).toEqual(committed);
+  });
+
   test("sitemap lists every indexable route exactly once", () => {
     const sitemap = read("sitemap.xml");
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);

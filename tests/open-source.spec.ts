@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -109,7 +109,7 @@ test("the rail fits one screen and a line names its pull request", async ({ page
   await page.locator(`.oss-pulls a[href="${shipped.url}"]`).hover();
   await expect(card).toHaveAttribute("href", shipped.url);
   await expect(card).toContainText(`随 ${shipped.release} 发布`);
-  await expect(page.locator('.oss-pulls > [data-shipped="true"]')).toHaveCount(snapshot.pullRequests.filter(({ release }) => release).length);
+  await expect(page.locator('.oss-pulls > [data-taken-in="true"]')).toHaveCount(snapshot.pullRequests.filter(({ release }) => release).length);
 
   // Every column works from every lane.
   const missed = await page.evaluate(() => {
@@ -271,17 +271,17 @@ test.describe("scripts/snapshot-github.mjs", () => {
 
   const pageInfo = { hasNextPage: false, endCursor: null };
   const pull = (number: number, extra: object = {}) => ({
-    number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-02T00:00:00Z", additions: 1, deletions: 1, comments: { nodes: [] },
+    number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-02T00:00:00Z", additions: 1, deletions: 1, comments: { nodes: [] }, timelineItems: { nodes: [] },
     repository: { nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null }, ...extra,
   });
   const hidden = { repository: { nameWithOwner: "a/hidden", isPrivate: true, stargazerCount: 1, owner: { login: "a" }, parent: null } };
   const own = (name: string, isPrivate: boolean) => ({ name, url: "https://github.com/x", isPrivate, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null });
-  function dryRun(merged: object[], closed: object[], notes: Record<string, string>) {
+  function dryRun(merged: object[], closed: object[], notes: Record<string, string>, landed: string[] = []) {
     const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
-    const replies = { merged: search(merged), closed: search(closed), notes, user: { data: { user: { repositories: { totalCount: 2, pageInfo, nodes: [own("open", false), own("hidden", true)] } } } } };
+    const replies = { merged: search(merged), closed: search(closed), notes, landed, user: { data: { user: { repositories: { totalCount: 2, pageInfo, nodes: [own("open", false), own("hidden", true)] } } } } };
     let output = "";
-    withFakeGh(`const r = ${JSON.stringify(replies)}; const args = process.argv.join(" "); const tag = /tag=(\\S+)/.exec(args)?.[1];
-      const reply = tag ? { data: { repository: { release: r.notes[tag] === undefined ? null : { description: r.notes[tag] } } } } : args.includes("is:unmerged") ? r.closed : args.includes("is:merged") ? r.merged : r.user;
+    withFakeGh(`const r = ${JSON.stringify(replies)}; const args = process.argv.join(" "); const tag = /tag=(\\S+)/.exec(args)?.[1]; const oid = /oid=(\\S+)/.exec(args)?.[1];
+      const reply = oid ? { data: { repository: { defaultBranchRef: { compare: { status: r.landed.includes(oid) ? "BEHIND" : "DIVERGED" } } } } } : tag ? { data: { repository: { release: r.notes[tag] === undefined ? null : { description: r.notes[tag] } } } } : args.includes("is:unmerged") ? r.closed : args.includes("is:merged") ? r.merged : r.user;
       console.log(JSON.stringify(reply));`, (env) => {
       output = execFileSync(process.execPath, ["scripts/snapshot-github.mjs", "--dry-run"], { cwd: root, env, encoding: "utf8" });
     });
@@ -290,7 +290,7 @@ test.describe("scripts/snapshot-github.mjs", () => {
 
   test("drops private repositories even if GitHub returns them", async ({}, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "No page involved.");
-    expect(dryRun([pull(1), pull(2, hidden)], [], {})).toContain("1 merged and 0 shipped pull requests in 1 repositories, 5 stars on 1 own repositories");
+    expect(dryRun([pull(1), pull(2, hidden)], [], {})).toContain("1 merged and 0 taken-in pull requests in 1 repositories, 5 stars on 1 own repositories");
   });
 
   test("counts a closed pull request only when the release a maintainer names lists it", async ({}, testInfo) => {
@@ -298,7 +298,7 @@ test.describe("scripts/snapshot-github.mjs", () => {
     const said = (body: string, authorAssociation = "OWNER") => ({ comments: { nodes: [{ authorAssociation, body }] } });
     const notes = { "v1.2.0": "Thanks for #10 and https://github.com/a/b/pull/11, and #130.", "v1.3.0": "Nothing of note." };
     const run = (...closed: object[]) => dryRun([pull(1)], closed, notes);
-    expect(run(pull(10, said("Shipped in `v1.2.0`.")), pull(11, said("Integrated into v1.2.0", "MEMBER")))).toContain("1 merged and 2 shipped");
+    expect(run(pull(10, said("Shipped in `v1.2.0`.")), pull(11, said("Integrated into v1.2.0", "MEMBER")))).toContain("1 merged and 2 taken-in");
     for (const [why, closed] of Object.entries({
       "no comment": pull(10),
       "someone else's word": pull(10, said("This is in v1.2.0", "NONE")),
@@ -307,6 +307,134 @@ test.describe("scripts/snapshot-github.mjs", () => {
       "no such release": pull(10, said("Shipped in v9.9.9")),
       "a version to retest on": pull(10, said("Closing as stale, reopen if it still happens on `v1.2.0+`")),
       "a private repository": pull(10, { ...said("Shipped in v1.2.0"), ...hidden }),
-    })) expect(run(closed), why).toContain("1 merged and 0 shipped");
+    })) expect(run(closed), why).toContain("1 merged and 0 taken-in");
+  });
+
+  test("counts a closed pull request whose code a maintainer put on the default branch", async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "No page involved.");
+    const landed = (commit: object = {}) => ({ timelineItems: { nodes: [{ commit: {
+      oid: "abc1234def", abbreviatedOid: "abc1234", repository: { nameWithOwner: "a/b" },
+      authors: { nodes: [{ user: { login: "someone" } }, { user: { login: "lij768423-svg" } }] }, associatedPullRequests: { nodes: [] }, ...commit,
+    } }] } });
+    const run = (closed: object, onDefault = ["abc1234def"]) => dryRun([pull(1)], [closed], {}, onDefault);
+    expect(run(pull(10, landed()))).toContain("1 merged and 1 taken-in");
+    expect(run(pull(10, landed()), []), "a side branch").toContain("1 merged and 0 taken-in");
+    for (const [why, commit] of Object.entries({
+      "somebody else's commit": { authors: { nodes: [{ user: { login: "someone" } }, { user: null }] } },
+      "a commit in another repository": { repository: { nameWithOwner: "c/fork" } },
+      "a commit that belongs to another merged pull request": { associatedPullRequests: { nodes: [{ number: 1, merged: true, repository: { nameWithOwner: "a/b" } }] } },
+    })) expect(run(pull(10, landed(commit))), why).toContain("1 merged and 0 taken-in");
+  });
+});
+
+test.describe("the daily file", () => {
+  type Pull = Record<string, unknown>;
+  const committed = JSON.parse(readFileSync(snapshotFile, "utf8")) as { capturedAt: string; pullRequests: Pull[]; repositories: object[]; own: object };
+  // What tomorrow could bring: a repository of its own, closed by its maintainer after taking the commit in.
+  const added = { repository: "someone/new-project", number: 7, title: "Tomorrow's pull request", url: "https://github.com/someone/new-project/pull/7", acceptedAt: "2099-01-02T00:00:00Z", release: null, commit: "abc1234", additions: 12, deletions: 3 };
+  const tomorrow = { ...committed, capturedAt: "2099-01-02", pullRequests: [...committed.pullRequests, added], repositories: [...committed.repositories, { name: "someone/new-project", stars: 1, forkOf: null }] };
+  const serve = (page: Page, body: string, status = 200) => page.route("**/data/github.json", (route) => route.fulfill({ status, contentType: "application/json", body }));
+
+  test("every page with GitHub numbers follows it", async ({ page }) => {
+    await serve(page, JSON.stringify(tomorrow));
+    await open(page, "/open-source");
+    const total = String(tomorrow.pullRequests.length);
+    await expect(page.locator(".oss-totals dd").first()).toHaveText(total);
+    await expect(page.locator(".about-topline-status")).toContainText("2099-01-02");
+    const link = page.locator(`.oss-pulls a[href="${added.url}"]`);
+    await expect(link).toContainText("以提交 abc1234 并入");
+    await expect(page.locator(".oss-pulls > li", { has: page.locator(`a[href="${added.url}"]`) })).toHaveAttribute("data-taken-in", "true");
+    await page.goto("/about");
+    await expect(page.locator('.about-console-links a[href="/open-source"]')).toContainText(`${total} 个被采用的 PR`);
+    await page.goto("/resume");
+    await expect(page.locator(".resume-page")).toContainText(`${total} 个 PR 被 ${tomorrow.repositories.length} 个外部仓库采用`);
+  });
+
+  test("a missing, broken or older one leaves the numbers of the build", async ({ page }) => {
+    const pulls = (change: Pull) => JSON.stringify({ ...tomorrow, pullRequests: [{ ...added, ...change }] });
+    for (const [body, status] of [
+      ["", 404], ["<!doctype html>", 200], ["{}", 200], ["null", 200],
+      [JSON.stringify({ ...tomorrow, capturedAt: "2020-01-01" }), 200], [JSON.stringify({ ...tomorrow, pullRequests: [] }), 200],
+      [pulls({ url: "javascript:alert(1)" }), 200], [pulls({ repository: "not/listed" }), 200], [pulls({ title: null }), 200],
+    ] as const) {
+      await page.unroute("**/data/github.json");
+      await serve(page, body, status);
+      await page.goto("/open-source", { waitUntil: "networkidle" });
+      await expect(page.locator(".oss-totals dd").first(), body.slice(0, 80)).toHaveText(String(committed.pullRequests.length));
+      await expect(page.locator(".about-topline-status")).toContainText(committed.capturedAt);
+    }
+  });
+
+  test("the axis stays readable when many more pull requests have come in", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Phones get the list.");
+    const more = Array.from({ length: 80 }, (_, index) => ({ ...added, number: 100 + index, url: `${added.url}${index}`, acceptedAt: new Date(Date.UTC(2099, 0, 2 + index * 2)).toISOString() }));
+    await serve(page, JSON.stringify({ ...tomorrow, pullRequests: [...tomorrow.pullRequests, ...more] }));
+    for (const [width, height] of [[1440, 900], [981, 800]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/open-source", { waitUntil: "networkidle" });
+      await expect(page.locator(".oss-pulls > li")).toHaveCount(tomorrow.pullRequests.length + more.length);
+      const clashes = await page.evaluate(() => [".oss-day", ".oss-month"].map((selector) => {
+        const boxes = [...document.querySelectorAll(selector)].filter((label) => label.textContent).map((label) => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          return range.getBoundingClientRect();
+        });
+        return boxes.filter((box, index) => index > 0 && box.left < boxes[index - 1].right).length;
+      }));
+      expect(clashes, `${width}px`).toEqual([0, 0]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("scripts/publish-github-data.mjs replaces only that file and never drops a pull request", async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "No page involved.");
+    const folder = realpathSync(mkdtempSync(path.join(os.tmpdir(), "publish-github-")));
+    try {
+      // The host is a folder here: ssh runs its script locally and the public site is a file URL.
+      const bin = path.join(folder, "bin");
+      const release = path.join(folder, "site/releases/20990101T000000Z");
+      mkdirSync(bin);
+      mkdirSync(path.join(release, "data"), { recursive: true });
+      symlinkSync("releases/20990101T000000Z", path.join(folder, "site/current"));
+      const command = (name: string, body: string) => {
+        writeFileSync(path.join(bin, name), body);
+        chmodSync(path.join(bin, name), 0o755);
+      };
+      command("ssh", '#!/bin/sh\nfor script; do :; done\nexec sh -c "$script"\n');
+      command("chown", "#!/bin/sh\n");
+      const pull = (number: number) => ({
+        number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-01T00:00:00Z", additions: 1, deletions: 1, comments: { nodes: [] }, timelineItems: { nodes: [] },
+        repository: { nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null },
+      });
+      const file = path.join(release, "data/github.json");
+      const run = (numbers: number[], ...flags: string[]) => {
+        const pageInfo = { hasNextPage: false, endCursor: null };
+        const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
+        const user = { data: { user: { repositories: { totalCount: 1, pageInfo, nodes: [{ name: "x", url: "https://github.com/x", isPrivate: false, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null }] } } } };
+        command("gh", `#!${process.execPath}\nconst args = process.argv.join(" "); console.log(JSON.stringify(args.includes("is:unmerged") ? ${JSON.stringify(search([]))} : args.includes("is:merged") ? ${JSON.stringify(search(numbers.map(pull)))} : ${JSON.stringify(user)}));`);
+        return spawnSync(process.execPath, ["scripts/publish-github-data.mjs", ...flags], {
+          cwd: root, encoding: "utf8", env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, RELEASE_HOST: "host", RELEASE_ROOT: path.join(folder, "site"), SITE_ORIGIN: `file://${folder}/site/current` },
+        });
+      };
+      const urls = () => (JSON.parse(readFileSync(file, "utf8")) as { pullRequests: Array<{ url: string }> }).pullRequests.map(({ url }) => Number(url.split("/").at(-1)));
+      const before = JSON.stringify({ capturedAt: "2026-01-01", pullRequests: [{ url: "https://github.com/a/b/pull/1" }, { url: "https://github.com/a/b/pull/2" }] });
+      writeFileSync(file, before);
+
+      const lost = run([1, 3]);
+      expect(lost.status).toBe(1);
+      expect(lost.stderr).toContain("missing from the new list, nothing published: https://github.com/a/b/pull/2");
+      expect(run([1, 2, 3], "--dry-run").stdout).toContain("dry run, nothing published");
+      expect(readFileSync(file, "utf8")).toBe(before);
+
+      const published = run([1, 2, 3]);
+      expect(published.stderr).toBe("");
+      expect(published.stdout).toContain("new: https://github.com/a/b/pull/3");
+      expect(urls()).toEqual([1, 2, 3]);
+      expect(readdirSync(path.join(release, "data"))).toEqual(["github.json"]);
+      expect(run([1, 3], "--allow-removals").status).toBe(0);
+      expect(urls()).toEqual([1, 3]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

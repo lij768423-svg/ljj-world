@@ -4,19 +4,20 @@ import { Star } from "@phosphor-icons/react/Star";
 import { Link } from "wouter";
 import { ExternalLink } from "../App";
 import { MergeRail } from "../components/MergeRail";
-import { formatCount, formatDate, github, lanes, pulls } from "../data/github";
+import { builtInGitHub, formatCount, formatDate } from "../data/github";
+import { useGitHub } from "../lib/liveGitHub";
 import "./SubPage.css";
 import "./OpenSourcePage.css";
 
 const OWN_SHOWN = 6;
 
-const totals = [
-  { label: "被采用的 PR", value: pulls.length },
-  { label: "涉及的仓库", value: lanes.length },
-  { label: "我的仓库 star 合计", value: github.ownStars },
-];
-
 export function OpenSourcePage() {
+  const github = useGitHub();
+  const totals = [
+    { label: "被采用的 PR", value: github.pulls.length },
+    { label: "涉及的仓库", value: github.lanes.length },
+    { label: "我的仓库 star 合计", value: github.ownStars },
+  ];
   return (
     <div className="sub-page oss-page">
       <div className="sub-sheet oss-sheet section-shell">
@@ -35,7 +36,7 @@ export function OpenSourcePage() {
         <header className="oss-lead">
           <div>
             <h1>开源贡献</h1>
-            <p>我提交给别人的项目、已经被采用的 PR。标了版本号的，是代码随发布版收录、PR 直接关闭的。</p>
+            <p>我提交给别人的项目、已经被采用的 PR。标了版本号或提交号的，是维护者收下代码后直接关闭的。</p>
           </div>
           <dl className="oss-totals">
             {totals.map(({ label, value }) => (
@@ -44,7 +45,8 @@ export function OpenSourcePage() {
           </dl>
         </header>
 
-        <MergeRail />
+        {/* A newer snapshot starts the drawing over: its marker belongs to a pull request of the old one. */}
+        <MergeRail key={github === builtInGitHub ? "built-in" : "live"} github={github} />
 
         <section className="oss-own" aria-labelledby="oss-own-title">
           <div className="sub-heading">

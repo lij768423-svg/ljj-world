@@ -20,6 +20,24 @@ public site, submits the sitemap to IndexNow and pushes `main`. A failed push af
 a warning: the site is already live, so push by hand. `--skip-snapshot` (both), `--skip-indexnow` and
 `--no-push` turn single steps off.
 
+## GitHub numbers between releases
+
+`npm run publish:github` (`scripts/publish-github-data.mjs`) takes a new GitHub snapshot and replaces one file on the
+live site, `current/data/github.json`. The about, open-source and resume pages read it in the browser and fall back to
+the snapshot from the build. It needs `gh`, SSH to the static host, and a live release that has the file. It commits
+nothing; the next release refreshes the committed snapshot, the prerendered text and its own copy of the file.
+
+home-serve runs it once a day from crontab, through the wrapper that reports failures to Uptime Kuma. cron does not
+read `.bashrc`, so the line sets the PATH for `gh` and the proxy for GitHub itself:
+
+```cron
+40 12 * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin HTTPS_PROXY=http://127.0.0.1:7890 KUMA_RUN_TIMEOUT=20m /data/tools/kuma-run ljj-world-github /usr/bin/node $HOME/personal-portfolio/scripts/publish-github-data.mjs >>$HOME/.local/state/ljj-world-github.log 2>&1
+```
+
+A pull request that a maintainer closes after taking the code in counts too; the rules are at the top of
+`scripts/snapshot-github.mjs`. If a pull request that is on the page is missing from the new list the script publishes
+nothing and fails. When it is really gone (its repository was deleted, say), run it once with `-- --allow-removals`.
+
 ## By hand
 
 Use the complete source/site archives and `release-manifest.json` produced by

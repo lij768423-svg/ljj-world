@@ -33,6 +33,7 @@ import type { FlowingMenuItemData } from "./components/FlowingMenu";
 import { ENGLISH_PREFIX, withLanguagePrefix } from "./i18n/languageRouting";
 import { PortfolioLanguageProvider, translatePortfolioText, usePortfolioLanguage } from "./i18n/PortfolioLanguage";
 import { blogPosts, getBlogPost } from "./blog";
+import { withLiveGitHub } from "./lib/liveGitHub";
 import { shareCardPath } from "./seo/shareCards";
 import { optimizedCovers } from "./assets/optimizedCovers";
 
@@ -42,11 +43,11 @@ const FlowingMenu = lazy(() => import("./components/FlowingMenu").then((module) 
 const loadCircularGallery = () => import("./components/CircularGallery");
 const loadProjectPages = () => import("./pages/ProjectPages");
 const loadSystemsPage = () => import("./pages/SystemsPage");
-const loadAboutPage = () => import("./pages/AboutPage");
+const loadAboutPage = () => withLiveGitHub(import("./pages/AboutPage"));
 const loadDeskArchivePage = () => import("./pages/DeskArchivePage");
 const loadBlogPages = () => import("./components/BlogPages");
-const loadOpenSourcePage = () => import("./pages/OpenSourcePage");
-const loadResumePage = () => import("./pages/ResumePage");
+const loadOpenSourcePage = () => withLiveGitHub(import("./pages/OpenSourcePage"));
+const loadResumePage = () => withLiveGitHub(import("./pages/ResumePage"));
 const ProjectsPage = lazy(() => loadProjectPages().then((module) => ({ default: module.ProjectsPage })));
 const SystemsPage = lazy(() => loadSystemsPage().then((module) => ({ default: module.SystemsPage })));
 const AboutPage = lazy(() => loadAboutPage().then((module) => ({ default: module.AboutPage })));

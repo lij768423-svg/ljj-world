@@ -3,13 +3,15 @@ import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
 import { Link } from "wouter";
 import { ExternalLink } from "../App";
-import { email, resume, type Text } from "../data/resume";
+import { useGitHub } from "../lib/liveGitHub";
+import { describeResume, email, type Text } from "../data/resume";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 import "./SubPage.css";
 import "./ResumePage.css";
 
 export function ResumePage() {
   const { language } = usePortfolioLanguage();
+  const resume = describeResume(useGitHub());
   // The data has both languages, so the DOM translator leaves the page alone.
   const t = (text: Text) => (typeof text === "string" ? text : text[language]);
   const heading = (zh: string, en: string) => t({ zh, en });

@@ -3,11 +3,12 @@ import { EnvelopeSimple } from "@phosphor-icons/react/EnvelopeSimple";
 import { GitPullRequest } from "@phosphor-icons/react/GitPullRequest";
 import { IdentificationCard } from "@phosphor-icons/react/IdentificationCard";
 import { Link } from "wouter";
-import { pulls } from "../data/github";
+import { useGitHub } from "../lib/liveGitHub";
 import { email } from "../data/resume";
 
 /** The pages under /about and the way to write to me, below the portrait. */
 export function AboutLinks() {
+  const { pulls } = useGitHub();
   return (
     <nav className="about-console-links" aria-label="简历、开源贡献和邮箱">
       <Link to="/resume">

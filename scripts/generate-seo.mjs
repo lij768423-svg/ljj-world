@@ -300,6 +300,9 @@ for (const language of seo.seoLanguages) {
     await writeFile(target, seo.renderRetiredProjectPage(language, siteOrigin));
   }
 }
+// The pages read their GitHub numbers from here, and scripts/publish-github-data.mjs replaces it every day.
+await mkdir(path.join(dist, "data"), { recursive: true });
+await writeFile(path.join(dist, "data", "github.json"), `${JSON.stringify(JSON.parse(await readFile(path.join(root, "src/data/githubSnapshot.json"), "utf8")))}\n`);
 await writeFile(path.join(dist, "sitemap.xml"), renderSitemap());
 await writeFile(path.join(dist, "rss.xml"), renderFeed());
 // The manifest is only for this script; keep it off the static host.
