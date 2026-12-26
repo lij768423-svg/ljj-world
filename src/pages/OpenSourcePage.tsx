@@ -10,7 +10,7 @@ import "./OpenSourcePage.css";
 const OWN_SHOWN = 6;
 
 const totals = [
-  { label: "已合并的 PR", value: pulls.length },
+  { label: "被采用的 PR", value: pulls.length },
   { label: "涉及的仓库", value: lanes.length },
   { label: "我的仓库 star 合计", value: github.ownStars },
 ];
@@ -34,7 +34,7 @@ export function OpenSourcePage() {
         <header className="oss-lead">
           <div>
             <h1>开源动态</h1>
-            <p>我提交给别人的项目、已经合并的 PR。每一条都链接到 GitHub 上的原始记录。</p>
+            <p>我提交给别人的项目、已经被采用的 PR。标了版本号的，是代码随发布版收录、PR 直接关闭的。</p>
           </div>
           <dl className="oss-totals">
             {totals.map(({ label, value }) => (

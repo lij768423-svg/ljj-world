@@ -1410,7 +1410,7 @@ const pageMetadata: Record<string, { title: string; description: string; image: 
   },
   "/open-source": {
     title: "开源动态 | lij768423-svg",
-    description: "我提交给其他开源项目并已合并的 PR，以及我自己公开仓库的 star 数。",
+    description: "我提交给其他开源项目并被采用的 PR，以及我自己公开仓库的 star 数。",
     image: "/assets/project-covers/local-inference-lab.webp",
   },
 };

@@ -1,6 +1,10 @@
 // Refreshes src/data/githubSnapshot.json, everything the /open-source page shows: pull requests of
-// mine that were merged into other people's public repositories, those repositories' stars, and my
-// own public repositories. Visitors read this file and never call GitHub.
+// mine that other people's public repositories accepted, those repositories' stars, and my own public
+// repositories. Visitors read this file and never call GitHub.
+//
+// Accepted means merged, or shipped: some maintainers take the code into a release and close the pull
+// request, which GitHub shows as closed. One of those counts only when a maintainer's comment on it names
+// a release and that release's notes list its number.
 //
 //   npm run snapshot:github              # through the logged-in GitHub CLI (`gh auth login`)
 //   npm run snapshot:github -- --dry-run # print what would change, write nothing
@@ -29,11 +33,15 @@ const pullRequestQuery = `query($search: String!, $cursor: String) {
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on PullRequest {
-        number title url mergedAt additions deletions
+        number title url mergedAt closedAt additions deletions
+        comments(last: 20) { nodes { authorAssociation body } }
         repository { nameWithOwner isPrivate stargazerCount owner { login } parent { nameWithOwner isPrivate } }
       }
     }
   }
+}`;
+const releaseQuery = `query($owner: String!, $name: String!, $tag: String!) {
+  repository(owner: $owner, name: $name) { release(tagName: $tag) { description } }
 }`;
 const ownRepositoryQuery = `query($user: String!, $cursor: String) {
   user(login: $user) {
@@ -76,9 +84,28 @@ function all(query, variables, connection, total) {
 }
 
 const byName = (first, second) => (first < second ? -1 : first > second ? 1 : 0);
-const merged = all(pullRequestQuery, { search: `author:${user} is:pr is:merged is:public -user:${user}` }, (data) => data.search, "issueCount")
-  .filter(({ repository }) => repository && !repository.isPrivate && repository.owner.login !== user)
-  .sort((first, second) => byName(first.mergedAt, second.mergedAt) || byName(first.url, second.url));
+const elsewhere = (state) => all(pullRequestQuery, { search: `author:${user} is:pr ${state} is:public -user:${user}` }, (data) => data.search, "issueCount")
+  .filter(({ repository }) => repository && !repository.isPrivate && repository.owner.login !== user);
+
+const notes = new Map();
+function releaseNotes(repository, tag) {
+  const key = `${repository.nameWithOwner}@${tag}`;
+  if (!notes.has(key)) {
+    const [owner, name] = repository.nameWithOwner.split("/");
+    notes.set(key, graphql(releaseQuery, { owner, name, tag }).repository?.release?.description ?? "");
+  }
+  return notes.get(key);
+}
+// "v1.2.3+" in a comment means "that version or later", not the release a change went into.
+const releaseOf = ({ repository, number, comments }) => comments.nodes
+  .filter(({ authorAssociation }) => ["OWNER", "MEMBER", "COLLABORATOR"].includes(authorAssociation))
+  .flatMap(({ body }) => body.match(/\bv\d+(?:\.\d+)+(?![\d+])/g) ?? [])
+  .find((tag) => new RegExp(`(?:#|/pull/)${number}(?!\\d)`).test(releaseNotes(repository, tag))) ?? null;
+
+const merged = elsewhere("is:merged").map((pull) => ({ ...pull, acceptedAt: pull.mergedAt, release: null }));
+const shipped = elsewhere("is:closed is:unmerged").map((pull) => ({ ...pull, acceptedAt: pull.closedAt, release: releaseOf(pull) })).filter(({ release }) => release);
+const accepted = [...merged, ...shipped]
+  .sort((first, second) => byName(first.acceptedAt, second.acceptedAt) || byName(first.url, second.url));
 const owned = all(ownRepositoryQuery, { user }, (data) => data.user.repositories, "totalCount")
   .filter((repository) => !repository.isPrivate)
   .sort((first, second) => second.stargazerCount - first.stargazerCount || byName(first.name, second.name));
@@ -86,12 +113,12 @@ const owned = all(ownRepositoryQuery, { user }, (data) => data.user.repositories
 const snapshot = {
   capturedAt: new Date().toISOString().slice(0, 10),
   user,
-  // Oldest merge first.
-  pullRequests: merged.map(({ repository, number, title, url, mergedAt, additions, deletions }) => ({
-    repository: repository.nameWithOwner, number, title, url, mergedAt, additions, deletions,
+  // Oldest first. release is null for a merged pull request, otherwise the version that shipped it.
+  pullRequests: accepted.map(({ repository, number, title, url, acceptedAt, release, additions, deletions }) => ({
+    repository: repository.nameWithOwner, number, title, url, acceptedAt, release, additions, deletions,
   })),
   // forkOf names the project a fork came from. A pull request merged into the fork is not in that project.
-  repositories: [...new Map(merged.map(({ repository }) => [repository.nameWithOwner, {
+  repositories: [...new Map(accepted.map(({ repository }) => [repository.nameWithOwner, {
     name: repository.nameWithOwner,
     stars: repository.stargazerCount,
     forkOf: repository.parent && !repository.parent.isPrivate ? repository.parent.nameWithOwner : null,
@@ -104,7 +131,7 @@ const snapshot = {
   },
 };
 
-if (!snapshot.pullRequests.length || !snapshot.own.repositories.length || snapshot.pullRequests.some(({ url, mergedAt }) => !url.startsWith("https://github.com/") || !mergedAt)) {
+if (!snapshot.pullRequests.length || !snapshot.own.repositories.length || snapshot.pullRequests.some(({ url, acceptedAt }) => !url.startsWith("https://github.com/") || !acceptedAt)) {
   throw new Error(`snapshot looks wrong, not writing it: ${snapshot.pullRequests.length} pull requests, ${snapshot.own.repositories.length} own repositories`);
 }
 
@@ -118,7 +145,7 @@ const previous = (() => {
 // Only the date changed: keep the file as it is so a release does not commit noise.
 const { capturedAt: _new, ...next } = snapshot;
 const { capturedAt: _old, ...before } = previous ?? {};
-const summary = `${snapshot.pullRequests.length} merged pull requests in ${snapshot.repositories.length} repositories, ${snapshot.own.totalStars} stars on ${snapshot.own.repositories.length} own repositories`;
+const summary = `${merged.length} merged and ${shipped.length} shipped pull requests in ${snapshot.repositories.length} repositories, ${snapshot.own.totalStars} stars on ${snapshot.own.repositories.length} own repositories`;
 if (previous && JSON.stringify(next) === JSON.stringify(before)) {
   console.log(`snapshot: unchanged since ${previous.capturedAt}`);
 } else if (dryRun) {

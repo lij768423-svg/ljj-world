@@ -9,7 +9,7 @@ import { AboutCapabilities } from "../components/AboutCapabilities";
 import { AboutInterests } from "../components/AboutInterests";
 import { AboutLeadUnderline } from "../components/AboutLeadUnderline";
 import { AboutPortrait } from "../components/AboutPortrait";
-import { AboutMergedPulls, AboutStatus } from "../components/AboutStatus";
+import { AboutAcceptedPulls, AboutStatus } from "../components/AboutStatus";
 import { DynamicText } from "../components/effects/DynamicText";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 
@@ -42,7 +42,7 @@ export function AboutPage({ theme }: { theme: ThemeMode }) {
           <span className="about-topline-index" aria-hidden="true">01 / ABOUT</span>
           <span className="about-topline-rule" aria-hidden="true" />
           <span className="about-topline-copy" aria-hidden="true">PERSONAL OPERATING SYSTEM</span>
-          <AboutMergedPulls />
+          <AboutAcceptedPulls />
           <AboutStatus />
         </div>
 

@@ -7,7 +7,8 @@
       "number": 837,
       "title": "feat: harden egress quality guard and recovery",
       "url": "https://github.com/chenyme/grok2api/pull/837",
-      "mergedAt": "2026-08-04T07:02:29Z",
+      "acceptedAt": "2026-08-04T07:02:29Z",
+      "release": null,
       "additions": 5863,
       "deletions": 86
     },
@@ -16,7 +17,8 @@
       "number": 65,
       "title": "Add grok2api-egress (Grok Egress Guard) plugin",
       "url": "https://github.com/router-for-me/CLIProxyAPI-Plugins-Store/pull/65",
-      "mergedAt": "2026-08-07T16:08:19Z",
+      "acceptedAt": "2026-08-07T16:08:19Z",
+      "release": null,
       "additions": 19,
       "deletions": 0
     },
@@ -25,7 +27,8 @@
       "number": 907,
       "title": "feat: add degraded-account monitor to quality guard",
       "url": "https://github.com/chenyme/grok2api/pull/907",
-      "mergedAt": "2026-08-14T00:58:34Z",
+      "acceptedAt": "2026-08-14T00:58:34Z",
+      "release": null,
       "additions": 1604,
       "deletions": 9
     },
@@ -34,7 +37,8 @@
       "number": 930,
       "title": "feat: probe profiles, dual-probe recovery, and thinking guard",
       "url": "https://github.com/chenyme/grok2api/pull/930",
-      "mergedAt": "2026-08-15T04:19:57Z",
+      "acceptedAt": "2026-08-15T04:19:57Z",
+      "release": null,
       "additions": 1500,
       "deletions": 104
     },
@@ -43,7 +47,8 @@
       "number": 73,
       "title": "feat: add SSO risk gate (botFlagSource / policy=deny early-stop)",
       "url": "https://github.com/AaronL725/grok-register/pull/73",
-      "mergedAt": "2026-08-16T14:46:31Z",
+      "acceptedAt": "2026-08-16T14:46:31Z",
+      "release": null,
       "additions": 417,
       "deletions": 5
     },
@@ -52,7 +57,8 @@
       "number": 956,
       "title": "fix: keep compaction summary when session key drifts",
       "url": "https://github.com/chenyme/grok2api/pull/956",
-      "mergedAt": "2026-08-18T08:29:14Z",
+      "acceptedAt": "2026-08-18T08:29:14Z",
+      "release": null,
       "additions": 81,
       "deletions": 25
     },
@@ -61,7 +67,8 @@
       "number": 957,
       "title": "feat: bound auto-assign share and per-cycle migrations",
       "url": "https://github.com/chenyme/grok2api/pull/957",
-      "mergedAt": "2026-08-18T08:41:00Z",
+      "acceptedAt": "2026-08-18T08:41:00Z",
+      "release": null,
       "additions": 331,
       "deletions": 15
     },
@@ -70,7 +77,8 @@
       "number": 958,
       "title": "fix: honor GROK2API_BASE_URL in quality-guard sidecar",
       "url": "https://github.com/chenyme/grok2api/pull/958",
-      "mergedAt": "2026-08-18T08:50:52Z",
+      "acceptedAt": "2026-08-18T08:50:52Z",
+      "release": null,
       "additions": 73,
       "deletions": 4
     },
@@ -79,7 +87,8 @@
       "number": 959,
       "title": "feat: withhold missing-thinking streams and retry another account",
       "url": "https://github.com/chenyme/grok2api/pull/959",
-      "mergedAt": "2026-08-18T09:36:17Z",
+      "acceptedAt": "2026-08-18T09:36:17Z",
+      "release": null,
       "additions": 1874,
       "deletions": 113
     },
@@ -88,7 +97,8 @@
       "number": 962,
       "title": "docs: document requestRetry, compact session drift, and sticky nodes",
       "url": "https://github.com/chenyme/grok2api/pull/962",
-      "mergedAt": "2026-08-18T12:12:48Z",
+      "acceptedAt": "2026-08-18T12:12:48Z",
+      "release": null,
       "additions": 28,
       "deletions": 2
     },
@@ -97,7 +107,8 @@
       "number": 968,
       "title": "fix: do not fail-open empty held streams as HTTP 200",
       "url": "https://github.com/chenyme/grok2api/pull/968",
-      "mergedAt": "2026-08-19T03:06:49Z",
+      "acceptedAt": "2026-08-19T03:06:49Z",
+      "release": null,
       "additions": 927,
       "deletions": 72
     },
@@ -106,7 +117,8 @@
       "number": 966,
       "title": "feat: cool missing-thinking accounts and list them in quality guard",
       "url": "https://github.com/chenyme/grok2api/pull/966",
-      "mergedAt": "2026-08-19T03:54:12Z",
+      "acceptedAt": "2026-08-19T03:54:12Z",
+      "release": null,
       "additions": 461,
       "deletions": 62
     },
@@ -115,7 +127,8 @@
       "number": 967,
       "title": "fix: skip quality hold for Grok TUI compaction prompts",
       "url": "https://github.com/chenyme/grok2api/pull/967",
-      "mergedAt": "2026-08-19T05:58:35Z",
+      "acceptedAt": "2026-08-19T05:58:35Z",
+      "release": null,
       "additions": 109,
       "deletions": 34
     },
@@ -124,7 +137,8 @@
       "number": 977,
       "title": "fix: treat only streamed thinking as quality-hold evidence",
       "url": "https://github.com/chenyme/grok2api/pull/977",
-      "mergedAt": "2026-08-20T07:03:29Z",
+      "acceptedAt": "2026-08-20T07:03:29Z",
+      "release": null,
       "additions": 426,
       "deletions": 78
     },
@@ -133,7 +147,8 @@
       "number": 978,
       "title": "fix: fill required output_text.annotations for Grok CLI serde",
       "url": "https://github.com/chenyme/grok2api/pull/978",
-      "mergedAt": "2026-08-20T07:03:53Z",
+      "acceptedAt": "2026-08-20T07:03:53Z",
+      "release": null,
       "additions": 49,
       "deletions": 0
     },
@@ -142,7 +157,8 @@
       "number": 979,
       "title": "fix: hold TUI tool-schema and after-tool agent turns",
       "url": "https://github.com/chenyme/grok2api/pull/979",
-      "mergedAt": "2026-08-20T07:21:02Z",
+      "acceptedAt": "2026-08-20T07:21:02Z",
+      "release": null,
       "additions": 154,
       "deletions": 19
     },
@@ -151,7 +167,8 @@
       "number": 980,
       "title": "fix: retry empty completed streams instead of waiting for idle",
       "url": "https://github.com/chenyme/grok2api/pull/980",
-      "mergedAt": "2026-08-20T08:07:06Z",
+      "acceptedAt": "2026-08-20T08:07:06Z",
+      "release": null,
       "additions": 254,
       "deletions": 14
     },
@@ -160,7 +177,8 @@
       "number": 981,
       "title": "fix: allow clearing account cooldown and configure empty-stream penalty",
       "url": "https://github.com/chenyme/grok2api/pull/981",
-      "mergedAt": "2026-08-20T08:14:58Z",
+      "acceptedAt": "2026-08-20T08:14:58Z",
+      "release": null,
       "additions": 264,
       "deletions": 21
     },
@@ -169,7 +187,8 @@
       "number": 984,
       "title": "fix: emit response.failed with required model for Grok TUI serde",
       "url": "https://github.com/chenyme/grok2api/pull/984",
-      "mergedAt": "2026-08-20T08:38:20Z",
+      "acceptedAt": "2026-08-20T08:38:20Z",
+      "release": null,
       "additions": 117,
       "deletions": 27
     },
@@ -178,7 +197,8 @@
       "number": 989,
       "title": "fix: lengthen requestRetry hold so grok-4.6 thinking is not withheld",
       "url": "https://github.com/chenyme/grok2api/pull/989",
-      "mergedAt": "2026-08-20T12:30:55Z",
+      "acceptedAt": "2026-08-20T12:30:55Z",
+      "release": null,
       "additions": 167,
       "deletions": 45
     },
@@ -187,7 +207,8 @@
       "number": 1013,
       "title": "fix: withhold fake encrypted thinking (ciphertext floor + burst dump)",
       "url": "https://github.com/chenyme/grok2api/pull/1013",
-      "mergedAt": "2026-08-31T02:11:06Z",
+      "acceptedAt": "2026-08-31T02:11:06Z",
+      "release": null,
       "additions": 476,
       "deletions": 105
     },
@@ -196,7 +217,8 @@
       "number": 1015,
       "title": "fix: hold TUI dumps (stub expiry, floor-met burst, previous_response_id)",
       "url": "https://github.com/chenyme/grok2api/pull/1015",
-      "mergedAt": "2026-08-31T02:45:31Z",
+      "acceptedAt": "2026-08-31T02:45:31Z",
+      "release": null,
       "additions": 265,
       "deletions": 55
     },
@@ -205,16 +227,48 @@
       "number": 1046,
       "title": "fix: withhold vis<8 and plaintext-ratio dumps; count streamed visible only",
       "url": "https://github.com/chenyme/grok2api/pull/1046",
-      "mergedAt": "2026-09-16T01:58:58Z",
+      "acceptedAt": "2026-09-16T01:58:58Z",
+      "release": null,
       "additions": 257,
       "deletions": 96
+    },
+    {
+      "repository": "mw00/project-maya",
+      "number": 1092,
+      "title": "maya-hy4: resumable() remembers what an earlier rewind left behind (fixes #1091)",
+      "url": "https://github.com/mw00/project-maya/pull/1092",
+      "acceptedAt": "2026-11-21T14:34:05Z",
+      "release": "v1.1.71",
+      "additions": 6,
+      "deletions": 1
+    },
+    {
+      "repository": "mw00/project-maya",
+      "number": 1123,
+      "title": "maya-hy4: restore points (--snap-every N, off by default)",
+      "url": "https://github.com/mw00/project-maya/pull/1123",
+      "acceptedAt": "2026-11-27T08:35:57Z",
+      "release": "v1.1.83",
+      "additions": 493,
+      "deletions": 3
+    },
+    {
+      "repository": "mw00/project-maya",
+      "number": 1222,
+      "title": "Hy4-Flash prompts: experts outside VRAM streamed from pinned RAM copies (HY4_PSTREAM, opt-in)",
+      "url": "https://github.com/mw00/project-maya/pull/1222",
+      "acceptedAt": "2026-11-27T08:36:23Z",
+      "release": "v1.1.83",
+      "additions": 427,
+      "deletions": 9
     },
     {
       "repository": "omdsh-dev/dsh-mnemon",
       "number": 836,
       "title": "fix(documents): preserve the memory snapshot prefix after search hits",
       "url": "https://github.com/omdsh-dev/dsh-mnemon/pull/836",
-      "mergedAt": "2026-12-13T07:34:36Z",
+      "acceptedAt": "2026-12-13T07:34:36Z",
+      "release": null,
       "additions": 74,
       "deletions": 8
     },
@@ -223,7 +277,8 @@
       "number": 27,
       "title": "fix(nemochonk): size the CPU expert pool from the process affinity mask",
       "url": "https://github.com/RubenTorney/Strata/pull/27",
-      "mergedAt": "2026-12-18T12:18:55Z",
+      "acceptedAt": "2026-12-18T12:18:55Z",
+      "release": null,
       "additions": 114,
       "deletions": 4
     },
@@ -232,7 +287,8 @@
       "number": 29,
       "title": "perf(nemochonk): MTP speculative sampling for temperature > 0",
       "url": "https://github.com/RubenTorney/Strata/pull/29",
-      "mergedAt": "2026-12-18T12:18:55Z",
+      "acceptedAt": "2026-12-18T12:18:55Z",
+      "release": null,
       "additions": 416,
       "deletions": 87
     },
@@ -241,7 +297,8 @@
       "number": 118,
       "title": "perf(nemochonk): multi-block DSA top-k for MTP / lookup verify steps",
       "url": "https://github.com/RubenTorney/Strata/pull/118",
-      "mergedAt": "2026-12-19T16:55:02Z",
+      "acceptedAt": "2026-12-19T16:55:02Z",
+      "release": null,
       "additions": 95,
       "deletions": 8
     },
@@ -250,7 +307,8 @@
       "number": 34,
       "title": "[Benchmark] Measure Q8_0 PLE prefill on a 48 GB RTX 4090",
       "url": "https://github.com/alesha-pro/Strata/pull/34",
-      "mergedAt": "2026-12-21T05:06:42Z",
+      "acceptedAt": "2026-12-21T05:06:42Z",
+      "release": null,
       "additions": 3438,
       "deletions": 1
     },
@@ -259,7 +317,8 @@
       "number": 36,
       "title": "[Engine] Make the shared geometry header visible to SYCL spin_bound_test",
       "url": "https://github.com/alesha-pro/Strata/pull/36",
-      "mergedAt": "2026-12-21T05:06:50Z",
+      "acceptedAt": "2026-12-21T05:06:50Z",
+      "release": null,
       "additions": 1,
       "deletions": 1
     },
@@ -268,7 +327,8 @@
       "number": 37,
       "title": "[Engine] Restore cpu-check on Apple silicon",
       "url": "https://github.com/alesha-pro/Strata/pull/37",
-      "mergedAt": "2026-12-21T05:06:57Z",
+      "acceptedAt": "2026-12-21T05:06:57Z",
+      "release": null,
       "additions": 38,
       "deletions": 1
     },
@@ -277,7 +337,8 @@
       "number": 38,
       "title": "[Engine] Guard the resident-plan match-any path on Pascal",
       "url": "https://github.com/alesha-pro/Strata/pull/38",
-      "mergedAt": "2026-12-21T05:07:04Z",
+      "acceptedAt": "2026-12-21T05:07:04Z",
+      "release": null,
       "additions": 2,
       "deletions": 1
     },
@@ -286,7 +347,8 @@
       "number": 39,
       "title": "[Engine] Fix Metal CLI linking for optional batch and stream operations",
       "url": "https://github.com/alesha-pro/Strata/pull/39",
-      "mergedAt": "2026-12-21T05:07:11Z",
+      "acceptedAt": "2026-12-21T05:07:11Z",
+      "release": null,
       "additions": 17,
       "deletions": 0
     },
@@ -295,7 +357,8 @@
       "number": 40,
       "title": "[Engine] Match the SYCL DFlash2 definitions to the shared signatures",
       "url": "https://github.com/alesha-pro/Strata/pull/40",
-      "mergedAt": "2026-12-21T05:07:19Z",
+      "acceptedAt": "2026-12-21T05:07:19Z",
+      "release": null,
       "additions": 4,
       "deletions": 2
     },
@@ -304,15 +367,81 @@
       "number": 41,
       "title": "[Engine] Size QSA parity RoPE tables for the full sparse test window",
       "url": "https://github.com/alesha-pro/Strata/pull/41",
-      "mergedAt": "2026-12-21T05:07:26Z",
+      "acceptedAt": "2026-12-21T05:07:26Z",
+      "release": null,
       "additions": 8,
       "deletions": 6
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 9350,
+      "title": "[Engine] Name the HC decode timing columns by their measured intervals",
+      "url": "https://github.com/Niko1221/Strata/pull/9350",
+      "acceptedAt": "2026-12-21T18:33:00Z",
+      "release": "v0.2.37",
+      "additions": 13,
+      "deletions": 6
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 9465,
+      "title": "[Engine] Resolve the executable directory on macOS for kpack_path_test",
+      "url": "https://github.com/Niko1221/Strata/pull/9465",
+      "acceptedAt": "2026-12-21T18:33:48Z",
+      "release": "v0.2.37",
+      "additions": 13,
+      "deletions": 0
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 9467,
+      "title": "[Engine] Cover every fp16 scale at each IQ4_NL block position in PLE parity",
+      "url": "https://github.com/Niko1221/Strata/pull/9467",
+      "acceptedAt": "2026-12-21T18:33:51Z",
+      "release": "v0.2.37",
+      "additions": 7,
+      "deletions": 8
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 9468,
+      "title": "[Engine] Size the QSA parity RoPE tables for the 2,100-cell sparse case",
+      "url": "https://github.com/Niko1221/Strata/pull/9468",
+      "acceptedAt": "2026-12-21T18:33:54Z",
+      "release": "v0.2.37",
+      "additions": 8,
+      "deletions": 6
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 9472,
+      "title": "[Engine] Select split top-k by live context length on Ada and 68-SM Ampere",
+      "url": "https://github.com/Niko1221/Strata/pull/9472",
+      "acceptedAt": "2026-12-21T18:33:57Z",
+      "release": "v0.2.37",
+      "additions": 414,
+      "deletions": 24
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 11163,
+      "title": "[Engine] Isolate the conversation cache budget test from Metal draft costs",
+      "url": "https://github.com/Niko1221/Strata/pull/11163",
+      "acceptedAt": "2026-12-24T20:45:56Z",
+      "release": "v0.2.42",
+      "additions": 2,
+      "deletions": 0
     }
   ],
   "repositories": [
     {
       "name": "AaronL725/grok-register",
       "stars": 2519,
+      "forkOf": null
+    },
+    {
+      "name": "Niko1221/Strata",
+      "stars": 69248,
       "forkOf": null
     },
     {
@@ -327,17 +456,22 @@
     },
     {
       "name": "chenyme/grok2api",
-      "stars": 7929,
+      "stars": 7930,
+      "forkOf": null
+    },
+    {
+      "name": "mw00/project-maya",
+      "stars": 4499,
       "forkOf": null
     },
     {
       "name": "omdsh-dev/dsh-mnemon",
-      "stars": 1335,
+      "stars": 1336,
       "forkOf": null
     },
     {
       "name": "router-for-me/CLIProxyAPI-Plugins-Store",
-      "stars": 22,
+      "stars": 23,
       "forkOf": null
     }
   ],

@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const snapshotFile = path.join(root, "src/data/githubSnapshot.json");
 const snapshot = JSON.parse(readFileSync(snapshotFile, "utf8")) as {
   capturedAt: string;
-  pullRequests: Array<{ repository: string; number: number; title: string; url: string; mergedAt: string; additions: number; deletions: number }>;
+  pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; release: string | null; additions: number; deletions: number }>;
   repositories: Array<{ name: string; stars: number; forkOf: string | null }>;
   own: { totalStars: number; repositories: Array<{ name: string; url: string; stars: number }> };
 };
@@ -57,7 +57,7 @@ test("every number and link comes from the snapshot", async ({ page }) => {
       target: "_blank",
       rel: "noreferrer",
       title: pull.title,
-      meta: `#${pull.number} ${day(pull.mergedAt)} +${count(pull.additions)} −${count(pull.deletions)}`,
+      meta: `#${pull.number} ${day(pull.acceptedAt)} +${count(pull.additions)} −${count(pull.deletions)}${pull.release ? ` 随 ${pull.release} 发布` : ""}`,
     })));
   }
 
@@ -90,21 +90,38 @@ test("the rail fits one screen and a line names its pull request", async ({ page
   const card = page.locator(".oss-card");
   const latest = snapshot.pullRequests[snapshot.pullRequests.length - 1];
   await expect(card).toHaveAttribute("href", latest.url);
-  await expect(card).toContainText("最近合并");
+  await expect(card).toContainText("最近采用");
 
   const pull = snapshot.pullRequests[0];
   const line = page.locator(`.oss-pulls a[href="${pull.url}"]`);
   await line.hover();
   await expect(card).toHaveAttribute("href", pull.url);
   await expect(card.locator("strong")).toHaveText(pull.title);
-  for (const part of [pull.repository, `#${pull.number}`, day(pull.mergedAt)]) await expect(card).toContainText(part);
-  await expect(card).not.toContainText("最近合并");
+  for (const part of [pull.repository, `#${pull.number}`, day(pull.acceptedAt)]) await expect(card).toContainText(part);
+  await expect(card).not.toContainText("最近采用");
   // The marker comes to rest on the line.
   const centre = async (selector: string) => { const box = (await page.locator(selector).boundingBox())!; return box.x + box.width / 2; };
   const target = await centre(`.oss-pulls a[href="${pull.url}"]`);
   await expect.poll(async () => Math.abs(await centre(".oss-marker") - target)).toBeLessThan(1.5);
 
-  // The same column works from any lane.
+  // One that shipped in a release and was closed says so, and is drawn hollow.
+  const shipped = snapshot.pullRequests.find(({ release }) => release)!;
+  await page.locator(`.oss-pulls a[href="${shipped.url}"]`).hover();
+  await expect(card).toHaveAttribute("href", shipped.url);
+  await expect(card).toContainText(`随 ${shipped.release} 发布`);
+  await expect(page.locator('.oss-pulls > [data-shipped="true"]')).toHaveCount(snapshot.pullRequests.filter(({ release }) => release).length);
+
+  // Every column works from every lane.
+  const missed = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll(".oss-lanes > li")].map((lane) => lane.getBoundingClientRect());
+    return [...document.querySelectorAll<HTMLAnchorElement>(".oss-pulls a")].flatMap((link) => {
+      const { left, width } = link.getBoundingClientRect();
+      return rows.flatMap(({ top, height }, row) => [2, height / 2, height - 2]
+        .filter((y) => document.elementFromPoint(left + width / 2, top + y)?.closest("a") !== link)
+        .map((y) => `${link.pathname} from lane ${row} at ${y}`));
+    });
+  });
+  expect(missed).toEqual([]);
   const other = snapshot.pullRequests[1];
   const x = await centre(`.oss-pulls a[href="${other.url}"]`);
   const lanes = (await page.locator(".oss-lanes").boundingBox())!;
@@ -135,7 +152,7 @@ test("the keyboard reaches every pull request", async ({ page }, testInfo) => {
   expect(reached).not.toContain(null);
   await expect(page.locator(".oss-card")).toHaveAttribute("tabindex", "-1");
   const pull = snapshot.pullRequests[0];
-  await expect(page.getByRole("link", { name: `${pull.title} #${pull.number} ${day(pull.mergedAt)}` })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: `${pull.title} #${pull.number} ${day(pull.acceptedAt)}` })).toHaveCount(1);
 });
 
 test("a phone gets a plain list without sideways scrolling", async ({ page }) => {
@@ -174,6 +191,8 @@ test("the English page has no Chinese", async ({ page }) => {
   for (const { name, forkOf } of snapshot.repositories) {
     if (forkOf) await expect(page.locator(".oss-lanes > li").filter({ hasText: name }).locator(".oss-fork")).toHaveText(`Fork of ${forkOf}`);
   }
+  const shipped = snapshot.pullRequests.find(({ release }) => release)!;
+  await expect(page.locator(`.oss-pulls a[href="${shipped.url}"] .oss-pull-meta`)).toContainText(`Shipped in ${shipped.release}`);
 });
 
 test("reduced motion shows the finished drawing", async ({ page }, testInfo) => {
@@ -219,7 +238,7 @@ test("the project index and the about page lead here and keep their layout", asy
 
   await page.goto("/about", { waitUntil: "networkidle" });
   if (desktop) expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
-  const link = page.getByRole("link", { name: `${snapshot.pullRequests.length} 个已合并的 PR。查看开源动态` });
+  const link = page.getByRole("link", { name: `${snapshot.pullRequests.length} 个被采用的 PR。查看开源动态` });
   await link.click();
   await expect(page).toHaveURL(/\/open-source$/);
 });
@@ -248,21 +267,44 @@ test.describe("scripts/snapshot-github.mjs", () => {
     expect(readFileSync(snapshotFile, "utf8")).toBe(before);
   });
 
+  const pageInfo = { hasNextPage: false, endCursor: null };
+  const pull = (number: number, extra: object = {}) => ({
+    number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-02T00:00:00Z", additions: 1, deletions: 1, comments: { nodes: [] },
+    repository: { nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null }, ...extra,
+  });
+  const hidden = { repository: { nameWithOwner: "a/hidden", isPrivate: true, stargazerCount: 1, owner: { login: "a" }, parent: null } };
+  const own = (name: string, isPrivate: boolean) => ({ name, url: "https://github.com/x", isPrivate, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null });
+  function dryRun(merged: object[], closed: object[], notes: Record<string, string>) {
+    const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
+    const replies = { merged: search(merged), closed: search(closed), notes, user: { data: { user: { repositories: { totalCount: 2, pageInfo, nodes: [own("open", false), own("hidden", true)] } } } } };
+    let output = "";
+    withFakeGh(`const r = ${JSON.stringify(replies)}; const args = process.argv.join(" "); const tag = /tag=(\\S+)/.exec(args)?.[1];
+      const reply = tag ? { data: { repository: { release: r.notes[tag] === undefined ? null : { description: r.notes[tag] } } } } : args.includes("is:unmerged") ? r.closed : args.includes("is:merged") ? r.merged : r.user;
+      console.log(JSON.stringify(reply));`, (env) => {
+      output = execFileSync(process.execPath, ["scripts/snapshot-github.mjs", "--dry-run"], { cwd: root, env, encoding: "utf8" });
+    });
+    return output;
+  }
+
   test("drops private repositories even if GitHub returns them", async ({}, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "No page involved.");
-    const pull = (number: number, isPrivate: boolean) => ({
-      number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", additions: 1, deletions: 1,
-      repository: { nameWithOwner: isPrivate ? "a/hidden" : "a/b", isPrivate, stargazerCount: 1, owner: { login: "a" }, parent: null },
-    });
-    const own = (name: string, isPrivate: boolean) => ({ name, url: "https://github.com/x", isPrivate, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null });
-    const pageInfo = { hasNextPage: false, endCursor: null };
-    const replies = {
-      search: { data: { search: { issueCount: 2, pageInfo, nodes: [pull(1, false), pull(2, true)] } } },
-      user: { data: { user: { repositories: { totalCount: 2, pageInfo, nodes: [own("open", false), own("hidden", true)] } } } },
-    };
-    withFakeGh(`const r = ${JSON.stringify(replies)}; console.log(JSON.stringify(process.argv.join(" ").includes("search(") ? r.search : r.user));`, (env) => {
-      const output = execFileSync(process.execPath, ["scripts/snapshot-github.mjs", "--dry-run"], { cwd: root, env, encoding: "utf8" });
-      expect(output).toContain("1 merged pull requests in 1 repositories, 5 stars on 1 own repositories");
-    });
+    expect(dryRun([pull(1), pull(2, hidden)], [], {})).toContain("1 merged and 0 shipped pull requests in 1 repositories, 5 stars on 1 own repositories");
+  });
+
+  test("counts a closed pull request only when the release a maintainer names lists it", async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "No page involved.");
+    const said = (body: string, authorAssociation = "OWNER") => ({ comments: { nodes: [{ authorAssociation, body }] } });
+    const notes = { "v1.2.0": "Thanks for #10 and https://github.com/a/b/pull/11, and #130.", "v1.3.0": "Nothing of note." };
+    const run = (...closed: object[]) => dryRun([pull(1)], closed, notes);
+    expect(run(pull(10, said("Shipped in `v1.2.0`.")), pull(11, said("Integrated into v1.2.0", "MEMBER")))).toContain("1 merged and 2 shipped");
+    for (const [why, closed] of Object.entries({
+      "no comment": pull(10),
+      "someone else's word": pull(10, said("This is in v1.2.0", "NONE")),
+      "notes without it": pull(10, said("Shipped in v1.3.0")),
+      "a longer number in the notes": pull(13, said("Shipped in v1.2.0")),
+      "no such release": pull(10, said("Shipped in v9.9.9")),
+      "a version to retest on": pull(10, said("Closing as stale, reopen if it still happens on `v1.2.0+`")),
+      "a private repository": pull(10, { ...said("Shipped in v1.2.0"), ...hidden }),
+    })) expect(run(closed), why).toContain("1 merged and 0 shipped");
   });
 });

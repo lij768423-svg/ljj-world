@@ -3,7 +3,8 @@ import { Star } from "@phosphor-icons/react/Star";
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { ExternalLink } from "../App";
-import { formatCount, formatDate, lanes, pulls, rail, type MergedPull } from "../data/github";
+import { formatCount, formatDate, lanes, pulls, rail, type AcceptedPull } from "../data/github";
+import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 
 // Critically damped, and quick: the marker answers the pointer. A new target bends the running move.
 const markerSpring = { stiffness: 340, damping: 37 };
@@ -12,13 +13,16 @@ const markerSpring = { stiffness: 340, damping: 37 };
 const REST_MS = 90;
 
 const latest = pulls[pulls.length - 1];
-const changedLines = ({ additions, deletions }: MergedPull) => `+${formatCount(additions)} −${formatCount(deletions)}`;
+const changedLines = ({ additions, deletions }: AcceptedPull) => `+${formatCount(additions)} −${formatCount(deletions)}`;
 const variables = (values: Record<string, number>) => values as CSSProperties;
 
 // One list for every reader: a phone and a screen reader get it as it is, repository by repository, and
 // wide screens with a pointer lay the same links out as lines on a time rail (OpenSourcePage.css).
 export function MergeRail() {
   const reduceMotion = useReducedMotion();
+  const { language } = usePortfolioLanguage();
+  // Sits inside links that keep GitHub's own wording, so it brings its language along.
+  const shippedIn = (release: string) => (language === "en" ? `Shipped in ${release}` : `随 ${release} 发布`);
   const [active, setActive] = useState(latest);
   const [shown, setShown] = useState(latest);
   const position = useSpring(latest.x, markerSpring);
@@ -31,7 +35,7 @@ export function MergeRail() {
     return () => window.clearTimeout(timer);
   }, [active]);
 
-  const select = (pull: MergedPull) => {
+  const select = (pull: AcceptedPull) => {
     setActive(pull);
     if (reduceMotion) position.jump(pull.x);
     else position.set(pull.x);
@@ -40,7 +44,7 @@ export function MergeRail() {
   return (
     <section className="oss-rail" aria-labelledby="oss-rail-title" style={variables({ "--step": rail.step, "--up": rail.up, "--down": rail.down, "--lanes": lanes.length })}>
       <div className="oss-heading">
-        <h2 id="oss-rail-title">合并记录</h2>
+        <h2 id="oss-rail-title">采用记录</h2>
         <p data-no-translate><time dateTime={pulls[0].date}>{formatDate(pulls[0].date)}</time> – <time dateTime={latest.date}>{formatDate(latest.date)}</time></p>
       </div>
 
@@ -58,12 +62,12 @@ export function MergeRail() {
                 </div>
                 <ul className="oss-pulls">
                   {lane.pulls.map((pull) => (
-                    <li key={pull.number} data-active={pull === active} style={variables({ "--x": pull.x, "--pull-up": pull.up, "--pull-down": pull.down })}>
+                    <li key={pull.number} data-active={pull === active} data-shipped={pull.release !== null} style={variables({ "--x": pull.x, "--pull-up": pull.up, "--pull-down": pull.down })}>
                       <a href={pull.url} target="_blank" rel="noreferrer" data-no-translate onPointerEnter={() => select(pull)} onFocus={() => select(pull)}>
                         <i className="oss-line-up" aria-hidden="true" />
                         <i className="oss-line-down" aria-hidden="true" />
                         <span className="oss-pull-title">{pull.title}</span>
-                        <span className="oss-pull-meta"><span>#{pull.number}</span> <time dateTime={pull.date}>{formatDate(pull.date)}</time> <span>{changedLines(pull)}</span></span>
+                        <span className="oss-pull-meta"><span>#{pull.number}</span> <time dateTime={pull.date}>{formatDate(pull.date)}</time> <span>{changedLines(pull)}</span>{pull.release ? <> <span>{shippedIn(pull.release)}</span></> : null}</span>
                       </a>
                     </li>
                   ))}
@@ -73,7 +77,7 @@ export function MergeRail() {
           })}
         </ul>
 
-        <p className="oss-note" aria-hidden="true"><span>竖线向上是新增行数，向下是删除行数，对数刻度。</span><span>日期之间的空档已压缩。</span></p>
+        <p className="oss-note" aria-hidden="true"><span>竖线向上是新增行数，向下是删除行数，对数刻度。</span><span>日期之间的空档已压缩。</span><span>空心线：代码随发布版收录，PR 直接关闭。</span></p>
         <div className="oss-axis" aria-hidden="true">
           {rail.days.map(({ date, label, from, to }) => <span className="oss-day" key={date} style={variables({ "--from": from, "--to": to })}>{label}</span>)}
           {rail.months.map(({ label, from }) => <span className="oss-month" key={label} style={variables({ "--from": from })}>{label}</span>)}
@@ -93,8 +97,8 @@ export function MergeRail() {
                 exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.08 } }}
               >
                 <span className="oss-card-meta">
-                  {shown === latest ? <b>最近合并</b> : null}
-                  {[`${shown.repository} #${shown.number}`, formatDate(shown.date), changedLines(shown)].map((part) => <span data-no-translate key={part}>{part}</span>)}
+                  {shown === latest ? <b>最近采用</b> : null}
+                  {[`${shown.repository} #${shown.number}`, formatDate(shown.date), changedLines(shown), ...(shown.release ? [shippedIn(shown.release)] : [])].map((part) => <span data-no-translate key={part}>{part}</span>)}
                 </span>
                 <strong data-no-translate>{shown.title}</strong>
               </motion.span>
