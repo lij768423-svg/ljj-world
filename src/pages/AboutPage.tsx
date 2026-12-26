@@ -16,7 +16,7 @@ import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 // The kicker cycles through what I do. DynamicText sits outside the DOM translator, so it gets words in the page's language.
 // Each word stays on one line, so the English ones are kept short enough for a 320 px phone (see .about-console-kicker).
 const kickerRoles = {
-  zh: ["考研中的个人开发者", "产品设计", "全栈开发", "自托管运维"],
+  zh: ["独立开发者", "产品设计", "全栈开发", "自托管运维"],
   en: ["Indie developer", "Product design", "Full-stack development", "Self-hosted operations"],
 };
 
@@ -54,11 +54,11 @@ export function AboutPage({ theme }: { theme: ThemeMode }) {
         >
           <p className="about-console-kicker"><AboutBlurText delay={0.08}><DynamicText words={kickerRoles[language]} /></AboutBlurText></p>
           <h1 id="page-title"><AboutBlurText text="关于我" delay={0.16} /></h1>
-          <p className="about-console-lead"><AboutBlurText text="一边准备研究生考试，一边把真实需求做成能长期运行的产品。" delay={0.32} /><AboutLeadUnderline /></p>
+          <p className="about-console-lead"><AboutBlurText text="一边读计算机本科，一边把真实需求做成能长期运行的产品。" delay={0.32} /><AboutLeadUnderline /></p>
           <p className="about-console-summary"><AboutBlurText text="我从具体问题开始，自己完成界面、开发、部署和维护。比起短暂演示，我更在意产品能否真正被使用，并在几个月后依然稳定。" delay={0.64} /></p>
 
           <div className="about-console-story">
-            <strong><AboutBlurText text="备考是现在的主线，做产品是长期习惯。" delay={1.02} /></strong>
+            <strong><AboutBlurText text="计算机是我的专业，做产品是长期习惯。" delay={1.02} /></strong>
             <p><AboutBlurText text="把学习中遇到的低效流程做成工具，也借这些项目持续训练产品判断、工程实现和维护能力。" delay={1.2} /></p>
           </div>
 

@@ -821,7 +821,7 @@ function AboutScene({
         >
           <h2 id="home-about-title">关于我</h2>
           <div className="about-copy-body">
-            <p>我是一名正在准备考研的个人开发者。大部分时间在专业课、真题和代码之间切换，也在慢慢找到一套能长期坚持的节奏。</p>
+            <p>我是一名计算机专业的本科生，也是独立开发者。平时主要做自己的产品、参与开源项目，也在慢慢找到一套能长期坚持的节奏。</p>
             <p>我不太喜欢让问题停在“凑合用”的状态。刷题体验不顺手，就做自己的题库；想把 AI 放进真实工作流，就自己写客户端、接口和部署。</p>
             <p>生活里我爱折腾数码、桌搭和硬件 DIY，也会健身、研究穿搭。学习、训练和做产品对我来说很像：先理解，再反复调整，最后让它真正适合自己。</p>
           </div>
@@ -831,7 +831,7 @@ function AboutScene({
             <li>穿搭</li>
             <li>硬件 DIY</li>
           </ul>
-          <span className="about-writing-mark" aria-hidden="true">备考中</span>
+          <span className="about-writing-mark" aria-hidden="true">开发中</span>
         </motion.div>
 
         <div
@@ -1395,7 +1395,7 @@ const pageMetadata: Record<string, { title: string; description: string; image: 
   },
   "/about": {
     title: "关于 | lij768423-svg",
-    description: "考研中的个人开发者，持续构建学习产品、AI 客户端与个人基础设施。",
+    description: "计算机专业本科生、独立开发者，持续构建学习产品、AI 客户端与个人基础设施。",
     image: "/assets/virtual-developer-avatar-light.webp",
   },
   "/desk": {
