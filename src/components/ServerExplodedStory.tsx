@@ -1,3 +1,4 @@
+import type { TopologyService } from "../pages/SystemsPage";
 import { AssemblyMotion } from "./AssemblyMotion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
@@ -13,24 +14,13 @@ import "./ServerMachineVisual.css";
 
 type ServerCategoryId = "network" | "hardware" | "agent" | "data" | "containers";
 
-type ServerService = {
-  id: string;
-  name: string;
-  kind: string;
-  description: string;
-  connection: string;
-  deployment: string;
-  entryLabel: string;
-  entryUrl?: string;
-};
-
 type ServerCategory = {
   id: ServerCategoryId;
   label: string;
   shortLabel: string;
   description: string;
   icon: ReactNode;
-  services: ServerService[];
+  services: TopologyService[];
 };
 
 type ServerFact = {
@@ -536,7 +526,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                         <span className="server-story-module-copy">
                           <span>
                             <strong>{service.name}</strong>
-                            <em>{service.kind}</em>
+                            <em>{service.archived ? service.entryLabel : service.kind}</em>
                           </span>
                           <small>{service.connection}</small>
                         </span>
@@ -574,7 +564,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                   onFocus={() => setSelectedServiceId(service.id)}
                 >
                   <strong>{service.name}</strong>
-                  <small>{service.kind}</small>
+                  <small>{service.archived ? service.entryLabel : service.kind}</small>
                 </button>
               );
             })}

@@ -19,16 +19,17 @@ const serverFacts = [
 
 type TopologyCategoryId = "network" | "hardware" | "agent" | "data" | "containers";
 
-type TopologyService = {
+export type TopologyService = {
   id: string;
   name: string;
   kind: string;
   description: string;
   connection: string;
   deployment: string;
-  entryLabel: string;
-  entryUrl?: string;
-};
+} & (
+  | { archived: true; entryLabel: "历史部署"; entryUrl?: never }
+  | { archived?: false; entryLabel: string; entryUrl?: string }
+);
 
 type TopologyCategory = {
   id: TopologyCategoryId;
@@ -124,6 +125,7 @@ export const topologyCategories: TopologyCategory[] = [
         description: "我曾用它为编辑器和命令行工具提供统一的模型接口。",
         connection: "编辑器与本地工具到多家模型上游",
         deployment: "当时用 Docker 部署，配置与插件数据分别挂载。",
+        archived: true,
         entryLabel: "历史部署",
       },
       {
@@ -208,6 +210,7 @@ export const topologyCategories: TopologyCategory[] = [
         description: "我曾把传感器读数、风扇策略和温度阈值放在同一屏。",
         connection: "传感器到人工接管",
         deployment: "当时用 Python 编写控制台，由用户级 systemd 管理。",
+        archived: true,
         entryLabel: "历史部署",
       },
     ],
@@ -312,6 +315,7 @@ export const topologyCategories: TopologyCategory[] = [
         description: "我曾用它在本地合并、拆分和压缩 PDF。",
         connection: "文档到本地处理",
         deployment: "当时用 Docker Compose 部署，文件在本机处理。",
+        archived: true,
         entryLabel: "历史部署",
       },
       {

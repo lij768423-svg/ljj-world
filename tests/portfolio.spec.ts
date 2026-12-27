@@ -916,6 +916,38 @@ test("server story uses click-only focus and blank-space reset", async ({ page }
   await expect(story).toHaveAttribute("data-story-exploded", "true");
 });
 
+for (const lang of ["zh", "en"] as const) {
+  test(`mobile deployment list distinguishes archived services (${lang})`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "Phone list and detail panels.");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const en = lang === "en";
+    await page.goto(en ? "/en/systems" : "/systems", { waitUntil: "networkidle" });
+    const story = page.locator(".server-mobile-story");
+    await expect(story.locator(".server-facts-captured")).toContainText(
+      (en ? "Host snapshot · " : "主机快照 · ") + serverSnapshot.capturedAt,
+    );
+    const archived = en ? "Archived setup" : "历史部署";
+    for (const [tab, name] of [
+      ["AGENT", "CLIProxyAPI"],
+      ["HARDWARE", en ? "Hardware control" : "硬件控制"],
+      ["CONTAINERS", "Stirling PDF"],
+    ]) {
+      await story.locator(".server-mobile-categories").getByRole("button", { name: tab, exact: true }).click();
+      await expect(story.locator("#server-mobile-services-title")).toHaveText(en ? "Deployment records" : "服务与部署记录");
+      const list = story.locator(".server-mobile-services > ul");
+      const item = list.getByRole("button").filter({ hasText: name });
+      await expect(item.locator("small")).toHaveText(archived);
+      await expect(list.getByText(archived, { exact: true })).toHaveCount(1);
+      await item.click();
+      const panel = story.locator(".server-mobile-service-detail:not([inert])");
+      await expect(panel.locator("h3")).toHaveText(name);
+      await expect(panel.locator(".server-mobile-entry")).toHaveText(archived);
+      await expect(panel.locator(".server-mobile-entry a")).toHaveCount(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
 test("all server modules expose complete deployment details", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The exploded server story is desktop-first.");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -937,7 +969,11 @@ test("all server modules expose complete deployment details", async ({ page }, t
     await expect(story.locator(".server-story-module-list > li")).toHaveCount(5);
 
     for (const serviceName of module.services) {
-      await story.getByRole("button", { name: `查看 ${serviceName} 介绍` }).click();
+      const serviceButton = story.getByRole("button", { name: `查看 ${serviceName} 介绍` });
+      if (["CLIProxyAPI", "硬件控制", "Stirling PDF"].includes(serviceName)) {
+        await expect(serviceButton.locator("em")).toHaveText("历史部署");
+      }
+      await serviceButton.click();
       const servicePage = story.locator(".server-story-service-page");
       const details = servicePage.locator(".server-story-service-details");
       await expect(servicePage.locator("h2")).toHaveText(serviceName);

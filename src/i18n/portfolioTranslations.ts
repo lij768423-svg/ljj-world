@@ -528,7 +528,6 @@ export const portfolioTranslations: Record<string, string> = {
   "照片、文档、网页收藏与项目截图保存在自己的存储中，应用只按需要读取对应的数据和对象。": "Photos, documents, web page collections and project screenshots are saved in their own storage, and the application only reads the corresponding data and objects as needed.",
   "照片信息": "photo information",
   "照片与视频": "Photos & Videos",
-  "这部分正在运行什么": "what is running in this part",
   "这个页面不存在。": "This page does not exist.",
   "这些界面分别处理主机状态、远程网络和 AI 工作流，并且遵守不同的访问边界。": "These interfaces handle host status, remote networking, and AI workflows respectively, and respect different access boundaries.",
   "真实界面": "real interface",

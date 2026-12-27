@@ -1,3 +1,4 @@
+import type { TopologyService } from "../pages/SystemsPage";
 import { warmFilm, primeStill } from "../lib/assemblyStage";
 import { AssemblyMotion } from "./AssemblyMotion";
 import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
@@ -11,24 +12,13 @@ import "./MobileFlight.css";
 
 type PartId = "network" | "hardware" | "agent" | "data" | "containers";
 
-type MobileServerService = {
-  id: string;
-  name: string;
-  kind: string;
-  description: string;
-  connection: string;
-  deployment: string;
-  entryLabel: string;
-  entryUrl?: string;
-};
-
 type MobileServerCategory = {
   id: PartId;
   label: string;
   shortLabel: string;
   description: string;
   icon: ReactNode;
-  services: MobileServerService[];
+  services: TopologyService[];
 };
 
 type MobileServerFact = {
@@ -236,8 +226,8 @@ export function MobileServerStory({
             <section className="server-mobile-services" aria-labelledby="server-mobile-services-title">
               <div className="server-mobile-section-heading">
                 <div>
-                  <span>CONNECTED SERVICES</span>
-                  <h2 id="server-mobile-services-title" data-no-translate="">{en ? "What’s running here" : "这部分正在运行什么"}</h2>
+                  <span>SERVICE INDEX</span>
+                  <h2 id="server-mobile-services-title" data-no-translate="">{en ? "Deployment records" : "服务与部署记录"}</h2>
                 </div>
                 <small data-no-translate="">{activeCategory.services.length}{en ? " nodes" : " 个节点"}</small>
               </div>
@@ -271,7 +261,7 @@ export function MobileServerStory({
                         <span className="server-mobile-service-index">{String(index + 1).padStart(2, "0")}</span>
                         <span className="server-mobile-service-name">
                           <strong>{service.name}</strong>
-                          <small>{service.kind}</small>
+                          <small>{service.archived ? service.entryLabel : service.kind}</small>
                         </span>
                         <span className="server-mobile-service-mark" aria-hidden="true">↗</span>
                       </button>
