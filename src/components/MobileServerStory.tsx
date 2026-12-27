@@ -355,7 +355,7 @@ export function MobileServerStory({
               </div>
             </div>
           </div>
-          <dl className="server-mobile-facts" aria-label="服务器当前快照">
+          <dl className="server-mobile-facts" aria-label="服务器历史快照">
             {facts.map(fact => (
               <div key={fact.label}>
                 <dt>{fact.label}</dt>
@@ -363,7 +363,7 @@ export function MobileServerStory({
               </div>
             ))}
           </dl>
-          <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
+          <p className="server-facts-captured">{`主机快照 · ${capturedAt}`}</p>
         </div>
       </div>
     </section>

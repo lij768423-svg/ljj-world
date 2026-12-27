@@ -36,12 +36,14 @@ function translateDynamicText(value: string) {
   if (server) return `Snapshot taken ${server[1]}`;
   server = value.match(/^(\d+) 核 (\d+) 线程，配 (\d+ Gi?B) DDR5，跑容器、编译、转码和并行代理。$/u);
   if (server) return `${server[1]} cores and ${server[2]} threads with ${server[3]} of DDR5 for containers, compiles, transcodes, and parallel agents.`;
-  server = value.match(/^(\d+) GB 显存的 (.+) 常驻 Muse Glimmer 1\.5；(\d+) GB 显存的 (.+) 常驻 Qwen4，图片生成按需借用显卡。$/u);
-  if (server) return `The ${server[2]} with ${server[1]} GB of VRAM keeps Muse Glimmer 1.5 loaded; the ${server[4]} with ${server[3]} GB keeps Qwen4 loaded. Image generation borrows a card when needed.`;
-  server = value.match(/^宿主机驱动 ([\d.]+)；vLLM 常驻 4090，Strata 常驻 3080，容器通过 CDI 按卡绑定。$/u);
-  if (server) return `Host driver ${server[1]}; vLLM stays on the 4090 and Strata on the 3080, with containers bound to a card through CDI.`;
-  server = value.match(/^(\d+) 个运行容器、(\d+) 套 Compose，按入口、状态和备份收成一组。$/u);
-  if (server) return `${server[1]} running containers and ${server[2]} Compose stacks, grouped by entry points, status, and backups.`;
+  server = value.match(/^主机快照 · (\d{4}-\d{2}-\d{2})$/u);
+  if (server) return `Host snapshot · ${server[1]}`;
+  server = value.match(/^(.+) 配有 (\d+) GB 显存，(.+) 配有 (\d+) GB 显存。$/u);
+  if (server) return `The ${server[1]} has ${server[2]} GB of VRAM and the ${server[3]} has ${server[4]} GB.`;
+  server = value.match(/^采集时的驱动版本为 ([\d.]+)。容器可通过 CDI 选择显卡。$/u);
+  if (server) return `The driver version at capture was ${server[1]}. Containers can select a GPU through CDI.`;
+  server = value.match(/^(\d{4}-\d{2}-\d{2}) 的快照记录了 (\d+) 个运行容器和 (\d+) 个 Compose 项目。$/u);
+  if (server) return `The ${server[1]} snapshot recorded ${server[2]} running containers and ${server[3]} Compose projects.`;
   server = value.match(/^Docker (\d+) 上的 Compose 项目统一归档，Portainer 通过 Docker Socket 查看容器和数据卷。$/u);
   if (server) return `Compose projects on Docker ${server[1]} are archived in one place, and Portainer inspects containers and volumes through the Docker socket.`;
 

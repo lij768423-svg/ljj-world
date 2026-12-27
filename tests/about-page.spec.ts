@@ -312,7 +312,7 @@ test("the status link shows the server snapshot", async ({ page }, testInfo) => 
   await open(page, { path: "/en/about", language: "en" });
   const status = page.locator(".about-topline-status");
   await expect(status).toHaveAttribute("href", "/en/systems");
-  await expect(status).toHaveAttribute("aria-label", new RegExp(`${snapshot.docker.runningContainers} containers, ${snapshot.docker.composeProjects} Compose projects, captured ${snapshot.capturedAt}`));
+  await expect(status).toHaveAttribute("aria-label", new RegExp(`^Server snapshot, ${snapshot.docker.runningContainers} containers, ${snapshot.docker.composeProjects} Compose projects, captured ${snapshot.capturedAt}`));
   // What is on screen once the digits have rolled: the last row of each column.
   await page.waitForTimeout(1800);
   const shown = await status.locator(".about-roll").first().evaluate((roll) => [...roll.querySelectorAll(".about-roll-digit")].map((digit) => {

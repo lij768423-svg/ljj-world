@@ -957,6 +957,11 @@ test("all server modules expose complete deployment details", async ({ page }, t
         await expect(entryLink).toHaveAttribute("href", /^https?:\/\//);
       }
 
+      if (["CLIProxyAPI", "硬件控制", "Stirling PDF"].includes(serviceName)) {
+        await expect(details.locator('[data-service-detail="entry"]')).toContainText("历史部署");
+        await expect(entryLink).toHaveCount(0);
+      }
+
       if (serviceName === "MinIO") {
         const deployment = details.locator('[data-service-detail="deployment"]');
         await expect(deployment).toContainText("S3 API");

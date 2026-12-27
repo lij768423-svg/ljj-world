@@ -45,14 +45,14 @@ export function AboutStatus() {
   const { capturedAt, composeProjects, runningContainers } = serverSnapshot;
   // The words are in the page's language already, so the DOM translator leaves the link alone.
   const label = language === "en"
-    ? `ONLINE: ${runningContainers} containers, ${composeProjects} Compose projects, captured ${capturedAt}. Open the server page`
-    : `ONLINE：${runningContainers} 个容器，${composeProjects} 个 Compose 项目，采集于 ${capturedAt}。查看服务器`;
+    ? `Server snapshot, ${runningContainers} containers, ${composeProjects} Compose projects, captured ${capturedAt}. Open the server page`
+    : `服务器快照，${runningContainers} 个容器，${composeProjects} 个 Compose 项目，采集于 ${capturedAt}。查看服务器`;
 
   return (
     <Link className="about-topline-status" to="/systems" aria-label={label} data-no-translate>
       <span className="about-topline-status-line" aria-hidden="true">
         <i className="about-topline-dot" />
-        <span>ONLINE</span>
+        <span>{language === "en" ? "SNAPSHOT" : "快照"}</span>
         <span>/ <RollingDigits value={runningContainers} /> CONTAINERS</span>
         <span className="about-topline-more">/ <RollingDigits value={composeProjects} start={3} /> COMPOSE</span>
         <span className="about-topline-more">/ <RollingDigits value={capturedAt} start={5} /></span>

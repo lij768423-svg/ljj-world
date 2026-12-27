@@ -417,7 +417,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
             <h1 id="server-page-title">我的服务器</h1>
             <p>一台自己组装、自己维护，也真正承载项目与生活的 Linux 主机。</p>
           </div>
-          <dl className="server-story-facts" aria-label="服务器当前快照">
+          <dl className="server-story-facts" aria-label="服务器历史快照">
             {facts.map((fact) => (
               <div key={fact.label}>
                 <dt>{fact.label}</dt>
@@ -425,7 +425,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
               </div>
             ))}
           </dl>
-          <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
+          <p className="server-facts-captured">{`主机快照 · ${capturedAt}`}</p>
         </header>}
 
         <div className="server-story-visual" inert={visualOnly && isExploded}>
@@ -447,7 +447,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                   <h2>我的服务器</h2>
                   <p>自己组装、自己维护，也真正承载项目与生活的 Linux 主机。</p>
                 </div>
-                <dl className="server-story-overview-facts" aria-label="服务器当前快照">
+                <dl className="server-story-overview-facts" aria-label="服务器历史快照">
                   {facts.map((fact) => (
                     <div key={fact.label}>
                       <dt>{fact.label}</dt>
@@ -455,7 +455,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                     </div>
                   ))}
                 </dl>
-                <p className="server-facts-captured">{`数据采集于 ${capturedAt}`}</p>
+                <p className="server-facts-captured">{`主机快照 · ${capturedAt}`}</p>
             </div>
             {isExploded && openedService ? (
               <ServicePassage key={openedService.id} id={openedService.id} closing={leavingService} onClosed={returnFromService}>

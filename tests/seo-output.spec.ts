@@ -146,6 +146,23 @@ test.describe("SEO build output", () => {
     expect(server).not.toMatch(/vault\.hermesjj\.com|Tailnet \d{4}/);
   });
 
+  test("server figures and archived services stay historical in both languages", () => {
+    const { capturedAt, docker } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../src/data/serverSnapshot.json"), "utf8"));
+    for (const prefix of ["", "en/"]) {
+      const systems = plain(pageText(read(prefix + "systems/index.html")));
+      const about = plain(pageText(read(prefix + "about/index.html")));
+      expect(about).toContain(prefix ? "Server snapshot" : "服务器快照");
+      expect(about).toContain(capturedAt);
+      expect(systems).toContain(prefix ? "Containers at capture" : "当时运行容器");
+      expect(systems).toContain(prefix
+        ? `The ${capturedAt} snapshot recorded ${docker.runningContainers} running containers and ${docker.composeProjects} Compose projects.`
+        : `${capturedAt} 的快照记录了 ${docker.runningContainers} 个运行容器和 ${docker.composeProjects} 个 Compose 项目。`);
+      expect(systems).toContain(prefix ? "I used it to merge" : "我曾用它在本地合并");
+      expect(systems).toContain(prefix ? "I used it to give my editor" : "我曾用它为编辑器");
+      expect(about + systems).not.toMatch(/\bONLINE\b|vLLM|常驻/);
+    }
+  });
+
   test("without JavaScript the text shows instead of the boot screen", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
