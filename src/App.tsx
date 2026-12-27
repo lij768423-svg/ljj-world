@@ -1219,7 +1219,7 @@ export const deskScenes = {
   school: {
     label: "学校",
     tone: "暖色 / 学习开发",
-    summary: "暖色灯光下的学校工位，承担备考、写代码和每天长时间使用。",
+    summary: "暖色灯光下的学校工位，承担学习、写代码和每天长时间使用。",
     defaultIndex: 5,
     desks: [
       {
@@ -1247,7 +1247,7 @@ export const deskScenes = {
       {
         id: "school-stable",
         period: "2026 / 04",
-        title: "备考流程进入稳定状态",
+        title: "学习节奏进入稳定状态",
         description: "时钟、输入设备和随手可用的小工具被重新编排，桌面开始服务于连续的学习和开发。",
         device: "DISPLAY / INPUT",
         image: "/assets/desk-setup/desk-2026-warm",
@@ -1281,7 +1281,7 @@ export const deskScenes = {
         id: "school-current",
         period: "2026 / 07",
         title: "学校：学习与开发主场",
-        description: "书架下的暖色工位同时承载备考、开发和日常整理，重点是长时间使用时依然顺手。",
+        description: "书架下的暖色工位同时承载学习、开发和日常整理，重点是长时间使用时依然顺手。",
         device: "DISPLAY / STUDY KIT",
         image: "/assets/desk-setup/desk-2026-current",
         alt: "当前学校桌搭的俯视全景，书架下放置显示器、键盘和学习设备",
