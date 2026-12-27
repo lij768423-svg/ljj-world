@@ -294,7 +294,7 @@ test.describe("scripts/snapshot-github.mjs", () => {
   test("counts a closed pull request only when the release a maintainer names lists it", async ({}, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "No page involved.");
     const said = (body: string, authorAssociation = "OWNER") => ({ comments: { nodes: [{ authorAssociation, body }] } });
-    const notes = { "v1.2.0": "Thanks for #10 and https://github.com/a/b/pull/11, and #130.", "v1.3.0": "Nothing of note." };
+    const notes = { "v1.2": "Backport #10", "v1.2.0": "Thanks for #10 and https://github.com/a/b/pull/11, and #130.", "v1.3.0": "Nothing of note.", "v1.4.0": "https://github.com/other/project/pull/10" };
     const run = (...closed: object[]) => dryRun([pull(1)], closed, notes);
     expect(run(pull(10, said("Shipped in `v1.2.0`.")), pull(11, said("Integrated into v1.2.0", "MEMBER")))).toContain("1 merged and 2 shipped");
     for (const [why, closed] of Object.entries({
@@ -302,6 +302,7 @@ test.describe("scripts/snapshot-github.mjs", () => {
       "someone else's word": pull(10, said("This is in v1.2.0", "NONE")),
       "notes without it": pull(10, said("Shipped in v1.3.0")),
       "a longer number in the notes": pull(13, said("Shipped in v1.2.0")),
+      "same number in another repository": pull(10, said("Shipped in v1.4.0")),
       "no such release": pull(10, said("Shipped in v9.9.9")),
       "a version to retest on": pull(10, said("Closing as stale, reopen if it still happens on `v1.2.0+`")),
       "a private repository": pull(10, { ...said("Shipped in v1.2.0"), ...hidden }),

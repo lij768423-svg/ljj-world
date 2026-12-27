@@ -16,6 +16,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { checkPublicUrls, collectPages, mentionsPull, pullKey, releaseTags } from "./github-snapshot-data.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const output = path.join(root, "src", "data", "githubSnapshot.json");
@@ -59,7 +60,9 @@ function graphql(query, variables) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       const reply = execFileSync("gh", ["api", "graphql", "-f", `query=${query}`, ...fields], { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "pipe"] });
-      return JSON.parse(reply).data;
+      const { data, errors } = JSON.parse(reply);
+      if (!data || errors?.length) throw new Error("GitHub returned a partial result");
+      return data;
     } catch (error) {
       if (error.code === "ENOENT") throw new Error("snapshot: the GitHub CLI (gh) is not installed or not on PATH");
       if (attempt === 3) throw new Error(`snapshot: GitHub request failed: ${error.stderr?.trim() || error.message}`);
@@ -67,24 +70,12 @@ function graphql(query, variables) {
   }
 }
 
-// Follows a connection to its last page. GitHub sometimes answers a search with fewer items than it
-// counted; such a list is refused rather than published.
-function all(query, variables, connection, total) {
-  const nodes = [];
-  let cursor = null;
-  for (;;) {
-    const page = connection(graphql(query, { ...variables, cursor }));
-    nodes.push(...page.nodes);
-    if (!page.pageInfo.hasNextPage) {
-      if (nodes.length < page[total]) throw new Error(`snapshot: GitHub returned ${nodes.length} of ${page[total]} items`);
-      return nodes.filter(Boolean);
-    }
-    cursor = page.pageInfo.endCursor;
-  }
+function all(query, variables, connection, total, identity) {
+  return collectPages((cursor) => connection(graphql(query, { ...variables, cursor })), total, identity);
 }
 
 const byName = (first, second) => (first < second ? -1 : first > second ? 1 : 0);
-const elsewhere = (state) => all(pullRequestQuery, { search: `author:${user} is:pr ${state} is:public -user:${user}` }, (data) => data.search, "issueCount")
+const elsewhere = (state) => all(pullRequestQuery, { search: `author:${user} is:pr ${state} is:public -user:${user}` }, (data) => data.search, "issueCount", pullKey)
   .filter(({ repository }) => repository && !repository.isPrivate && repository.owner.login !== user);
 
 const notes = new Map();
@@ -99,16 +90,23 @@ function releaseNotes(repository, tag) {
 // "v1.2.3+" in a comment means "that version or later", not the release a change went into.
 const releaseOf = ({ repository, number, comments }) => comments.nodes
   .filter(({ authorAssociation }) => ["OWNER", "MEMBER", "COLLABORATOR"].includes(authorAssociation))
-  .flatMap(({ body }) => body.match(/\bv\d+(?:\.\d+)+(?![\d+])/g) ?? [])
-  .find((tag) => new RegExp(`(?:#|/pull/)${number}(?!\\d)`).test(releaseNotes(repository, tag))) ?? null;
+  .flatMap(({ body }) => releaseTags(body))
+  .find((tag) => mentionsPull(releaseNotes(repository, tag), repository.nameWithOwner, number)) ?? null;
 
 const merged = elsewhere("is:merged").map((pull) => ({ ...pull, acceptedAt: pull.mergedAt, release: null }));
-const shipped = elsewhere("is:closed is:unmerged").map((pull) => ({ ...pull, acceptedAt: pull.closedAt, release: releaseOf(pull) })).filter(({ release }) => release);
+const closed = elsewhere("is:closed is:unmerged");
+// A PR may change state between the two requests. Never count it in both groups.
+const pulls = [...merged, ...closed];
+checkPublicUrls(pulls);
+if (new Set(pulls.map(pullKey)).size !== pulls.length) throw new Error("snapshot: inconsistent pull request states");
+const shipped = closed.map((pull) => ({ ...pull, acceptedAt: pull.closedAt, release: releaseOf(pull) })).filter(({ release }) => release);
 const accepted = [...merged, ...shipped]
   .sort((first, second) => byName(first.acceptedAt, second.acceptedAt) || byName(first.url, second.url));
-const owned = all(ownRepositoryQuery, { user }, (data) => data.user.repositories, "totalCount")
+const owned = all(ownRepositoryQuery, { user }, (data) => data.user.repositories, "totalCount", (repo) => repo.name?.toLowerCase())
   .filter((repository) => !repository.isPrivate)
   .sort((first, second) => second.stargazerCount - first.stargazerCount || byName(first.name, second.name));
+
+checkPublicUrls(owned);
 
 const snapshot = {
   capturedAt: new Date().toISOString().slice(0, 10),
@@ -131,7 +129,7 @@ const snapshot = {
   },
 };
 
-if (!snapshot.pullRequests.length || !snapshot.own.repositories.length || snapshot.pullRequests.some(({ url, acceptedAt }) => !url.startsWith("https://github.com/") || !acceptedAt)) {
+if (!snapshot.pullRequests.length || !snapshot.own.repositories.length || snapshot.pullRequests.some(({ acceptedAt }) => !acceptedAt)) {
   throw new Error(`snapshot looks wrong, not writing it: ${snapshot.pullRequests.length} pull requests, ${snapshot.own.repositories.length} own repositories`);
 }
 
