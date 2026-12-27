@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-26",
+  "capturedAt": "2026-12-27",
   "user": "lij768423-svg",
   "pullRequests": [
     {
@@ -479,12 +479,12 @@
   "repositories": [
     {
       "name": "AaronL725/grok-register",
-      "stars": 2522,
+      "stars": 2524,
       "forkOf": null
     },
     {
       "name": "Niko1221/Strata",
-      "stars": 69437,
+      "stars": 69997,
       "forkOf": null
     },
     {
@@ -494,22 +494,22 @@
     },
     {
       "name": "alesha-pro/Strata",
-      "stars": 393,
+      "stars": 394,
       "forkOf": "Niko1221/Strata"
     },
     {
       "name": "chenyme/grok2api",
-      "stars": 7930,
+      "stars": 7929,
       "forkOf": null
     },
     {
       "name": "mw00/project-maya",
-      "stars": 4512,
+      "stars": 4539,
       "forkOf": null
     },
     {
       "name": "omdsh-dev/dsh-mnemon",
-      "stars": 1339,
+      "stars": 1350,
       "forkOf": null
     },
     {
@@ -554,7 +554,7 @@
         "url": "https://github.com/lij768423-svg/ljj-world",
         "stars": 28,
         "language": "TypeScript",
-        "pushedAt": "2026-12-26"
+        "pushedAt": "2026-12-27"
       },
       {
         "name": "claude-split-routing",
@@ -631,7 +631,7 @@
         "url": "https://github.com/lij768423-svg/local-inference-lab",
         "stars": 0,
         "language": "C++",
-        "pushedAt": "2026-12-21"
+        "pushedAt": "2026-12-26"
       }
     ]
   }
