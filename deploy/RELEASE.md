@@ -10,8 +10,7 @@ npm run release                # the whole sequence below
 npm run release -- --test      # also typecheck, build and run the Playwright suite first
 ```
 
-`scripts/release.mjs` refuses to start off `main`, with uncommitted tracked changes, or behind
-the remote. It then refreshes `src/data/serverSnapshot.json` from home-serve and
+`scripts/release.mjs` refuses to start off `main`, with uncommitted tracked changes, with untracked files in release paths, or behind the remote. It then refreshes `src/data/serverSnapshot.json` from home-serve and
 `src/data/githubSnapshot.json` through the `gh` CLI and commits each when it changed (without
 GitHub or `gh` it warns and keeps the committed one), runs `npm run release:package`, uploads the package with the three deploy
 helpers to `RELEASE_HOST` (default `root@100.98.6.14`, japan-gateway over Tailscale), runs
@@ -24,8 +23,16 @@ a warning: the site is already live, so push by hand. `--skip-snapshot` (both), 
 
 Use the complete source/site archives and `release-manifest.json` produced by
 `npm run release:package`, not a checkout of an unrelated Git HEAD. Verify the
-archive hashes before extracting. The source package includes untracked
-application files without staging or committing the working tree.
+archive hashes before extracting. The source package records the selected Git commit and reads
+the tracked files directly from that commit. Untracked application files block both preflight
+and packaging. Commit the files to include, or move or ignore local experiments. Files outside
+the release paths stay out of the package. A change of HEAD during packaging stops the release.
+
+The server numbers describe the snapshot date. Before releasing, review the service descriptions
+and hardware captions separately. Refreshing the numbers does not verify which services are running.
+Incomplete GitHub pages, duplicate records and partial replies preserve the previous snapshot.
+Closed pull requests count only with a complete release tag and a matching repository reference.
+Run `node --test tests/github-snapshot.test.mjs tests/release-source.test.mjs` for offline checks.
 
 1. Extract `site.tar.gz` into a new, uniquely named directory under `releases/`.
 2. Verify its files against `release-manifest.json`. Smoke-test the production

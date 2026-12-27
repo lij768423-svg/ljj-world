@@ -5,7 +5,7 @@
 //   npm run release -- --test       # also run the full Playwright suite before packaging
 //
 // Steps, stopping at the first failure:
-//   1. Preflight: on main, no uncommitted tracked changes, not behind the remote.
+//   1. Preflight: on main, clean release source, not behind the remote.
 //   2. Refresh the /systems snapshot from home-serve and the /open-source snapshot from GitHub, and
 //      commit each when its content changed. If GitHub or the `gh` CLI is unavailable the release goes
 //      on with the committed /open-source snapshot and says so.
@@ -25,6 +25,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { checkReleaseSource } from "./release-source.mjs";
 
 const fail = (error) => {
   console.error(`\nrelease stopped: ${error?.message ?? error}`);
@@ -87,8 +88,7 @@ const quote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`;
 step("Preflight");
 const branch = git("branch", "--show-current");
 if (branch !== "main") throw new Error(`Release from main, not ${branch || "a detached HEAD"}`);
-const dirty = git("status", "--porcelain", "--untracked-files=no");
-if (dirty) throw new Error(`Commit or stash tracked changes first:\n${dirty}`);
+checkReleaseSource(root);
 const upstream = git("rev-parse", "--abbrev-ref", "main@{upstream}");
 const [remoteName] = upstream.split("/");
 await withRetries("git fetch", () => run("git", ["fetch", "--quiet", remoteName]));
@@ -130,11 +130,15 @@ if (flags.has("--test")) {
 }
 
 step("Package");
+const packageHead = checkReleaseSource(root);
 const packageOutput = await runAndCapture("npm", ["run", "--silent", "release:package"]);
 const packageDir = /RELEASE_PACKAGE=(.+)$/m.exec(packageOutput)?.[1]?.trim();
 if (!packageDir) throw new Error(`release:package did not report a package:\n${packageOutput.slice(-2000)}`);
 const releaseId = path.basename(packageDir);
-const manifestHash = createHash("sha256").update(readFileSync(path.join(packageDir, "release-manifest.json"))).digest("hex");
+const manifest = readFileSync(path.join(packageDir, "release-manifest.json"));
+if (JSON.parse(manifest).gitHead !== packageHead) throw new Error("Release package does not match the expected commit.");
+checkReleaseSource(root, packageHead);
+const manifestHash = createHash("sha256").update(manifest).digest("hex");
 console.log(`package ${releaseId} (manifest ${manifestHash.slice(0, 12)})`);
 
 if (dryRun) {
@@ -147,7 +151,7 @@ const remotePackage = `${releaseRoot}/deployments/${releaseId}`;
 await withRetries("mkdir", () => remote(`mkdir -p ${quote(remotePackage)}`));
 const uploads = [
   ...["SHA256SUMS", "release-manifest.json", "site.tar.gz", "source.tar.gz"].map((name) => path.join(packageDir, name)),
-  ...["retain-assets.py", "deploy-release.py", "prune-releases.py"].map((name) => path.join(root, "deploy", name)),
+  ...["retain-assets.py", "deploy-release.py", "prune-releases.py"].map((name) => path.join(packageDir, "source", "deploy", name)),
 ];
 await withRetries("upload", () => run("scp", ["-q", ...sshOptions, ...uploads, `${releaseHost}:${remotePackage}/`]));
 
