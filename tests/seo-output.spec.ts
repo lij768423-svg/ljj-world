@@ -201,14 +201,20 @@ test.describe("SEO build output", () => {
     expect(notFound).toContain('id="root"');
   });
 
+  test("the GitHub numbers are a file of their own that can be replaced between releases", () => {
+    const committed = JSON.parse(readFileSync(new URL("../src/data/githubSnapshot.json", import.meta.url), "utf8")) as object;
+    expect(JSON.parse(read("data/github.json"))).toEqual(committed);
+  });
+
   test("sitemap lists every indexable route exactly once", () => {
     const sitemap = read("sitemap.xml");
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     expect(new Set(locs).size).toBe(locs.length);
     expect(locs).toContain("https://ljj.world/");
     expect(locs).toContain("https://ljj.world/projects");
-    // Seven sections and the articles, in two languages.
-    expect(locs).toHaveLength((7 + blogPosts.length) * 2);
+    // Eight sections and the articles, in two languages.
+    expect(locs).toHaveLength((8 + blogPosts.length) * 2);
+    expect(locs).toContain("https://ljj.world/en/resume");
     expect(sitemap).not.toContain("/projects/");
     expect(locs).toContain("https://ljj.world/blog/grok-register-panel");
     expect(locs).toContain("https://ljj.world/en/");

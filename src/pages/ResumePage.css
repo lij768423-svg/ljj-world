@@ -1,0 +1,201 @@
+/* /resume: contact at the top, projects in the wide column, everything short beside them. One column on phones. */
+.resume-lead {
+  display: grid;
+  gap: 28px;
+}
+
+.resume-lead h1 {
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 4.5vw, 4rem);
+  font-weight: 720;
+  line-height: 1;
+}
+
+.resume-lead p {
+  margin-top: 16px;
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.resume-contact {
+  display: grid;
+  border: 1px solid var(--line-strong);
+}
+
+.resume-contact > div {
+  padding: 12px 16px 14px;
+}
+
+.resume-contact > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.resume-contact dt {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.resume-contact dd {
+  margin-top: 5px;
+  font-size: 0.95rem;
+  font-weight: 620;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.resume-body {
+  display: grid;
+  gap: 40px;
+}
+
+.resume-side {
+  display: grid;
+  align-content: start;
+  gap: 36px;
+}
+
+.resume-page h3 {
+  font-size: 0.9rem;
+  font-weight: 660;
+  line-height: 1.45;
+}
+
+.resume-side :is(h3, section > p) {
+  margin-top: 14px;
+}
+
+.resume-side p {
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.resume-side h3 + p {
+  margin-top: 4px;
+}
+
+.resume-projects > ul > li {
+  padding-block: 20px 22px;
+}
+
+.resume-projects > ul > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.resume-project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.resume-project-head h3 {
+  font-size: 1.05rem;
+}
+
+.resume-project-head p,
+.resume-project-meta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.resume-project-meta {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.resume-projects li li {
+  position: relative;
+  max-width: 48rem;
+  margin-top: 9px;
+  padding-left: 16px;
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.resume-projects li li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: 1px;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.resume-links {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.resume-page .resume-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 620;
+}
+
+.resume-links a::before {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+}
+
+.resume-links svg {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resume-page :is(.resume-contact, .resume-links, h3) a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (min-width: 700px) {
+  .resume-lead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px;
+  }
+
+  .resume-contact {
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .resume-contact > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* The projects span both parts of the side column. */
+@media (min-width: 981px) {
+  .resume-body {
+    grid-template-columns: clamp(270px, 25vw, 340px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 36px clamp(40px, 5vw, 72px);
+  }
+
+  .resume-projects {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}

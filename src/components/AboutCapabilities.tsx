@@ -15,8 +15,8 @@ import { AboutBlurText } from "./AboutBlurText";
 // The four capability cells and the projects behind them. With a mouse there is one floating panel for the whole grid:
 // it opens at the first cell and springs (position and size) to whichever cell is next, always from where it is, and
 // the lists inside cross-fade without changing order. It is a portal to <body>, above the site's flowing lights. Only transforms and opacity move: the panel is a fill stretched
-// by scale with four separate hairlines, and its content is clipped by two opposite translations. On touch screens
-// there is no floating panel; tapping a cell opens its list under the grid.
+// by scale with four separate hairlines, and its content is clipped by two opposite translations. On touch screens and
+// in narrower windows there is no floating panel; tapping or clicking a cell opens its list under the grid.
 
 type Entry = { key: string; title: string; href: string; image: string; external: boolean };
 type Cell = { id: AboutCapabilityId; Icon: typeof Browser; name: string; stack: string; delay: number; entries: Entry[] };
@@ -51,7 +51,8 @@ const EDGE = 8; // kept clear of the page's lower edge
 const CLOSE_AFTER_MS = 320; // a backstop; the panel's bridge already covers the gap
 const geometrySpring = { stiffness: 320, damping: 33 };
 const openSpring = { stiffness: 380, damping: 36 };
-const floatingQuery = "(hover: hover) and (pointer: fine) and (min-width: 768px)";
+// Only where the page is one fixed screen (see .about-console in styles.css): the panel would not follow a scroll.
+const floatingQuery = "(hover: hover) and (pointer: fine) and (min-width: 1081px)";
 
 function useFloatingPanel() {
   return useSyncExternalStore(

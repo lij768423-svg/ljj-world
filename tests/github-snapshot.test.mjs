@@ -27,7 +27,7 @@ test("local, qualified and linked PRs need the exact repository and number", () 
 const repo = { nameWithOwner: "owner/lib", owner: { login: "owner" }, isPrivate: false, stargazerCount: 1 };
 const pull = (number) => ({
   repository: repo, number, url: `https://github.com/owner/lib/pull/${number}`, title: "fixture", mergedAt: "2026-12-10T00:00:00Z",
-  closedAt: "2026-12-10T00:00:00Z", comments: { nodes: [] }, additions: 1, deletions: 1,
+  closedAt: "2026-12-10T00:00:00Z", comments: { nodes: [] }, timelineItems: { nodes: [] }, additions: 1, deletions: 1,
 });
 const page = (nodes, count = nodes.length, next = null) => ({
   nodes, issueCount: count, totalCount: count, pageInfo: { hasNextPage: next !== null, endCursor: next },

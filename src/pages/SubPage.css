@@ -1,0 +1,94 @@
+/* The pages under /about (/resume and /open-source): grid paper, a sheet with dashed edge tracks, and a top line
+   that leads back. */
+.route-main:has(.sub-page) {
+  min-height: 0;
+}
+
+.sub-page {
+  min-height: calc(100dvh - 69px);
+  color: var(--text);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.sub-sheet {
+  position: relative;
+  isolation: isolate;
+  min-height: inherit;
+  padding-block: 78px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.sub-sheet > :not(.about-console-field, .about-console-topline) {
+  position: relative;
+  z-index: 1;
+}
+
+/* No weight beyond the tags themselves: a page's own margins win whichever stylesheet loads first. */
+:where(.sub-page) :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+.sub-page ul {
+  list-style: none;
+}
+
+/* Top line */
+.sub-back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-strong);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.sub-back::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+
+/* Section headings */
+.sub-heading {
+  padding-bottom: 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.sub-heading h2 {
+  font-family: var(--display);
+  font-size: 1.18rem;
+  font-weight: 640;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sub-back:hover {
+    color: var(--text);
+  }
+}
+
+@media (max-width: 767px) {
+  .sub-page {
+    min-height: calc(100svh - 64px);
+  }
+
+  .sub-sheet {
+    width: calc(100% - 32px);
+  }
+
+  .sub-sheet .about-topline-rule {
+    display: none;
+  }
+}

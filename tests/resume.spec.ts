@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const snapshot = JSON.parse(readFileSync(path.join(root, "src/data/githubSnapshot.json"), "utf8")) as {
+  pullRequests: Array<{ repository: string; release: string | null; commit: string | null }>;
+  repositories: unknown[];
+  own: { totalStars: number };
+};
+const email = "lij768423@gmail.com";
+
+async function open(page: Page, route: string, language = "zh") {
+  await page.addInitScript((lang) => {
+    localStorage.setItem("portfolio-color-mode", "light");
+    localStorage.setItem("portfolio-language", lang);
+    localStorage.setItem("portfolio-pointer-trail", "off");
+  }, language);
+  await page.goto(route, { waitUntil: "networkidle" });
+}
+
+for (const [route, language, prefix] of [["/about", "zh", ""], ["/en/about", "en", "/en"]] as const) {
+  test(`${route} leads to the resume, the open-source page and the email`, async ({ page }, testInfo) => {
+    const desktop = testInfo.project.name === "desktop";
+    for (const [width, height] of desktop ? [[1440, 900], [1280, 720]] : [[390, 844], [320, 640]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("about:blank");
+      await open(page, route, language);
+      const links = page.locator(".about-console-links a");
+      expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual([`${prefix}/resume`, `${prefix}/open-source`, `mailto:${email}`]);
+      await expect(links.nth(2)).toContainText(email);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+      const state = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          gap: box(".about-console-links").top - box(".about-console-portrait").bottom,
+          below: box(".about-console-links").bottom - window.innerHeight,
+          clipped: [...document.querySelectorAll<HTMLElement>(".about-console-links strong")].filter((text) => text.scrollWidth > text.clientWidth).length,
+        };
+      });
+      expect(state.gap, `${width}x${height}`).toBeGreaterThanOrEqual(8);
+      expect(state.clipped).toBe(0);
+      if (desktop) expect(state.below).toBeLessThanOrEqual(0);
+    }
+    await page.locator(".about-console-links a").first().click();
+    await expect(page).toHaveURL(new RegExp(`${prefix}/resume$`));
+    if (desktop) await expect(page.locator('.desktop-nav a[aria-current="page"]')).toHaveText(language === "en" ? "About" : "关于");
+    await page.locator(".sub-back").click();
+    await expect(page).toHaveURL(new RegExp(`${prefix}/about$`));
+  });
+}
+
+test("the resume names a way to write and takes its counts from the snapshot", async ({ page }) => {
+  await open(page, "/resume");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ljj");
+  await expect(page.locator(".resume-contact").getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
+  const text = await page.locator(".resume-page").innerText();
+  const takenIn = snapshot.pullRequests.filter(({ release, commit }) => release || commit).length;
+  expect(text).toContain(`${snapshot.pullRequests.length} 个 PR 被 ${snapshot.repositories.length} 个外部仓库采用：${snapshot.pullRequests.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭`);
+  expect(text).toContain(`${snapshot.own.totalStars.toLocaleString("en-US")} star`);
+  expect(text).toContain(`Strata 官方采用 ${snapshot.pullRequests.filter(({ repository }) => repository === "Niko1221/Strata").length} 个 PR`);
+  // The résumé I send out has a phone number; the public page must not.
+  expect(text.replace(/[\s-]/g, "")).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);
+  // It goes by a handle, so nothing may lead to the papers: their pages name the authors.
+  expect(await page.locator(".resume-page").innerHTML()).not.toMatch(/doi\.org|\bissn\b|proceedings/iu);
+  for (const link of await page.locator(".resume-page a[href^='http']").all()) {
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noreferrer/);
+  }
+  // Every block keeps its distance from the one above it, whichever stylesheet loads first.
+  expect(await page.locator(".resume-projects .resume-links").evaluateAll((items) => items.every((item) => parseFloat(getComputedStyle(item).marginTop) >= 12))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("the English resume has no Chinese", async ({ page }) => {
+  await open(page, "/en/resume", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ljj");
+  expect(await page.locator("main").innerText()).not.toMatch(/[\u3400-\u9fff]/u);
+});
+
+test("the email is in the HTML itself and Cloudflare is told to leave it", async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "No page involved.");
+  test.skip(!existsSync(path.join(root, "dist/resume/index.html")), "dist/ is missing; run `npm run build` first");
+  for (const file of ["resume", "about", "en/resume", "en/about"]) {
+    const html = readFileSync(path.join(root, "dist", file, "index.html"), "utf8");
+    expect(html).toMatch(new RegExp(`<!--email_off--><a href="mailto:${email}">[\\s\\S]*?${email}[\\s\\S]*?</a><!--/email_off-->`));
+  }
+});

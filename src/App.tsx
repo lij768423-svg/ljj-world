@@ -33,6 +33,7 @@ import type { FlowingMenuItemData } from "./components/FlowingMenu";
 import { ENGLISH_PREFIX, withLanguagePrefix } from "./i18n/languageRouting";
 import { PortfolioLanguageProvider, translatePortfolioText, usePortfolioLanguage } from "./i18n/PortfolioLanguage";
 import { blogPosts, getBlogPost } from "./blog";
+import { withLiveGitHub } from "./lib/liveGitHub";
 import { shareCardPath } from "./seo/shareCards";
 import { optimizedCovers } from "./assets/optimizedCovers";
 
@@ -42,10 +43,11 @@ const FlowingMenu = lazy(() => import("./components/FlowingMenu").then((module) 
 const loadCircularGallery = () => import("./components/CircularGallery");
 const loadProjectPages = () => import("./pages/ProjectPages");
 const loadSystemsPage = () => import("./pages/SystemsPage");
-const loadAboutPage = () => import("./pages/AboutPage");
+const loadAboutPage = () => withLiveGitHub(import("./pages/AboutPage"));
 const loadDeskArchivePage = () => import("./pages/DeskArchivePage");
 const loadBlogPages = () => import("./components/BlogPages");
-const loadOpenSourcePage = () => import("./pages/OpenSourcePage");
+const loadOpenSourcePage = () => withLiveGitHub(import("./pages/OpenSourcePage"));
+const loadResumePage = () => withLiveGitHub(import("./pages/ResumePage"));
 const ProjectsPage = lazy(() => loadProjectPages().then((module) => ({ default: module.ProjectsPage })));
 const SystemsPage = lazy(() => loadSystemsPage().then((module) => ({ default: module.SystemsPage })));
 const AboutPage = lazy(() => loadAboutPage().then((module) => ({ default: module.AboutPage })));
@@ -53,7 +55,8 @@ const DeskArchivePage = lazy(() => loadDeskArchivePage().then((module) => ({ def
 const BlogPage = lazy(() => loadBlogPages().then((module) => ({ default: module.BlogPage })));
 const BlogArticlePage = lazy(() => loadBlogPages().then((module) => ({ default: module.BlogArticlePage })));
 const OpenSourcePage = lazy(() => loadOpenSourcePage().then((module) => ({ default: module.OpenSourcePage })));
-const routeChunkLoaders = [loadProjectPages, loadSystemsPage, loadAboutPage, loadDeskArchivePage, loadBlogPages, loadOpenSourcePage];
+const ResumePage = lazy(() => loadResumePage().then((module) => ({ default: module.ResumePage })));
+const routeChunkLoaders = [loadProjectPages, loadSystemsPage, loadAboutPage, loadDeskArchivePage, loadBlogPages, loadOpenSourcePage, loadResumePage];
 const prefetchRoute = (load: () => Promise<unknown>) => { void load().catch(() => undefined); };
 const deskGalleryPreloads = new Map<string, HTMLImageElement>();
 const projectCardPreloads = new Map<string, HTMLImageElement>();
@@ -138,10 +141,13 @@ function useLocation() {
   return { pathname };
 }
 
+// Reached from /about, which stays marked in the navigation while they are open.
+const aboutSubPages = ["/resume", "/open-source"];
+
 function NavLink({ to, end = false, children }: { to: string; end?: boolean; children: ReactNode }) {
   const { pathname } = useLocation();
   const warmTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const active = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+  const active = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`) || (to === "/about" && aboutSubPages.includes(pathname));
   const warmRoute = to === "/projects"
     ? preloadProjectsPage
     : to === "/desk"
@@ -1408,8 +1414,13 @@ const pageMetadata: Record<string, { title: string; description: string; image: 
     description: "关于产品、学习、自建基础设施和独立交付的文章与实践笔记。",
     image: "/assets/project-covers/home-lab.webp",
   },
+  "/resume": {
+    title: "简历 | lij768423-svg",
+    description: "Agent 研发与 AI 应用开发方向的简历：项目经历、开源贡献、论文、技术能力和联系邮箱。",
+    image: "/assets/virtual-developer-avatar-light.webp",
+  },
   "/open-source": {
-    title: "开源动态 | lij768423-svg",
+    title: "开源贡献 | lij768423-svg",
     description: "我提交给其他开源项目并被采用的 PR，以及我自己公开仓库的 star 数。",
     image: "/assets/project-covers/local-inference-lab.webp",
   },
@@ -1583,6 +1594,7 @@ function PortfolioRoutes({
               <Route path="/blog/:slug"><BlogArticlePage /></Route>
               <Route path="/blog"><BlogPage /></Route>
               <Route path="/open-source"><OpenSourcePage /></Route>
+              <Route path="/resume"><ResumePage /></Route>
               <Route><NotFoundPage /></Route>
             </Routes>
           </Suspense>

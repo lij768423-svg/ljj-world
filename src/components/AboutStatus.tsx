@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { Link } from "wouter";
-import { pulls } from "../data/github";
 import { serverSnapshot } from "../data/server";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 
@@ -23,20 +22,6 @@ function RollingDigits({ value, start = 0 }: { value: string | number; start?: n
         );
       })}
     </span>
-  );
-}
-
-/** The way to /open-source, in the same line so the page keeps its height. */
-export function AboutAcceptedPulls() {
-  const { language } = usePortfolioLanguage();
-  const label = language === "en"
-    ? `${pulls.length} accepted PRs. Open the open-source page`
-    : `${pulls.length} 个被采用的 PR。查看开源动态`;
-
-  return (
-    <Link className="about-topline-pulls" to="/open-source" aria-label={label} data-no-translate>
-      <span aria-hidden="true">{pulls.length} ACCEPTED PRS</span>
-    </Link>
   );
 }
 
