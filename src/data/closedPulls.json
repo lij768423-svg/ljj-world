@@ -9,7 +9,9 @@
     {"pull": "Niko1221/Strata#9467", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9467#issuecomment-7922540964", "confirmed": "2026-12-25"},
     {"pull": "Niko1221/Strata#9468", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9468#issuecomment-7922542499", "confirmed": "2026-12-25"},
     {"pull": "Niko1221/Strata#9472", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9472#issuecomment-7922543985", "confirmed": "2026-12-25"},
-    {"pull": "Niko1221/Strata#11163", "release": "v0.2.42", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/11163#issuecomment-8045878959", "confirmed": "2026-12-25"}
+    {"pull": "Niko1221/Strata#11163", "release": "v0.2.42", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/11163#issuecomment-8045878959", "confirmed": "2026-12-25"},
+    {"pull": "bpx03/QEngine#204", "release": "v2.7.2", "commit": null, "evidence": "https://github.com/bpx03/QEngine/pull/204#issuecomment-8173445467", "confirmed": "2026-12-31"},
+    {"pull": "Niko1221/Strata#12076", "release": "v0.2.48", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/12076#issuecomment-8255903653", "confirmed": "2026-12-31"}
   ],
   "declined": []
 }

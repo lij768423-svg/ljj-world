@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-31",
-  "updatedAt": "2026-12-31T17:27:22Z",
+  "updatedAt": "2026-12-31T18:49:02Z",
   "user": "lij768423-svg",
   "pullRequests": [
     {
@@ -561,6 +561,32 @@
       "includedIn": null,
       "additions": 2,
       "deletions": 0
+    },
+    {
+      "repository": "bpx03/QEngine",
+      "number": 204,
+      "title": "glimmer: the drafter's context has the rows of a reply's last step",
+      "url": "https://github.com/bpx03/QEngine/pull/204",
+      "acceptedAt": "2026-12-29T03:49:55Z",
+      "takenIn": true,
+      "release": "v2.7.2",
+      "commit": null,
+      "includedIn": null,
+      "additions": 38,
+      "deletions": 1
+    },
+    {
+      "repository": "Niko1221/Strata",
+      "number": 12076,
+      "title": "[Engine] Free the optional split graphs before an ordinary window runs out of VRAM",
+      "url": "https://github.com/Niko1221/Strata/pull/12076",
+      "acceptedAt": "2026-12-31T13:56:26Z",
+      "takenIn": true,
+      "release": "v0.2.48",
+      "commit": null,
+      "includedIn": null,
+      "additions": 431,
+      "deletions": 7
     }
   ],
   "repositories": [
@@ -571,7 +597,7 @@
     },
     {
       "name": "Niko1221/Strata",
-      "stars": 72376,
+      "stars": 72406,
       "forkOf": null
     },
     {
@@ -585,13 +611,18 @@
       "forkOf": "Niko1221/Strata"
     },
     {
+      "name": "bpx03/QEngine",
+      "stars": 535,
+      "forkOf": null
+    },
+    {
       "name": "chenyme/grok2api",
       "stars": 7927,
       "forkOf": null
     },
     {
       "name": "mw00/project-maya",
-      "stars": 4620,
+      "stars": 4621,
       "forkOf": null
     },
     {
