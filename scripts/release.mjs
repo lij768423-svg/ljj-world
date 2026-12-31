@@ -11,13 +11,13 @@
 //      on with the committed /open-source snapshot and says so.
 //   3. Optional: typecheck and the end-to-end suite.
 //   4. Package with `npm run release:package` (clean `npm ci` + build in a scratch copy).
-//   5. Upload the package and the deploy helpers to the static host and activate it with
+//   5. Upload the package and the deploy helpers to every static host, then activate them one by one with
 //      deploy/deploy-release.py, which checks every route and swaps back on any failure.
 //   6. Prune old releases, check the public site, submit the sitemap to IndexNow.
 //   7. Push main so the remote matches what is live.
 //
-// Settings (environment): RELEASE_HOST (ssh target, default root@100.98.6.14, the japan-gateway
-// Tailscale address), RELEASE_ROOT (default /srv/ljj-world), SITE_ORIGIN (default https://ljj.world),
+// Settings (environment): RELEASE_HOST (ssh targets, default Hong Kong and Tokyo, see
+// scripts/release-hosts.mjs), RELEASE_ROOT (default /srv/ljj-world), SITE_ORIGIN (default https://ljj.world),
 // SNAPSHOT_HOST (see scripts/snapshot-server.mjs). Flags: --dry-run, --test, --skip-snapshot (both
 // snapshots), --skip-indexnow, --no-push. The npm script sets NODE_USE_ENV_PROXY=1 so fetch honours
 // HTTPS_PROXY on machines (like home-serve) that reach the internet through a local proxy.
@@ -25,6 +25,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { releaseHosts } from "./release-hosts.mjs";
 import { checkReleaseSource } from "./release-source.mjs";
 
 const fail = (error) => {
@@ -39,7 +40,6 @@ const flags = new Set(process.argv.slice(2));
 const known = new Set(["--dry-run", "--test", "--skip-snapshot", "--skip-indexnow", "--no-push"]);
 for (const flag of flags) if (!known.has(flag)) throw new Error(`Unknown flag ${flag}; expected one of ${[...known].join(", ")}`);
 const dryRun = flags.has("--dry-run");
-const releaseHost = process.env.RELEASE_HOST ?? "root@100.98.6.14";
 const releaseRoot = process.env.RELEASE_ROOT ?? "/srv/ljj-world";
 const origin = (process.env.SITE_ORIGIN ?? "https://ljj.world").replace(/\/$/, "");
 // The Tailscale relay to japan-gateway can take over 15 s to open a connection.
@@ -82,7 +82,7 @@ const withRetries = async (label, attempt, tries = 3) => {
   }
 };
 const git = (...args) => capture("git", args);
-const remote = (script) => capture("ssh", [...sshOptions, releaseHost, script]);
+const remote = (host, script) => capture("ssh", [...sshOptions, host, script]);
 const quote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`;
 
 step("Preflight");
@@ -95,8 +95,12 @@ await withRetries("git fetch", () => run("git", ["fetch", "--quiet", remoteName]
 const [behind, ahead] = git("rev-list", "--left-right", "--count", `${upstream}...main`).split(/\s+/).map(Number);
 if (behind) throw new Error(`main is ${behind} commit(s) behind ${upstream}; pull first`);
 console.log(`main at ${git("rev-parse", "--short", "HEAD")}, ${ahead} commit(s) ahead of ${upstream}`);
-const previous = dryRun ? null : remote(`readlink ${quote(`${releaseRoot}/current`)}`);
-if (previous) console.log(`live release: ${previous}`);
+// Read from every host before anything changes, so an unreachable one stops the release here.
+const previous = new Map();
+for (const host of dryRun ? [] : releaseHosts) {
+  previous.set(host, await withRetries(host, () => remote(host, `readlink ${quote(`${releaseRoot}/current`)}`)));
+  console.log(`live release on ${host}: ${previous.get(host)}`);
+}
 
 if (!flags.has("--skip-snapshot")) {
   const refresh = (script) => run("node", [script, ...(dryRun ? ["--dry-run"] : [])]);
@@ -146,25 +150,35 @@ if (dryRun) {
   process.exit(0);
 }
 
-step(`Upload to ${releaseHost}`);
+step(`Upload to ${releaseHosts.join(", ")}`);
 const remotePackage = `${releaseRoot}/deployments/${releaseId}`;
-await withRetries("mkdir", () => remote(`mkdir -p ${quote(remotePackage)}`));
 const uploads = [
   ...["SHA256SUMS", "release-manifest.json", "site.tar.gz", "source.tar.gz"].map((name) => path.join(packageDir, name)),
   ...["retain-assets.py", "deploy-release.py", "prune-releases.py"].map((name) => path.join(packageDir, "source", "deploy", name)),
 ];
-await withRetries("upload", () => run("scp", ["-q", ...sshOptions, ...uploads, `${releaseHost}:${remotePackage}/`]));
+for (const host of releaseHosts) {
+  await withRetries(`mkdir on ${host}`, () => remote(host, `mkdir -p ${quote(remotePackage)}`));
+  await withRetries(`upload to ${host}`, () => run("scp", ["-q", ...sshOptions, ...uploads, `${host}:${remotePackage}/`]));
+}
 
 step("Activate");
 // deploy-release.py refuses to run if the live release changed since preflight, verifies the
 // package, swaps `current`, checks every route through the local origin and swaps back on failure.
-run("ssh", [...sshOptions, releaseHost, [
-  `cd ${quote(remotePackage)}`,
-  "sha256sum -c --quiet SHA256SUMS",
-  `python3 deploy-release.py ${quote(releaseId)} ${quote(previous)} ${quote(manifestHash)} --root ${quote(releaseRoot)} --origin ${quote(origin)}`,
-].join(" && ")]);
-const pruned = JSON.parse(remote(`python3 ${quote(`${remotePackage}/prune-releases.py`)} --root ${quote(releaseRoot)} --keep 3 --apply`));
-console.log(`live release: releases/${releaseId}; pruned ${pruned.deleteReleases?.length ?? 0} old release(s)`);
+const activated = [];
+for (const host of releaseHosts) {
+  try {
+    run("ssh", [...sshOptions, host, [
+      `cd ${quote(remotePackage)}`,
+      "sha256sum -c --quiet SHA256SUMS",
+      `python3 deploy-release.py ${quote(releaseId)} ${quote(previous.get(host))} ${quote(manifestHash)} --root ${quote(releaseRoot)} --origin ${quote(origin)}`,
+    ].join(" && ")]);
+  } catch (error) {
+    throw new Error(`activation failed on ${host} (${error.message}); already live on: ${activated.join(", ") || "no host"}`);
+  }
+  activated.push(host);
+  const pruned = JSON.parse(remote(host, `python3 ${quote(`${remotePackage}/prune-releases.py`)} --root ${quote(releaseRoot)} --keep 3 --apply`));
+  console.log(`live release on ${host}: releases/${releaseId}; pruned ${pruned.deleteReleases?.length ?? 0} old release(s)`);
+}
 
 step("Public check");
 const probes = [

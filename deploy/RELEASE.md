@@ -13,11 +13,22 @@ npm run release -- --test      # also typecheck, build and run the Playwright su
 `scripts/release.mjs` refuses to start off `main`, with uncommitted tracked changes, with untracked files in release paths, or behind the remote. It then refreshes `src/data/serverSnapshot.json` from home-serve and
 `src/data/githubSnapshot.json` through the `gh` CLI and commits each when it changed (without
 GitHub or `gh` it warns and keeps the committed one), runs `npm run release:package`, uploads the package with the three deploy
-helpers to `RELEASE_HOST` (default `root@100.98.6.14`, japan-gateway over Tailscale), runs
-`deploy-release.py` there (steps 1–6 below, with rollback), prunes to three releases, checks the
+helpers to every static host in `RELEASE_HOST`, runs
+`deploy-release.py` on each (steps 1–6 below, with rollback), prunes to three releases, checks the
 public site, submits the sitemap to IndexNow and pushes `main`. A failed push after activation is
 a warning: the site is already live, so push by hand. `--skip-snapshot` (both), `--skip-indexnow` and
 `--no-push` turn single steps off.
+
+## Static hosts
+
+While the public entry moves from Tokyo to Hong Kong (from 2026-12-31) both hosts get every release and every GitHub
+refresh, so DNS can point at either one. The default is `RELEASE_HOST=hk-entry,root@100.98.6.14`
+(`scripts/release-hosts.mjs`): `hk-entry` is an ssh alias on home-serve that logs in as root, the other is japan-gateway
+over Tailscale. Run releases on home-serve; the alias of the same name on the Mac logs in as a user that cannot deploy.
+
+A release stops before any change when a host cannot be reached. If activation fails on the second host the message
+names the one that is already live. To go on with a single host, set it: `RELEASE_HOST=hk-entry npm run release`.
+When Tokyo is retired, remove it from the default.
 
 ## GitHub numbers between releases
 
