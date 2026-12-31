@@ -40,7 +40,7 @@ function sandbox(t) {
   write("deploy/deploy-release.py");
   write("notes/local.txt");
   mkdirSync(join(root, "scripts"));
-  for (const name of ["release-source.mjs", "release.mjs", "package-release.mjs"]) {
+  for (const name of ["release-source.mjs", "release-hosts.mjs", "release.mjs", "package-release.mjs"]) {
     copyFileSync(new URL("../scripts/" + name, import.meta.url), join(root, "scripts", name));
   }
   const head = commit();
