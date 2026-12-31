@@ -6,6 +6,7 @@ import { ENGLISH_PREFIX, languageFromPath, resolveInitialLanguage, stripLanguage
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/manrope";
+import "./components/InteractivePortrait.css"; // styles.css adjusts it, so it has to come first
 import "./styles.css";
 import "./effects.css";
 
@@ -23,7 +24,11 @@ document.documentElement.dataset.language = savedLanguage;
 document.documentElement.lang = savedLanguage === "en" ? "en" : "zh-CN";
 window.localStorage.removeItem("portfolio-theme");
 
+// The built page loads the stylesheet without holding up the boot screen (paintBeforeStyles in scripts/generate-seo.mjs).
+const appStyles = document.querySelector<HTMLLinkElement>("link[data-app-styles]");
+
 function start() {
+  if (appStyles) appStyles.media = "all";
   // The home boot screen is the intro's first frame. If its wordmark is already showing, the intro
   // keeps it on screen instead of fading it in a second time.
   const bootMark = document.querySelector<HTMLElement>(".boot-loader.is-home .boot-loader-mark");
@@ -40,5 +45,11 @@ function start() {
 const needed: Promise<unknown>[] = [];
 if (savedLanguage === "en") needed.push(loadEnglish());
 if (stripLanguagePrefix(pathname) === "/") needed.push(loadHomePage());
+if (appStyles && !appStyles.sheet) {
+  needed.push(new Promise<void>((resolve) => {
+    appStyles.addEventListener("load", () => resolve(), { once: true });
+    appStyles.addEventListener("error", () => resolve(), { once: true });
+  }));
+}
 if (needed.length) void Promise.allSettled(needed).then(start);
 else start();

@@ -188,15 +188,16 @@ function renderRoute(html, route) {
   return output;
 }
 
-// A stylesheet in <head> keeps the window white until it has arrived. The boot screen's styles are inline, so the link
-// goes below it: the boot screen paints at once, and the app's module script still waits for the stylesheet. The
-// preload keeps the download starting as early as before.
+// A stylesheet in <head> keeps the window white until it has arrived, while the boot screen's styles are inline and could
+// show at once. With media="print" the link no longer holds up painting; src/main.tsx waits for it and switches it on
+// before the app renders. It stays in <head>, ahead of the page stylesheets Vite adds there, because those build on it.
+// The preload keeps the download at its usual priority.
 function paintBeforeStyles(html) {
-  const links = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
-  if (!links.length) throw new Error("dist/index.html has no stylesheet link");
-  let output = html;
-  for (const link of links) output = output.replace(link, () => link.replace('rel="stylesheet"', 'rel="preload" as="style"'));
-  return replaceOne(output, /<\/body>/, () => `  ${links.join("\n    ")}\n  </body>`, "</body>");
+  return replaceOne(html, /<link rel="stylesheet"([^>]*)>/, (link, attributes) => [
+    `<link rel="preload" as="style"${attributes}>`,
+    `<link rel="stylesheet" media="print" data-app-styles${attributes}>`,
+    `<noscript>${link}</noscript>`,
+  ].join("\n    "), "stylesheet link");
 }
 
 // Each page's own code is a lazy chunk that the app requests only after the main bundle has run, one

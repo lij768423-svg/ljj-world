@@ -1,4 +1,3 @@
-import "../styles/home.css"; // before the component styles below, which build on it
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -11,6 +10,7 @@ import { Magnetic } from "../components/effects/Magnetic";
 import { SceneLineOrnaments } from "../components/effects/SceneLineOrnaments";
 import { InteractivePortrait } from "../components/InteractivePortrait";
 import { type Project, projects } from "../data/projects";
+import "../styles/home.css";
 
 function Hero({ onSelectScene }: { onSelectScene: (scene: HomeSceneId) => void }) {
   const reduceMotion = useReducedMotion();
