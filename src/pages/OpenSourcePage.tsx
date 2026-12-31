@@ -51,7 +51,7 @@ export function OpenSourcePage() {
             <h1>开源贡献</h1>
             <p data-no-translate>
               {say(`我提交给别人的项目、已经被采用的 PR：${count.merged} 个直接合并`, `Pull requests other projects accepted from me: ${count.merged} merged`)}
-              {count.takenIn ? say(`，${count.takenIn} 个由维护者收下代码后关闭，逐条核对过才算进来。`, `, and ${count.takenIn} closed after the maintainer took the code in, each checked by hand before it counted.`) : say("。", ".")}
+              {count.takenIn ? say(`，${count.takenIn} 个由维护者收下代码后关闭，已逐条核对。`, `, and ${count.takenIn} closed after the maintainer took the code in, each checked by hand.`) : say("。", ".")}
             </p>
           </div>
           <dl className="oss-totals">
