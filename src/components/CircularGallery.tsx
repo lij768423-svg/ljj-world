@@ -59,6 +59,24 @@ const INTRO_DURATION = 760;
 const INTRO_SETTLE = 100;
 const MEDIA_BUILD_BATCH = 1;
 
+const CARD_GAP = 1.15;
+
+function cardSize(screen: Size, viewport: Size) {
+  const scale = Math.max(0.22, screen.height / 1450);
+  return {
+    width: (viewport.width * (1235 * scale)) / screen.width,
+    height: (viewport.height * (1180 * scale)) / screen.height,
+  };
+}
+
+/** The photos the gallery opens on: the first one in the middle, the next ones to its right, the last ones to its left. */
+function openingPhotos(items: CircularGalleryItem[], screen: Size, viewport: Size) {
+  const { width } = cardSize(screen, viewport);
+  // 1.15 leaves room for the enlargement of the middle card and a slightly wider window.
+  const perSide = Math.max(1, Math.ceil(((viewport.width + width) / 2 / (width + CARD_GAP)) * 1.15 - 1));
+  return new Set(items.filter((_, index) => index <= perSide || index >= items.length - perSide).map((item) => item.image));
+}
+
 type GalleryImageResource = {
   texture: Texture;
   size: [number, number];
@@ -303,11 +321,11 @@ class GalleryMedia {
   resize(screen = this.screen, viewport = this.viewport) {
     this.screen = screen;
     this.viewport = viewport;
-    const scale = Math.max(0.22, this.screen.height / 1450);
-    this.plane.scale.y = (this.viewport.height * (1180 * scale)) / this.screen.height;
-    this.plane.scale.x = (this.viewport.width * (1235 * scale)) / this.screen.width;
+    const card = cardSize(screen, viewport);
+    this.plane.scale.y = card.height;
+    this.plane.scale.x = card.width;
     this.program.uniforms.uPlaneSizes.value = [this.plane.scale.x, this.plane.scale.y];
-    this.width = this.plane.scale.x + 1.15;
+    this.width = this.plane.scale.x + CARD_GAP;
     this.widthTotal = this.width * this.length;
     this.x = this.width * this.index;
     if (this.title) {
@@ -471,7 +489,6 @@ class CircularGalleryApp {
   private pointerClientY = 0;
   private snapTimer = 0;
   private mediaBuildRaf = 0;
-  private readyCount = 0;
   private imagesReady = false;
   private mediasReady = false;
   private resourcesReady = false;
@@ -518,11 +535,14 @@ class CircularGalleryApp {
     this.container.dataset.hoverY = "0";
     this.introComplete = this.reducedMotion;
     const imageResources = new Map<string, GalleryImageResource>();
-    const onImageReady = () => {
-      if (this.destroyed) return;
-      this.readyCount += 1;
-      if (this.readyCount < imageResources.size) return;
+    // The entrance waits for the photos it shows. The ones further along are asked for after those, so on a slow line
+    // they do not hold it up.
+    const opening = openingPhotos(props.items, screen, viewport);
+    const later: (() => void)[] = [];
+    const onImageReady = (source: string) => {
+      if (this.destroyed || !opening.delete(source) || opening.size > 0) return;
       this.imagesReady = true;
+      later.forEach((load) => load());
       this.tryMarkResourcesReady();
     };
     props.items.forEach((item) => {
@@ -547,14 +567,16 @@ class CircularGalleryApp {
         resource.ready = true;
         resource.listeners.forEach((listener) => listener(resource.size));
         resource.listeners.clear();
-        onImageReady();
+        onImageReady(item.image);
       };
       image.onerror = () => {
         resource.ready = true;
         resource.listeners.clear();
-        onImageReady();
+        onImageReady(item.image);
       };
-      image.src = item.image;
+      const load = () => { image.src = item.image; };
+      if (opening.has(item.image)) load();
+      else later.push(load);
     });
     let mediaIndex = 0;
     const buildMediaBatch = () => {

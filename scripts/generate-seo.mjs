@@ -228,7 +228,9 @@ function chunkClosure(key, seen = new Set()) {
 const isEnglish = (routePath) => /^\/en(?=\/|$)/.test(routePath);
 // These wait for today's GitHub numbers before they show (withLiveGitHub in src/App.tsx).
 const readsGitHub = /^\/(about|open-source|resume)$/;
-const homeFont = (await readdir(path.join(dist, "assets"))).find((file) => /^manrope-latin-wght-normal-.+\.woff2$/.test(file));
+// The home intro stays up until the first screen's fonts are in, so that page asks for all three straight away.
+const builtFiles = await readdir(path.join(dist, "assets"));
+const [homeFont, ...otherFonts] = ["manrope", "geist", "geist-mono"].map((family) => builtFiles.find((file) => file.startsWith(`${family}-latin-wght-normal-`)));
 
 function renderPreloads(routePath) {
   const base = routePath.replace(/^\/en(?=\/|$)/, "") || "/";
@@ -249,11 +251,11 @@ function renderPreloads(routePath) {
   }
   if (readsGitHub.test(base)) tags.push('<link rel="preload" as="fetch" crossorigin href="/data/github.json" />');
   if (base === "/") {
-    if (!homeFont) throw new Error("dist/assets has no Manrope file for the home boot screen");
+    if (!homeFont || otherFonts.includes(undefined)) throw new Error("dist/assets is missing a Latin font file the home page preloads");
     // The boot screen's wordmark, before the stylesheet that declares its font. "block" keeps the wordmark hidden for
     // the moment the font needs, instead of changing its shape on screen.
     tags.push(
-      `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${homeFont}" />`,
+      ...[homeFont, ...otherFonts].map((file) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${file}" />`),
       `<style>@font-face { font-family: "Manrope Variable"; font-style: normal; font-display: block; font-weight: 200 800; src: url(/assets/${homeFont}) format("woff2-variations"); }</style>`,
     );
   }

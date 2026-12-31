@@ -588,9 +588,10 @@ function App() {
       void Promise.allSettled(routeChunkLoaders.map((load) => load())).then(() => prefetchRoute(loadEnglish));
     };
     // On a slow line these downloads would hold up what the visitor is looking at, so the pictures and fonts of this
-    // page go first. The limit is for a picture that never finishes.
+    // page go first, including the ones the desk galleries draw on a canvas. The limit is for a picture that never finishes.
     const deadline = performance.now() + 20_000;
     const settled = () => document.fonts?.status !== "loading"
+      && !document.querySelector('.desk-page[data-intro-ready="false"]')
       && Array.from(document.images).every((image) => image.complete || image.loading === "lazy");
     const schedule = () => {
       timer = window.setTimeout(() => {

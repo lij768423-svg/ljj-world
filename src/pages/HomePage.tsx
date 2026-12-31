@@ -390,12 +390,22 @@ function FavoriteProjectsScene() {
     return () => window.clearInterval(timer);
   }, [order.length, rotating]);
 
+  // The covers are two screens down. They wait for the first screen's fonts and portrait, which on a slow line would
+  // otherwise share the bandwidth with them; three seconds at most. Coming back to the page they load straight away.
+  const [loadCovers, setLoadCovers] = useState(() => hasPlayedHomeEntryIntro);
+  useEffect(() => {
+    const allow = () => setLoadCovers(true);
+    void whenHeroReady().then(allow);
+    const cap = window.setTimeout(allow, 3000);
+    return () => window.clearTimeout(cap);
+  }, []);
+
   // Fetch the next cover ahead of its swap, so the wipe never uncovers an empty frame.
   useEffect(() => {
-    if (!canRotate) return;
+    if (!canRotate || !loadCovers) return;
     const upcoming = advanceFeatured(rotation, order.length);
     preloadCardImage(order[upcoming.slots[rotation.turn % 2]]);
-  }, [canRotate, order, rotation]);
+  }, [canRotate, loadCovers, order, rotation]);
 
   return (
     <section
@@ -465,8 +475,8 @@ function FavoriteProjectsScene() {
                     <div className="favorite-project-media">
                       <img
                         className={project.cardPreview.fit === "contain" ? "is-contain" : ""}
-                        src={project.cardPreview.image}
-                        srcSet={project.cardPreview.srcSet}
+                        src={loadCovers ? project.cardPreview.image : undefined}
+                        srcSet={loadCovers ? project.cardPreview.srcSet : undefined}
                         sizes={featuredCardSizes}
                         alt={project.cardPreview.alt}
                         width={project.cardPreview.width}
@@ -511,6 +521,15 @@ function HomeSceneRail({ activeScene, onSelect }: { activeScene: HomeSceneId; on
   );
 }
 
+/** Resolves once the first screen can be shown complete: its fonts are in and the portrait is decoded. */
+function whenHeroReady() {
+  const portrait = document.querySelector<HTMLImageElement>(".hero-intro .hero-portrait-image");
+  return Promise.all([
+    document.fonts?.ready ?? Promise.resolve(),
+    portrait ? portrait.decode().catch(() => undefined) : Promise.resolve(),
+  ]);
+}
+
 const homeEntryVerticalLines = Array.from({ length: 49 }, (_, index) => index);
 const homeEntryHorizontalLines = Array.from({ length: 28 }, (_, index) => index);
 let hasPlayedHomeEntryIntro = false;
@@ -538,13 +557,8 @@ function HomeEntryIntro({ onComplete }: { onComplete: () => void }) {
     };
     // Wait for the portrait and the web font, so the page never appears half-loaded and then pops,
     // but give the grid at least 1.2 s and never hold the dark layer longer than 3.5 s.
-    const portrait = document.querySelector<HTMLImageElement>(".hero-intro .hero-portrait-image");
-    const heroReady = Promise.all([
-      document.fonts?.ready ?? Promise.resolve(),
-      portrait ? portrait.decode().catch(() => undefined) : Promise.resolve(),
-    ]);
     const minimum = new Promise((resolve) => window.setTimeout(resolve, 1200));
-    void Promise.all([heroReady, minimum]).then(reveal);
+    void Promise.all([whenHeroReady(), minimum]).then(reveal);
     const cap = window.setTimeout(reveal, 3500);
     const fallback = window.setTimeout(finishIntro, 5200);
     return () => {
