@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { phosphorWeights } from "./scripts/phosphor-weights.mjs";
 import { previewRouting } from "./scripts/preview-routing.mjs";
 
 // Production marks the home boot screen in scripts/generate-seo.mjs. The dev server serves index.html for
@@ -17,7 +18,7 @@ function homeBootScreen(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), previewRouting(), homeBootScreen()],
+  plugins: [react(), phosphorWeights(), previewRouting(), homeBootScreen()],
   // scripts/generate-seo.mjs reads the manifest to preload each page's own chunk, then removes it.
   build: {
     manifest: true,
