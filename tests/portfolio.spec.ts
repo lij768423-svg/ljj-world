@@ -1058,7 +1058,9 @@ test("sensitive internal captures are not shipped", async () => {
     expect(exists, `${file} should not exist`).toBe(false);
   }
 
-  const applicationSource = (await Promise.all(["src/App.tsx", "src/data/projects.tsx", "src/data/deskScenes.ts", "src/pages/HomePage.tsx"].map((file) => readFile(file, "utf8")))).join("\n");
+  const applicationSource = (await Promise.all(["src/App.tsx", "src/data/projects.tsx", "src/data/deskScenes.ts", "src/pages/HomePage.tsx"].map((file) => readFile(file, "utf8"))))
+    .join("\n")
+    .replace(/^import .*;$/gm, ""); // "../data/projects" is a module, not a server path
   expect(applicationSource).not.toMatch(/\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])(?:\.\d{1,3}){2}\b/);
   expect(applicationSource).not.toMatch(/\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2})\b/);
   expect(applicationSource).not.toMatch(/\/(?:home|data)\//);
