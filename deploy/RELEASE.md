@@ -44,9 +44,11 @@ read `.bashrc`, so the line sets the PATH for `gh` and the proxy for GitHub itse
 40 12 * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin HTTPS_PROXY=http://127.0.0.1:7890 KUMA_RUN_TIMEOUT=20m /data/tools/kuma-run ljj-world-github /usr/bin/node $HOME/personal-portfolio/scripts/publish-github-data.mjs >>$HOME/.local/state/ljj-world-github.log 2>&1
 ```
 
-A pull request that a maintainer closes after taking the code in counts too; the rules are at the top of
-`scripts/snapshot-github.mjs`. If a pull request that is on the page is missing from the new list the script publishes
-nothing and fails. When it is really gone (its repository was deleted, say), run it once with `-- --allow-removals`.
+A pull request that a maintainer closes after taking the code in counts once `src/data/closedPulls.json` says so. The
+last line of the daily log, which the monitor passes on, says how many are waiting for that decision, and the lines
+above it name them. [docs/open-source-data.md](../docs/open-source-data.md) has the rules and the steps. If the new
+list lost a pull request that is on the page, or most of the stars, the script publishes nothing and fails. When it is
+really gone (its repository was deleted, say), run it once with `-- --allow-removals`.
 
 ## By hand
 
@@ -60,8 +62,7 @@ the release paths stay out of the package. A change of HEAD during packaging sto
 The server numbers describe the snapshot date. Before releasing, review the service descriptions
 and hardware captions separately. Refreshing the numbers does not verify which services are running.
 Incomplete GitHub pages, duplicate records and partial replies preserve the previous snapshot.
-A closed pull request counts only on evidence from its project: a complete release tag whose notes refer to
-it in that repository, or a commit of mine for it on the default branch.
+A closed pull request counts only when `src/data/closedPulls.json` confirms it.
 Run `node --test tests/github-snapshot.test.mjs tests/release-source.test.mjs` for offline checks.
 
 1. Extract `site.tar.gz` into a new, uniquely named directory under `releases/`.

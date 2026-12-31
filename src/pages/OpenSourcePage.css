@@ -1,6 +1,6 @@
-/* /open-source: accepted pull requests drawn as lines on a time rail, then my own repositories.
-   The base rules are the plain list that phones and touch screens get, with each line lying on its side next to
-   its title. The rail is the last block, for wide windows with a pointer. SubPage.css has the sheet. */
+/* /open-source: the latest pull requests, then all of them drawn as lines on a time rail, then my own repositories.
+   The base rules are the plain list that phones and touch screens get: one row per repository, which opens to its
+   pull requests with each line lying on its side next to the title. The rail is the last block, for wide windows with a pointer. SubPage.css has the sheet. */
 /* Title and totals */
 .oss-lead {
   display: grid;
@@ -78,13 +78,100 @@
   inset: -14px -8px;
 }
 
+.oss-stale {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The latest few */
+.oss-latest ul {
+  display: grid;
+}
+
+.oss-latest li {
+  border-bottom: 1px solid var(--line);
+}
+
+.oss-latest li a {
+  height: 100%;
+  padding-block: 12px 13px;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.oss-latest strong {
+  font-size: 0.86rem;
+  font-weight: 620;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.oss-latest-repo,
+.oss-latest-meta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.oss-latest-repo {
+  overflow-wrap: anywhere;
+}
+
+.oss-latest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+/* The dates in view, and the way to older ones when one rail cannot hold them all */
+.oss-range {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.oss-pager {
+  display: none;
+}
+
+.oss-rail button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.oss-unfold svg {
+  margin-left: 6px;
+  display: inline;
+}
+
 /* One repository and its pull requests */
-.oss-lanes > li + li {
-  margin-top: 30px;
+.oss-lanes > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.oss-lanes > li:not([data-open="no"]) {
+  border-bottom-color: var(--line-strong);
 }
 
 .oss-repo {
-  padding-block: 16px 10px;
+  position: relative;
+  min-height: 56px;
+  padding-block: 10px;
+  align-content: center;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: baseline;
@@ -99,8 +186,60 @@
   grid-column: 2;
 }
 
-.oss-repo > .oss-repo-count {
+.oss-repo > :is(.oss-repo-count, .oss-toggle) {
   grid-column: 3;
+}
+
+/* The list has the button, the rail the plain count. */
+.oss-repo > .oss-repo-count {
+  display: none;
+}
+
+.oss-repo > .oss-toggle {
+  min-width: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* The row right of the name opens it. */
+.oss-toggle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 160px;
+}
+
+.oss-toggle svg {
+  color: var(--accent);
+  transition: transform 160ms ease;
+}
+
+.oss-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.oss-lanes > [data-open="no"] .oss-pulls,
+.oss-lanes > [data-open="some"] .oss-pulls > li:nth-child(n + 7) {
+  display: none;
+}
+
+.oss-rail .oss-rest {
+  width: 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  color: var(--muted-strong);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-align: center;
 }
 
 .oss-repo h3 {
@@ -268,6 +407,7 @@
 
   .oss-repo h3 a:hover,
   .oss-pulls a:hover .oss-pull-title,
+  .oss-latest a:hover strong,
   .oss-own a:hover strong,
   .oss-card:hover strong {
     text-decoration: underline;
@@ -296,6 +436,20 @@
   .oss-own ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .oss-latest ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-left: 1px solid var(--line);
+  }
+
+  .oss-latest li {
+    border-right: 1px solid var(--line);
+  }
+
+  .oss-latest li a {
+    padding-inline: 12px;
+    grid-template-rows: auto 1fr auto;
+  }
 }
 
 /* The time rail */
@@ -304,6 +458,56 @@
     --oss-label: clamp(300px, 24.5vw, 350px);
     padding-block: 74px 28px;
     gap: 26px;
+  }
+
+  .oss-latest ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .oss-latest li a {
+    padding-block: 10px 11px;
+  }
+
+  .oss-latest strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .oss-pager {
+    display: inline-flex;
+    gap: 14px;
+  }
+
+  .oss-pager button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text);
+  }
+
+  .oss-pager button:disabled {
+    color: var(--muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .oss-repo > .oss-toggle,
+  .oss-rail .oss-rest,
+  .oss-lanes > li[data-open] .oss-pulls > li[data-elsewhere="true"] {
+    display: none;
+  }
+
+  .oss-repo > .oss-repo-count {
+    display: block;
+  }
+
+  .oss-lanes > li[data-open] .oss-pulls,
+  .oss-lanes > li[data-open] .oss-pulls > li[data-elsewhere="false"] {
+    display: block;
   }
 
   .oss-rail {
@@ -331,22 +535,21 @@
     position: relative;
     display: grid;
     grid-template-columns: var(--oss-label) minmax(0, 1fr);
-    border-bottom: 1px solid var(--line);
     /* Or a lane's empty space would cover the columns of the lanes above it. */
     pointer-events: none;
+  }
+
+  .oss-lanes > li:not([data-open="no"]) {
+    border-bottom-color: var(--line);
   }
 
   .oss-lanes > li :is(.oss-repo, a) {
     pointer-events: auto;
   }
 
-  .oss-lanes > li + li {
-    margin-top: 0;
-  }
-
   .oss-repo {
+    min-height: 0;
     padding: 2px 18px 2px 0;
-    align-content: center;
     align-items: center;
     column-gap: 12px;
     border-right: 1px solid var(--line-strong);
