@@ -8,14 +8,19 @@
 // live, which src/lib/liveGitHub.ts reads in the browser, on every static host (scripts/release-hosts.mjs). Every release brings its own copy, so nothing else on the
 // host changes and a rollback needs no extra step. The text in the prerendered HTML keeps the numbers of the release.
 //
-// It stops without touching the site when GitHub or `gh` fails, and when a pull request that is on the live page is
-// missing from the new list: GitHub search sometimes leaves items out, and the page must not lose one to that.
+// It stops without touching the site when GitHub or `gh` fails, and when the new list lost a pull request that is on the
+// live page or most of the stars: GitHub search sometimes leaves items out, and the page must not lose one to that.
+// A closed pull request that src/data/closedPulls.json does not confirm is no loss: it leaves the page, and the log says so.
+//
+// Closed pull requests that look taken in are listed in the log and counted in its last line. To put one on the page add
+// it to src/data/closedPulls.json; docs/open-source-data.md has the steps.
 //
 // Settings (environment): RELEASE_HOST, RELEASE_ROOT and SITE_ORIGIN, as in scripts/release.mjs.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { keyOfUrl, suspiciousLosses } from "./github-snapshot-data.mjs";
 import { releaseHosts } from "./release-hosts.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -47,14 +52,21 @@ const remote = (host, script, input) => execFileSync("ssh", ["-o", "BatchMode=ye
 
 const folder = mkdtempSync(path.join(os.tmpdir(), "github-data-"));
 let next;
+let pending;
+let notCounted;
 try {
   const file = path.join(folder, "github.json");
+  const pendingFile = path.join(folder, "pending.json");
+  const allow = flags.has("--allow-removals") ? ["--allow-removals"] : [];
   // GitHub sometimes answers a search with a short or repeated page, which the snapshot refuses. Ask again first.
-  withRetries("taking the snapshot", () => execFileSync(process.execPath, [path.join(root, "scripts", "snapshot-github.mjs"), "--output", file], { cwd: root, stdio: ["ignore", "ignore", "pipe"], timeout: 5 * 60_000 }));
+  withRetries("taking the snapshot", () => execFileSync(process.execPath, [path.join(root, "scripts", "snapshot-github.mjs"), "--output", file, "--pending", pendingFile, ...allow], { cwd: root, stdio: ["ignore", "ignore", "pipe"], timeout: 5 * 60_000 }));
   next = JSON.parse(readFileSync(file, "utf8"));
+  ({ pending, notCounted } = JSON.parse(readFileSync(pendingFile, "utf8")));
 } finally {
   rmSync(folder, { recursive: true, force: true });
 }
+
+for (const { url, release, commit } of pending) console.log(`waiting for a decision: ${url}${release || commit ? ` (looks taken in as ${release ?? commit})` : ""}`);
 
 // One host that cannot be reached must not keep the others on old numbers, so each is done on its own and the failures
 // are reported together at the end.
@@ -65,11 +77,11 @@ const publish = (host) => {
   const liveUrls = new Set(live.pullRequests.map(({ url }) => url));
   const nextUrls = new Set(next.pullRequests.map(({ url }) => url));
   const added = next.pullRequests.filter(({ url }) => !liveUrls.has(url));
-  const removed = live.pullRequests.filter(({ url }) => !nextUrls.has(url));
   for (const { url, release, commit } of added) console.log(`${host} new: ${url}${release || commit ? ` (closed, taken in as ${release ?? commit})` : ""}`);
-  if (removed.length && !flags.has("--allow-removals")) {
-    throw new Error(`${removed.length} pull request(s) on the live page are missing from the new list, nothing published: ${removed.map(({ url }) => url).join(" ")}`);
-  }
+  const explained = new Set(notCounted);
+  for (const { url } of live.pullRequests) if (!nextUrls.has(url) && explained.has(keyOfUrl(url))) console.log(`${host} off the page until closedPulls.json confirms it: ${url}`);
+  const problems = flags.has("--allow-removals") ? [] : suspiciousLosses(live, next, explained);
+  if (problems.length) throw new Error(`nothing published, ${problems.join("; ")}`);
   if (next.capturedAt < live.capturedAt) throw new Error(`the live file is newer (${live.capturedAt})`);
   if (flags.has("--dry-run")) return `${host} ${added.length} new`;
 
@@ -94,7 +106,7 @@ for (const host of releaseHosts) {
     failed.push(`${host}: ${error.message}`);
   }
 }
-const summary = `${next.pullRequests.length} pull requests (${done.join(", ") || "no host updated"}), ${next.own.totalStars} stars, captured ${next.capturedAt}`;
+const summary = `${next.pullRequests.length} pull requests (${done.join(", ") || "no host updated"}), ${next.own.totalStars} stars, captured ${next.capturedAt}${pending.length ? `, ${pending.length} waiting for a decision` : ""}`;
 if (failed.length) throw new Error(`${failed.join("; ")}. Done: ${summary}`);
 if (flags.has("--dry-run")) {
   console.log(`publish-github (dry run, nothing published): ${summary}`);

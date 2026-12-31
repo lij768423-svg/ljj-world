@@ -5,8 +5,10 @@ import builtInSnapshot from "./githubSnapshot.json" with { type: "json" };
 
 type Snapshot = {
   capturedAt: string;
+  // updatedAt, takenIn and includedIn came later (2026-12-31); a file from before still reads.
+  updatedAt?: string;
   user: string;
-  pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; release: string | null; commit: string | null; additions: number; deletions: number }>;
+  pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; takenIn?: boolean; release: string | null; commit: string | null; includedIn?: string | null; additions: number; deletions: number }>;
   repositories: Array<{ name: string; stars: number; forkOf: string | null }>;
   own: { totalStars: number; repositories: Array<{ name: string; url: string; stars: number; language: string | null; pushedAt: string }> };
 };
@@ -16,15 +18,18 @@ export type AcceptedPull = {
   number: number;
   title: string;
   url: string;
-  /** "2026-08-04", in UTC as GitHub reports it: the merge, or the close of one that shipped in a release. */
+  /** "2026-08-04", in UTC as GitHub reports it: the merge, or the close of one that was taken in. */
   date: string;
-  /** The version that shipped it, when the maintainer took the code in and closed it instead of merging. */
-  release: string | null;
-  /** The commit it landed as, when it was closed like that without a release being named. */
+  /** The maintainer took the code in and closed it instead of merging. */
+  takenIn: boolean;
+  /** The first version that has it. Null when there is none or it could not be verified. */
+  version: string | null;
+  /** The commit it landed as, when it was taken in without a version being known. */
   commit: string | null;
   additions: number;
   deletions: number;
-  /** Place on the time rail, 0 to 1. */
+  /** Which stretch of the time rail it is on, 0 for the newest, and its place there, 0 to 1. */
+  stretch: number;
   x: number;
   /** Length of its line above and below the lane's baseline, on one log scale (decades of lines). */
   up: number;
@@ -36,6 +41,9 @@ export type AcceptedPull = {
 const GAP_PER_ROOT_DAY = 0.4;
 // Beyond this many days the axis shows a break mark.
 const BREAK_AFTER_DAYS = 14;
+
+// A rail holds this many pull requests; more would leave columns too narrow to point at. Older ones get a rail of their own.
+const RAIL_COLUMNS = 50;
 
 // The room a label on the axis needs, as a share of the narrowest rail (about 610px in a 981px window). The rail gets
 // denser as pull requests come in; a label that would run into the one before it is left out.
@@ -53,44 +61,62 @@ const spaced = <T,>(items: T[], room: number, place: (item: T) => number) => {
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 const decades = (lines: number) => Math.log10(1 + lines);
 
-function describe(snapshot: Snapshot) {
-  const accepted = snapshot.pullRequests.map(({ acceptedAt, ...pull }) => ({ ...pull, date: acceptedAt.slice(0, 10) }));
+type Placed = { date: string; x: number };
+
+/** Gives every item (oldest first) its column on one rail, and works out the axis under it. */
+function layOut<T extends { date: string }>(items: T[]) {
   const columns: number[] = [];
-  accepted.forEach(({ date }, index) => {
+  items.forEach(({ date }, index) => {
     if (index === 0) columns.push(0.5);
-    else columns.push(columns[index - 1] + 1 + GAP_PER_ROOT_DAY * Math.sqrt(dayNumber(date) - dayNumber(accepted[index - 1].date)));
+    else columns.push(columns[index - 1] + 1 + GAP_PER_ROOT_DAY * Math.sqrt(dayNumber(date) - dayNumber(items[index - 1].date)));
   });
   const width = columns[columns.length - 1] + 0.5;
+  const placed = items.map((item, index) => ({ ...item, x: columns[index] / width }));
 
-  // Oldest first.
-  const pulls: AcceptedPull[] = accepted.map((pull, index) => ({
+  const firstOf = (key: (item: Placed) => string) => placed.filter((item, index) => index === 0 || key(item) !== key(placed[index - 1]));
+  const span = (match: (item: Placed) => boolean) => {
+    const xs = placed.filter(match).map(({ x }) => x);
+    return { from: xs[0], to: xs[xs.length - 1] };
+  };
+  const days = firstOf(({ date }) => date).map(({ date }) => ({ date, label: date.slice(8), ...span((item) => item.date === date) }));
+  const labelled = new Set(spaced(days, DAY_LABEL, ({ from, to }) => (from + to) / 2));
+  const months = firstOf(({ date }) => date.slice(0, 7)).map(({ date }) => ({ label: date.slice(0, 7).replace("-", "."), ...span((item) => item.date.startsWith(date.slice(0, 7))) }));
+
+  return {
+    placed,
+    axis: {
+      /** One column's share of the rail's width. */
+      step: 1 / width,
+      // Every day keeps its bracket.
+      days: days.map((day) => (labelled.has(day) ? day : { ...day, label: "" })),
+      months: spaced(months, MONTH_LABEL, ({ from }) => from),
+      breaks: days.slice(1).flatMap((day, index) => (
+        dayNumber(day.date) - dayNumber(days[index].date) > BREAK_AFTER_DAYS ? [(days[index].to + day.from) / 2] : []
+      )),
+    },
+  };
+}
+
+function describe(snapshot: Snapshot) {
+  const accepted = snapshot.pullRequests.map(({ acceptedAt, takenIn, release, includedIn, ...pull }) => ({
     ...pull,
-    x: columns[index] / width,
+    date: acceptedAt.slice(0, 10),
+    takenIn: takenIn ?? Boolean(release || pull.commit),
+    version: release ?? includedIn ?? null,
     up: decades(pull.additions),
     down: decades(pull.deletions),
   }));
 
-  const firstOf = (key: (pull: AcceptedPull) => string) => pulls.filter((pull, index) => index === 0 || key(pull) !== key(pulls[index - 1]));
-  const span = (match: (pull: AcceptedPull) => boolean) => {
-    const xs = pulls.filter(match).map(({ x }) => x);
-    return { from: xs[0], to: xs[xs.length - 1] };
-  };
-  const days = firstOf(({ date }) => date).map(({ date }) => ({ date, label: date.slice(8), ...span((pull) => pull.date === date) }));
-
-  const labelled = new Set(spaced(days, DAY_LABEL, ({ from, to }) => (from + to) / 2));
-  const months = firstOf(({ date }) => date.slice(0, 7)).map(({ date }) => ({ label: date.slice(0, 7).replace("-", "."), ...span((pull) => pull.date.startsWith(date.slice(0, 7))) }));
-
+  // The newest rail is always full; the oldest one holds the rest.
+  const stretches = [];
+  for (let end = accepted.length; end > 0; end -= RAIL_COLUMNS) stretches.push(layOut(accepted.slice(Math.max(0, end - RAIL_COLUMNS), end)));
+  // Oldest first.
+  const pulls: AcceptedPull[] = stretches.flatMap(({ placed }, stretch) => placed.map((pull) => ({ ...pull, stretch })).reverse()).reverse();
   const rail = {
-    /** One column's share of the rail's width. */
-    step: 1 / width,
+    /** Newest first. One scale for all of them. */
+    stretches: stretches.map(({ axis }) => axis),
     up: Math.max(...pulls.map(({ up }) => up)),
     down: Math.max(...pulls.map(({ down }) => down)),
-    // Every day keeps its bracket.
-    days: days.map((day) => (labelled.has(day) ? day : { ...day, label: "" })),
-    months: spaced(months, MONTH_LABEL, ({ from }) => from),
-    breaks: days.slice(1).flatMap((day, index) => (
-      dayNumber(day.date) - dayNumber(days[index].date) > BREAK_AFTER_DAYS ? [(days[index].to + day.from) / 2] : []
-    )),
   };
 
   // The repositories the pull requests went into, the best known first.
@@ -103,13 +129,29 @@ function describe(snapshot: Snapshot) {
     }))
     .sort((first, second) => second.stars - first.stars || second.pulls.length - first.pulls.length);
 
+  const takenIn = pulls.filter((pull) => pull.takenIn).length;
+  const updatedAt = snapshot.updatedAt ?? snapshot.capturedAt;
+  const monthBefore = new Date(Date.parse(updatedAt) - 30 * 86_400_000).toISOString().slice(0, 10);
+  const lately = pulls.filter(({ date }) => date >= monthBefore);
+
   return {
     pulls,
     /** How many of them were taken in by the maintainers and closed, not merged. */
-    takenIn: pulls.filter(({ release, commit }) => release || commit).length,
+    takenIn,
+    /** The numbers other pages quote. Take them from here, so every page says the same. */
+    totals: {
+      pulls: pulls.length,
+      merged: pulls.length - takenIn,
+      takenIn,
+      repositories: lanes.length,
+      ownStars: snapshot.own.totalStars,
+      /** In the 30 days before the snapshot. */
+      lately: { pulls: lately.length, repositories: new Set(lately.map(({ repository }) => repository)).size },
+    },
     rail,
     lanes,
-    capturedAt: snapshot.capturedAt,
+    /** When GitHub was last read: an ISO time, or only the day in an old file. */
+    updatedAt,
     repositoriesUrl: `https://github.com/${snapshot.user}?tab=repositories`,
     ownStars: snapshot.own.totalStars,
     /** Most stars first. */
@@ -123,6 +165,15 @@ export const builtInGitHub = describe(builtInSnapshot);
 export const formatCount = (value: number) => value.toLocaleString("en-US");
 export const formatDate = (date: string) => date.replaceAll("-", ".");
 
+/** "2026-12-31 04:40" where the reader is. The prerendered page has no reader yet and says UTC. */
+export function formatMoment(moment: string) {
+  if (!moment.includes("T")) return moment;
+  if (typeof document === "undefined") return `${moment.slice(0, 16).replace("T", " ")} UTC`;
+  const time = new Date(moment);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${time.getFullYear()}-${two(time.getMonth() + 1)}-${two(time.getDate())} ${two(time.getHours())}:${two(time.getMinutes())}`;
+}
+
 const isDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value));
 const isGitHubUrl = (value: unknown) => typeof value === "string" && value.startsWith("https://github.com/");
 const isWord = (value: unknown) => typeof value === "string" && value.length > 0;
@@ -133,11 +184,14 @@ export function readSnapshot(value: unknown): GitHubData | null {
   try {
     const snapshot = value as Snapshot;
     const names = new Set(snapshot.repositories.map(({ name }) => name));
-    const sound = isDate(snapshot.capturedAt) && snapshot.capturedAt >= builtInSnapshot.capturedAt
+    // Two files from one day are told apart by the time, where both have it.
+    const older = snapshot.updatedAt ? Date.parse(snapshot.updatedAt) < Date.parse(builtInSnapshot.updatedAt) : snapshot.capturedAt < builtInSnapshot.capturedAt;
+    const sound = isDate(snapshot.capturedAt) && (snapshot.updatedAt === undefined || isDate(snapshot.updatedAt)) && !older
       && snapshot.user === builtInSnapshot.user
       && snapshot.pullRequests.length > 0
       && snapshot.pullRequests.every((pull) => names.has(pull.repository) && isGitHubUrl(pull.url) && isWord(pull.title) && isDate(pull.acceptedAt)
-        && isWordOrNull(pull.release) && isWordOrNull(pull.commit) && [pull.number, pull.additions, pull.deletions].every(Number.isFinite))
+        && isWordOrNull(pull.release) && isWordOrNull(pull.commit)
+        && isWordOrNull(pull.includedIn ?? null) && [undefined, true, false].includes(pull.takenIn) && [pull.number, pull.additions, pull.deletions].every(Number.isFinite))
       && snapshot.repositories.every(({ name, stars, forkOf }) => /^[^/]+\/[^/]+$/.test(name) && Number.isFinite(stars) && isWordOrNull(forkOf))
       && Number.isFinite(snapshot.own.totalStars) && snapshot.own.repositories.length > 0
       && snapshot.own.repositories.every(({ name, url, stars, language, pushedAt }) => isWord(name) && isGitHubUrl(url) && Number.isFinite(stars) && isWordOrNull(language) && isDate(pushedAt));

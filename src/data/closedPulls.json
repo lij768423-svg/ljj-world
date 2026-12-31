@@ -1,0 +1,17 @@
+{
+  "user": "lij768423-svg",
+  "accepted": [
+    {"pull": "mw00/project-maya#1092", "release": "v1.1.71", "commit": null, "evidence": "https://github.com/mw00/project-maya/pull/1092#issuecomment-7064184602", "confirmed": "2026-12-25"},
+    {"pull": "mw00/project-maya#1123", "release": "v1.1.83", "commit": null, "evidence": "https://github.com/mw00/project-maya/pull/1123#issuecomment-7213709441", "confirmed": "2026-12-25"},
+    {"pull": "mw00/project-maya#1222", "release": "v1.1.83", "commit": null, "evidence": "https://github.com/mw00/project-maya/pull/1222#issuecomment-7213717336", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#9350", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9350#issuecomment-7922518581", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#9465", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9465#issuecomment-7922539469", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#9467", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9467#issuecomment-7922540964", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#9468", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9468#issuecomment-7922542499", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#9472", "release": "v0.2.37", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/9472#issuecomment-7922543985", "confirmed": "2026-12-25"},
+    {"pull": "Niko1221/Strata#11163", "release": "v0.2.42", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/11163#issuecomment-8045878959", "confirmed": "2026-12-25"},
+    {"pull": "bpx03/QEngine#204", "release": "v2.7.2", "commit": null, "evidence": "https://github.com/bpx03/QEngine/pull/204#issuecomment-8173445467", "confirmed": "2026-12-31"},
+    {"pull": "Niko1221/Strata#12076", "release": "v0.2.48", "commit": null, "evidence": "https://github.com/Niko1221/Strata/pull/12076#issuecomment-8255903653", "confirmed": "2026-12-31"}
+  ],
+  "declined": []
+}
