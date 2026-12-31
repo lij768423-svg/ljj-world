@@ -1,4 +1,4 @@
-import { optimizedCovers } from "./assets/optimizedCovers";
+import { blogIndex, type BlogSummary } from "./blogIndex";
 
 /**
  * Rich blocks inside a section. Code is shown verbatim and never translated, so keep comments
@@ -28,32 +28,13 @@ export function blogSectionText(section: BlogSection): string[] {
   });
 }
 
-export type BlogPost = {
-  slug: string;
-  title: string;
-  category: string;
-  date: string;
-  readingTime: string;
-  excerpt: string;
-  image: string;
-  srcSet?: string;
-  imageAlt: string;
-  imagePosition?: string;
-  intro: string;
-  sections: BlogSection[];
-};
+/** The body of a post. Its title, date, excerpt and cover are in blogIndex.ts. */
+type BlogArticle = { intro: string; sections: BlogSection[] };
 
-export const blogPosts: BlogPost[] = [
-  {
-    slug: "shared-memory-with-hindsight",
-    title: "用 Hindsight 让 AI 助手共用记忆",
-    category: "自建基础设施",
-    date: "2026.12.25",
-    readingTime: "7 分钟阅读",
-    excerpt: "Claude Code、Codex 和 ChatGPT 各记各的，我在家里的服务器上跑了一个 Hindsight 给它们共用。这里记的是一篇记忆怎么写才搜得到，怎么问才不漏，过时了怎么发现。",
-    image: "/assets/project-covers/hindsight-memory.webp",
-    imageAlt: "陶灰色卡片目录柜的概念封面，右边的抽屉拉开，一张砖红色卡片略高出其他卡片",
-    imagePosition: "center",
+export type BlogPost = BlogSummary & BlogArticle;
+
+const articles: Record<string, BlogArticle> = {
+  "shared-memory-with-hindsight": {
     intro: "我平时换着用 Claude Code、Codex 和 ChatGPT，它们的记忆互相看不到。机器上改了一处配置，只有当时干活的那个助手知道，换一个就得重新交代。从今年十月起，我在家里的服务器上跑 Hindsight，陆续把它们接到同一份记忆上。它是 MIT 许可的开源项目，安装和接口看官方文档就够，这篇只写用了两个多月以后留下来的做法，以及中间做错过什么。下面的脚本和改写大多由 Claude Code 动手，我提要求、做决定。",
     sections: [
       {
@@ -133,16 +114,7 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
-  {
-    slug: "spa-crawlable-pages",
-    title: "给纯 SPA 补上可被抓取的页面",
-    category: "独立开发",
-    date: "2026.10.25",
-    readingTime: "6 分钟阅读",
-    excerpt: "这个站所有路由共用一份 HTML，搜索引擎和分享卡片看到的都是首页。我没有改成服务端渲染，而是在构建后为每个路由生成自己的入口，再把 404、sitemap 和 RSS 一起补齐。",
-    image: "/assets/project-covers/writing-studio.webp",
-    imageAlt: "层叠纸页的概念封面",
-    imagePosition: "center",
+  "spa-crawlable-pages": {
     intro: "这个作品集是一个 React 单页应用，内容都在仓库里，没有后端。它的代价是：无论访问哪条路由，服务器返回的都是同一份 index.html，标题、描述和分享图全是首页的，不存在的路径也返回 200。查了一下收录情况，Google 只收了六个页面且标题是英文版，Bing 一条没有，百度被 Cloudflare 托管的 robots 挡在外面。这篇记录我怎么在不引入服务端渲染的前提下，让每个页面在被抓取时看起来是它自己。",
     sections: [
       {
@@ -209,16 +181,7 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
-  {
-    slug: "pluggable-city-travel-agent",
-    title: "一套代码接入十座城市：行记的可插拔城市设计",
-    category: "Agent 项目",
-    date: "2026.10.25",
-    readingTime: "6 分钟阅读",
-    excerpt: "行记最早只会做杭州。把城市从代码里拆出去以后，接入一座新城市变成一条命令和九个步骤，剩下的交给门槛和人。",
-    image: "/assets/project-covers/travel-agent.webp",
-    imageAlt: "纸艺地图与黏土塔楼的旅行规划概念封面",
-    imagePosition: "center",
+  "pluggable-city-travel-agent": {
     intro: "行记是我的毕业设计：大模型负责理解需求和选点，OR-Tools 负责排时间和路线，规则校验器负责兜底。第一版只做杭州，所有城市相关的东西都写在代码和数据表里。要接南京时才发现，真正的工作不是改规划逻辑，而是把“杭州”从代码里一点点抠出来。这篇记录现在的做法：程序只按配置运行，接入新城市由一条命令完成，通过评测门槛之后才允许启用。",
     sections: [
       {
@@ -301,16 +264,7 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
-  {
-    slug: "grok-register-panel",
-    title: "Grok Register Panel：哪些失败值得重试",
-    category: "开发者工具",
-    date: "2026.08.07",
-    readingTime: "4 分钟阅读",
-    excerpt: "批次卡住以后，先看是网络、邮箱还是授权出了问题。这里记录面板里的失败分类、补录和几个安全限制。",
-    ...optimizedCovers["grok-register-panel"],
-    imageAlt: "Grok Register Panel 控制台界面封面",
-    imagePosition: "center top",
+  "grok-register-panel": {
     intro: "Grok Register Panel 基于 AaronL725/grok-register 扩展，上游已经有注册流程，我加的是批次控制、Live 面板和配套管理功能。这篇不列完整功能清单，只说一个贯穿这些改动的问题：任务失败以后，下一步该做什么？",
     sections: [
       {
@@ -362,16 +316,7 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
-  {
-    slug: "home-server-as-a-product",
-    title: "家里那台服务器：入口、备份和更新",
-    category: "自建基础设施",
-    date: "2026.08.05",
-    readingTime: "3 分钟阅读",
-    excerpt: "装服务不难，难的是过一阵子还知道它的数据在哪、谁能访问、坏了怎么恢复。",
-    image: "/assets/project-covers/home-lab.webp",
-    imageAlt: "自建服务器与工具箱概念封面",
-    imagePosition: "center top",
+  "home-server-as-a-product": {
     intro: "家里的服务器放了照片、笔记和开发工具，也跑一些实验服务。它们对可靠性的要求不一样：实验可以重装，个人数据不能靠“应该没事”来保管。我整理这台机器时，先看访问入口和数据位置，再看还能装什么。",
     sections: [
       {
@@ -400,16 +345,7 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
-  {
-    slug: "ai-study-workflow",
-    title: "做 408 题库时，我先改了错题复习",
-    category: "学习产品",
-    date: "2026.08.02",
-    readingTime: "3 分钟阅读",
-    excerpt: "题目收藏得再多，也不等于会做。记录选错的原因、安排重做、核对 AI 解释，才是这套题库想解决的事。",
-    image: "/assets/project-covers/408-web.webp",
-    imageAlt: "408 学习产品概念封面",
-    imagePosition: "center center",
+  "ai-study-workflow": {
     intro: "408 题库围绕四门课整理了搜索、作答、错题和复习入口。做这个项目时，我更在意答错之后还能不能找到这道题，而不是答完以后出现多漂亮的统计图。下面说说错题记录和 AI 解释为什么需要分开处理。",
     sections: [
       {
@@ -438,16 +374,7 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
-  {
-    slug: "two-desk-setups",
-    title: "学校和家里的两张桌子",
-    category: "工作空间",
-    date: "2026.07.29",
-    readingTime: "2 分钟阅读",
-    excerpt: "学校那张桌子要留地方看书，家里那张要能折腾硬件。颜色和设备不同，主要是因为用法不同。",
-    image: "/assets/project-covers/two-desk-setups.webp",
-    imageAlt: "黏土微缩书桌与桌面小物的概念封面",
-    imagePosition: "center",
+  "two-desk-setups": {
     intro: "站里的桌搭照片分成学校和家里两组。学校偏暖色，家里偏冷色，这是我自己的搭配习惯，不能据此说哪种灯光更利于学习。比起统一风格，我更关心书摊开以后有没有地方写字，接设备时要不要先搬一堆东西。",
     sections: [
       {
@@ -476,16 +403,7 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
-  {
-    slug: "solo-delivery-boundaries",
-    title: "一个人做网站，先说清楚哪些不做",
-    category: "独立开发",
-    date: "2026.07.24",
-    readingTime: "3 分钟阅读",
-    excerpt: "页面、后台、咨询和部署都要做时，我会先列清楚首版范围，以及每一项怎么验收。",
-    image: "/assets/project-covers/law-site.webp",
-    imageAlt: "律师事务所数字站概念封面",
-    imagePosition: "center top",
+  "solo-delivery-boundaries": {
     intro: "做律所这类网站，首页只是一部分。服务介绍、人员、案例和文章要能找到，后面还会有人更新内容。一个人同时处理页面和部署，很容易把“可以做”写成“这版必须做”。我更愿意先把首版范围写具体。",
     sections: [
       {
@@ -514,8 +432,13 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
+};
 
-];
+export const blogPosts: BlogPost[] = blogIndex.map((post) => {
+  const article = articles[post.slug];
+  if (!article) throw new Error(`src/blog.ts has no text for the post ${post.slug}`);
+  return { ...post, ...article };
+});
 
 export function getBlogPost(slug?: string) {
   return blogPosts.find((post) => post.slug === slug);

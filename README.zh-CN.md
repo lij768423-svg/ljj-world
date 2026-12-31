@@ -70,7 +70,7 @@ flowchart LR
 
 | 想修改的内容 | 从这里开始 |
 | --- | --- |
-| 项目标题、标签、封面与链接 | [App.tsx 的 `projects`](src/App.tsx) · [项目页](src/pages/ProjectPages.tsx) · [双螺旋](src/components/ProjectHelix.tsx) |
+| 项目标题、标签、封面与链接 | [`projects`](src/data/projects.tsx) · [项目页](src/pages/ProjectPages.tsx) · [双螺旋](src/components/ProjectHelix.tsx) |
 | 服务说明与硬件参数 | [服务器页](src/pages/SystemsPage.tsx) · [整机拆解](src/components/ServerExplodedStory.tsx) · [快照格式化](src/data/server.ts) |
 | 桌搭相册与个人介绍 | [桌搭页](src/pages/DeskArchivePage.tsx) · [OGL 画廊](src/components/CircularGallery.tsx) · [关于页](src/pages/AboutPage.tsx) |
 | 文章与翻译 | [文章数据](src/blog.ts) · [翻译映射](src/i18n/portfolioTranslations.ts) · [语言路由](src/i18n/languageRouting.ts) |

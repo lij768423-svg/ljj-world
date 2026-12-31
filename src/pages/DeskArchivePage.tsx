@@ -6,7 +6,22 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import { createPortal } from "react-dom";
 import { SceneLineOrnaments } from "../components/effects/SceneLineOrnaments";
 import type { CircularGalleryClick } from "../components/CircularGallery";
-import { CircularGallery, type ThemeMode, deskScenes, homeGalleryItems, schoolGalleryItems } from "../App";
+import { CircularGallery, type ThemeMode } from "../App";
+import { deskScenes, homeGalleryItems, schoolGalleryItems } from "../data/deskScenes";
+
+const deskGalleryPreloads = new Map<string, HTMLImageElement>();
+
+/** Fetches the photos before the visit, once a pointer rests on the link to this page. */
+export function preloadDeskGalleryImages() {
+  if (typeof Image === "undefined") return;
+  [...homeGalleryItems, ...schoolGalleryItems].forEach((item) => {
+    if (deskGalleryPreloads.has(item.image)) return;
+    const image = new Image();
+    image.decoding = "async";
+    image.src = item.image;
+    deskGalleryPreloads.set(item.image, image);
+  });
+}
 
 function DeskGalleryFallback({ label }: { label: string }) {
   return (

@@ -3,14 +3,34 @@ import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
 import { AnimatePresence } from "motion/react";
 import { Suspense, useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ProjectHelix, type ProjectPreview, type Project, projects, usePhoneLayout } from "../App";
+import { ProjectHelix, usePhoneLayout } from "../App";
 import { ProjectCardLink, ProjectPaper } from "../components/ProjectPaper";
+import { type Project, type ProjectPreview, projects } from "../data/projects";
 
 type IndexProject = Project & { preview: ProjectPreview };
 
 // Built once: the helix rebuilds its WebGL scene whenever this array changes identity, and the
 // language switch re-renders the route.
 const indexProjects: IndexProject[] = projects.map((project) => ({ ...project, preview: project.cardPreview }));
+
+const projectCardPreloads = new Map<string, HTMLImageElement>();
+
+/** Fetches the covers before the visit, once a pointer rests on the link to this page. */
+export function preloadProjectCardImages() {
+  if (typeof Image === "undefined") return;
+  projects.forEach((project) => {
+    const preview = project.cardPreview;
+    if (projectCardPreloads.has(preview.image)) return;
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    if (preview.srcSet) image.srcset = preview.srcSet;
+    if (preview.sizes) image.sizes = preview.sizes;
+    image.src = preview.image;
+    void image.decode().catch(() => undefined);
+    projectCardPreloads.set(preview.image, image);
+  });
+}
 
 export function ProjectsPage() {
   const isPhone = usePhoneLayout();

@@ -85,7 +85,7 @@ test("every capability names a project with a public link", async ({ page }, tes
   const missing = await page.evaluate(async () => {
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { aboutCapabilityLinks } = await load("/src/data/aboutCapabilities.ts");
-    const { projects } = await load("/src/App.tsx");
+    const { projects } = await load("/src/data/projects.tsx");
     const { getBlogPost } = await load("/src/blog.ts");
     const groups = Object.values(aboutCapabilityLinks) as Array<{ projectIds: string[]; pages?: Array<{ blogSlug?: string }> }>;
     return groups.flatMap(({ projectIds, pages = [] }) => [

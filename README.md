@@ -70,7 +70,7 @@ flowchart LR
 
 | To change | Start here |
 | --- | --- |
-| Project titles, tags, covers and links | [`projects` in App.tsx](src/App.tsx) · [ProjectsPage](src/pages/ProjectPages.tsx) · [ProjectHelix](src/components/ProjectHelix.tsx) |
+| Project titles, tags, covers and links | [`projects`](src/data/projects.tsx) · [ProjectsPage](src/pages/ProjectPages.tsx) · [ProjectHelix](src/components/ProjectHelix.tsx) |
 | Service descriptions and hardware figures | [SystemsPage](src/pages/SystemsPage.tsx) · [ServerExplodedStory](src/components/ServerExplodedStory.tsx) · [Snapshot formatting](src/data/server.ts) |
 | Desk galleries and profile | [DeskArchivePage](src/pages/DeskArchivePage.tsx) · [OGL gallery](src/components/CircularGallery.tsx) · [AboutPage](src/pages/AboutPage.tsx) |
 | Articles and translations | [blog.ts](src/blog.ts) · [Translation map](src/i18n/portfolioTranslations.ts) · [Language routing](src/i18n/languageRouting.ts) |

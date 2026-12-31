@@ -7,8 +7,9 @@ import { motion, useReducedMotion, useSpring, useTransform } from "motion/react"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "wouter";
-import { ExternalLink, projects } from "../App";
-import { getBlogPost } from "../blog";
+import { ExternalLink } from "../App";
+import { projects } from "../data/projects";
+import { findBlogSummary } from "../blogIndex";
 import { aboutCapabilityLinks, type AboutCapabilityId } from "../data/aboutCapabilities";
 import { AboutBlurText } from "./AboutBlurText";
 
@@ -30,7 +31,7 @@ const entriesFor = (id: AboutCapabilityId): Entry[] => {
   });
   const local = pages.flatMap((page) => {
     if (!("blogSlug" in page)) return [{ key: page.href, ...page, external: false }];
-    const post = getBlogPost(page.blogSlug);
+    const post = findBlogSummary(page.blogSlug);
     return post ? [{ key: post.slug, title: post.title, href: `/blog/${post.slug}`, image: post.image, external: false }] : [];
   });
   return [...linked, ...local];

@@ -9,7 +9,7 @@ import { motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "wouter";
-import { getBlogPost } from "../blog";
+import { findBlogSummary } from "../blogIndex";
 
 type PaperPreview = {
   image: string;
@@ -109,7 +109,7 @@ export function ProjectPaper({ project, entry, dust, onClose }: {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
   const card = entry.from === "card" ? cardEntry(entry) : null;
-  const post = getBlogPost(project.article);
+  const post = findBlogSummary(project.article);
 
   // The picture the dust is made from. It is taken as soon as the sheet opens (not after it lands), so it is
   // ready within a few hundred milliseconds; a close that comes sooner waits a little for it (DUST_WAIT_MS).

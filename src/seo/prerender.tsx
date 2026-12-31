@@ -6,8 +6,9 @@
 // data the page shows.
 import type { ReactNode } from "react";
 import { prerender } from "react-dom/static";
-import App, { projects } from "../App";
+import App from "../App";
 import { getBlogPost } from "../blog";
+import { projects } from "../data/projects";
 import { languageFromPath, stripLanguagePrefix, withLanguagePrefix } from "../i18n/languageRouting";
 import { topologyCategories } from "../pages/SystemsPage";
 import { renderPageText } from "./pageText";

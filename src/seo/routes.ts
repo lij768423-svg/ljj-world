@@ -2,11 +2,14 @@ import { getPageMetadata } from "../App";
 import { blogPosts, type BlogContent, type BlogPost } from "../blog";
 import githubSnapshot from "../data/githubSnapshot.json" with { type: "json" };
 import { withLanguagePrefix } from "../i18n/languageRouting";
-import { translatePortfolioText, type PortfolioLanguage } from "../i18n/PortfolioLanguage";
+import { loadEnglish, translatePortfolioText, type PortfolioLanguage } from "../i18n/PortfolioLanguage";
 import { shareCardPath, shareCardSize } from "./shareCards";
 
 export { shareCardPath, shareCardSize };
 export { renderRetiredProjectPage, retiredProjectPaths } from "./retiredProjects";
+
+// Only build scripts import this module; everything below may translate right away.
+await loadEnglish();
 
 export const siteOrigin = "https://ljj.world";
 export const siteName = "ljj.world";
