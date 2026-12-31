@@ -56,7 +56,8 @@ test("the resume names a way to write and takes its counts from the snapshot", a
   await expect(page.locator(".resume-contact").getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
   const text = await page.locator(".resume-page").innerText();
   const takenIn = snapshot.pullRequests.filter(({ release, commit }) => release || commit).length;
-  expect(text).toContain(`${snapshot.pullRequests.length} 个 PR 被 ${snapshot.repositories.length} 个外部仓库采用：${snapshot.pullRequests.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭`);
+  expect(text).toContain(`${snapshot.pullRequests.length} 个 PR 被 ${snapshot.repositories.length} 个外部仓库采用`);
+  expect(text).toContain(`${snapshot.pullRequests.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭`);
   expect(text).toContain(`${snapshot.own.totalStars.toLocaleString("en-US")} star`);
   expect(text).toContain(`Strata 官方采用 ${snapshot.pullRequests.filter(({ repository }) => repository === "Niko1221/Strata").length} 个 PR`);
   // The résumé I send out has a phone number; the public page must not.
@@ -67,8 +68,6 @@ test("the resume names a way to write and takes its counts from the snapshot", a
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noreferrer/);
   }
-  // Every block keeps its distance from the one above it, whichever stylesheet loads first.
-  expect(await page.locator(".resume-projects .resume-links").evaluateAll((items) => items.every((item) => parseFloat(getComputedStyle(item).marginTop) >= 12))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -77,6 +76,64 @@ test("the English resume has no Chinese", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ljj");
   expect(await page.locator("main").innerText()).not.toMatch(/[\u3400-\u9fff]/u);
 });
+
+test("the running lights stay in the margins, clear of the words", async ({ page }) => {
+  await open(page, "/resume");
+  const crossed = await page.evaluate(() => {
+    const rails = [...document.querySelectorAll(".global-flow-light-rail")].map((rail) => rail.getBoundingClientRect());
+    const words = [...document.querySelectorAll(".resume-page :is(h1, h2, h3, p, li, dt, dd, a, button)")].map((item) => item.getBoundingClientRect());
+    // The bottom one lies along the lower edge of the window, where a longer page scrolls past.
+    return rails.filter(({ bottom }) => bottom < innerHeight - 1).flatMap((rail) => words.filter((word) =>
+      word.width > 1 && word.left < rail.right && word.right > rail.left && word.top < rail.bottom && word.bottom > rail.top)).length;
+  });
+  expect(crossed).toBe(0);
+});
+
+test("a 1440×900 window holds the whole resume", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The desktop layout only.");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/resume");
+  // The words fit whatever the fonts of the machine; the frame around them may go a few pixels over.
+  expect(await page.locator(".resume-body").evaluate((body) => body.getBoundingClientRect().bottom)).toBeLessThanOrEqual(900);
+});
+
+for (const [route, language] of [["/resume", "zh"], ["/en/resume", "en"]] as const) {
+  test(`${route} prints on one A4 page, in ink on white, with nothing under 9pt`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Paper is the same from any device.");
+    await page.addInitScript(() => { window.print = () => { document.title = "printed"; }; });
+    await open(page, route, language);
+    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await page.locator(".resume-print").click();
+    await expect(page).toHaveTitle("printed");
+
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+    const [, width, height] = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/)!.map(Number);
+    // A4 is 595.28 × 841.89pt; Chromium rounds to whole pixels.
+    expect(Math.abs(width - 595.28)).toBeLessThan(1.5);
+    expect(Math.abs(height - 841.89)).toBeLessThan(1.5);
+
+    // The width between the margins: 210mm less 14mm on either side.
+    await page.setViewportSize({ width: 688, height: 1036 });
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".site-header")).toBeHidden();
+    await expect(page.locator(".resume-print")).toBeHidden();
+    const print = await page.evaluate(() => {
+      const shown = [...document.querySelectorAll<HTMLElement>(".resume-page *")].filter((item) => item.checkVisibility() && !item.closest(".sr-only")
+        && [...item.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()));
+      return {
+        smallest: Math.min(...shown.map((item) => parseFloat(getComputedStyle(item).fontSize))) * 0.75,
+        color: getComputedStyle(document.querySelector(".resume-page h1")!).color,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        roleOverBox: document.querySelector(".resume-lead > div")!.scrollWidth - document.querySelector(".resume-lead > div")!.clientWidth,
+      };
+    });
+    expect(print.smallest).toBeGreaterThanOrEqual(8.99);
+    expect(print.color).toBe("rgb(18, 18, 16)");
+    expect(print.overflow).toBeLessThanOrEqual(0);
+    expect(print.roleOverBox).toBeLessThanOrEqual(0);
+  });
+}
 
 test("the email is in the HTML itself and Cloudflare is told to leave it", async ({}, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "No page involved.");

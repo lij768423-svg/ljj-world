@@ -40,9 +40,13 @@ export function describeResume({ pulls, lanes, takenIn, ownStars }: GitHubData) 
       },
     ],
 
+    // The claim is set large, the detail follows it as one sentence.
     openSource: {
-      zh: `${pulls.length} 个 PR 被 ${lanes.length} 个外部仓库采用：${pulls.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭。自己的仓库累计 ${stars} star。`,
-      en: `${pulls.length} pull requests accepted by ${lanes.length} outside repositories: ${pulls.length - takenIn} merged, ${takenIn} taken in by the maintainers and then closed. My own repositories have ${stars} stars.`,
+      claim: { zh: `${pulls.length} 个 PR 被 ${lanes.length} 个外部仓库采用`, en: `${pulls.length} pull requests accepted by ${lanes.length} outside repositories` },
+      detail: {
+        zh: `${pulls.length - takenIn} 个直接合并，${takenIn} 个由维护者收下代码后关闭。自己的仓库累计 ${stars} star。`,
+        en: `${pulls.length - takenIn} merged, ${takenIn} taken in by the maintainers and then closed. My own repositories have ${stars} stars.`,
+      },
     },
 
     projects: [
