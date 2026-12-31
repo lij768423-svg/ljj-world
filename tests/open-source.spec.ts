@@ -446,7 +446,8 @@ test.describe("the daily file", () => {
         const pageInfo = { hasNextPage: false, endCursor: null };
         const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
         const user = { data: { user: { repositories: { totalCount: 1, pageInfo, nodes: [{ name: "x", url: "https://github.com/x", isPrivate: false, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null }] } } } };
-        command("gh", `#!${process.execPath}\nconst args = process.argv.join(" "); console.log(JSON.stringify(args.includes("is:unmerged") ? ${JSON.stringify(search(closed))} : args.includes("is:merged") ? ${JSON.stringify(search(numbers.map(pull)))} : ${JSON.stringify(user)}));`);
+        const noReleases = { data: { repository: { releases: { totalCount: 0, pageInfo, nodes: [] } } } };
+        command("gh", `#!${process.execPath}\nconst args = process.argv.join(" "); console.log(JSON.stringify(args.includes("releases(first") ? ${JSON.stringify(noReleases)} : args.includes("is:unmerged") ? ${JSON.stringify(search(closed))} : args.includes("is:merged") ? ${JSON.stringify(search(numbers.map(pull)))} : ${JSON.stringify(user)}));`);
         return spawnSync(process.execPath, ["scripts/publish-github-data.mjs", ...flags], {
           cwd: root, encoding: "utf8", env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_USER: "test", RELEASE_HOST: "host", RELEASE_ROOT: path.join(folder, "site"), SITE_ORIGIN: `file://${folder}/site/current` },
         });
