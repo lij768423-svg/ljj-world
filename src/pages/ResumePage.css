@@ -1,21 +1,48 @@
-/* /resume: contact at the top, projects in the wide column, everything short beside them. One column on phones. */
+/* /resume: who and what for at the top, projects in the wide column, everything short beside them. A 1440×900 window
+   holds all of it, a phone gets one column, and paper gets one A4 page (the print rules are at the end). */
+.resume-sheet {
+  padding-block: 70px 40px;
+  gap: 32px;
+}
+
+.resume-print {
+  position: relative;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-strong);
+  font-size: 0.7rem;
+  line-height: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.resume-print::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+
 .resume-lead {
   display: grid;
-  gap: 28px;
+  gap: 24px;
 }
 
 .resume-lead h1 {
   font-family: var(--display);
-  font-size: clamp(2.6rem, 4.5vw, 4rem);
+  font-size: clamp(2.6rem, 3.9vw, 3.5rem);
   font-weight: 720;
   line-height: 1;
 }
 
-.resume-lead p {
-  margin-top: 16px;
-  color: var(--muted-strong);
-  font-size: 0.9rem;
-  line-height: 1.65;
+.resume-lead h1 + p {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 640;
+  line-height: 1.4;
 }
 
 .resume-contact {
@@ -24,7 +51,7 @@
 }
 
 .resume-contact > div {
-  padding: 12px 16px 14px;
+  padding: 10px 16px 12px;
 }
 
 .resume-contact > div + div {
@@ -34,111 +61,164 @@
 .resume-contact dt {
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   line-height: 1.4;
 }
 
 .resume-contact dd {
-  margin-top: 5px;
-  font-size: 0.95rem;
+  margin-top: 4px;
+  font-size: 0.92rem;
   font-weight: 620;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
+.resume-contact dd span {
+  display: block;
+  color: var(--muted-strong);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
 .resume-body {
   display: grid;
-  gap: 40px;
+  gap: 36px;
+}
+
+.resume-page .sub-heading {
+  padding-bottom: 8px;
+}
+
+.resume-page :is(p, li) {
+  text-wrap: pretty;
+}
+
+.resume-page h3 {
+  font-size: 0.88rem;
+  font-weight: 660;
+  line-height: 1.45;
+}
+
+.resume-open-source > p,
+.resume-side p {
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.resume-open-source > .resume-claim {
+  margin-top: 8px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 640;
+}
+
+.resume-claim strong {
+  color: var(--accent);
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .resume-side {
   display: grid;
   align-content: start;
-  gap: 36px;
+  gap: 26px;
 }
 
-.resume-page h3 {
-  font-size: 0.9rem;
-  font-weight: 660;
-  line-height: 1.45;
+.resume-side section > :is(p, div + div) {
+  margin-top: 8px;
 }
 
-.resume-side :is(h3, section > p) {
-  margin-top: 14px;
+.resume-claim + p {
+  margin-top: 2px;
 }
 
-.resume-side p {
-  color: var(--muted-strong);
-  font-size: 0.82rem;
-  line-height: 1.65;
+.resume-side section > p + p {
+  margin-top: 6px;
 }
 
-.resume-side h3 + p {
-  margin-top: 4px;
+.resume-skill p {
+  margin-top: 2px;
 }
 
+/* Projects: the name and dates in a narrow column of their own, what was done beside them. */
 .resume-projects > ul > li {
-  padding-block: 20px 22px;
+  padding-block: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.resume-projects > ul > li:last-child {
+  padding-bottom: 0;
 }
 
 .resume-projects > ul > li + li {
   border-top: 1px solid var(--line);
 }
 
-.resume-project-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 20px;
-}
-
 .resume-project-head h3 {
+  margin-bottom: 4px;
   font-size: 1.05rem;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .resume-project-head p,
-.resume-project-meta {
+.resume-stack {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.6;
 }
 
-.resume-project-meta {
-  margin-top: 5px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
+/* Closes the gaps around the dots, so a list of tools stays on one line on a phone. */
+.resume-stack {
+  word-spacing: -0.25em;
 }
 
 .resume-projects li li {
   position: relative;
-  max-width: 48rem;
-  margin-top: 9px;
   padding-left: 16px;
   color: var(--muted-strong);
   font-size: 0.86rem;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
+.resume-projects li li + li {
+  margin-top: 5px;
+}
+
+/* Borders rather than a background: browsers leave backgrounds off paper. */
 .resume-projects li li::before {
   content: "";
   position: absolute;
-  top: 0.75em;
+  top: calc(0.8em - 2.5px);
   left: 1px;
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
+  border: 2.5px solid var(--accent);
   transform: rotate(45deg);
 }
 
+.resume-project-foot {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+}
+
 .resume-links {
-  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
+}
+
+.resume-open-source > .resume-links {
+  margin-top: 8px;
 }
 
 .resume-page .resume-links a {
@@ -162,7 +242,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .resume-page :is(.resume-contact, .resume-links, h3) a:hover {
+  .resume-print:hover {
+    color: var(--text);
+  }
+
+  .resume-page :is(.resume-contact, .resume-links) a:hover {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-decoration-thickness: 1px;
@@ -171,6 +255,13 @@
 }
 
 @media (min-width: 700px) {
+  .resume-projects > ul > li {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (min-width: 981px) {
   .resume-lead {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
@@ -178,24 +269,258 @@
   }
 
   .resume-contact {
-    grid-template-columns: repeat(2, auto);
+    grid-template-columns: repeat(3, auto);
   }
 
   .resume-contact > div + div {
     border-top: 0;
     border-left: 1px solid var(--line);
   }
-}
 
-/* The projects span both parts of the side column. */
-@media (min-width: 981px) {
+  .resume-sheet {
+    padding-block: 60px 22px;
+    gap: 20px;
+  }
+
+  /* The projects span both parts of the side column. */
   .resume-body {
-    grid-template-columns: clamp(270px, 25vw, 340px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 25.6vw, 380px);
     grid-template-rows: auto 1fr;
-    gap: 36px clamp(40px, 5vw, 72px);
+    gap: 18px clamp(32px, 3.4vw, 60px);
+  }
+
+  .resume-open-source {
+    grid-area: 1 / 2;
   }
 
   .resume-projects {
-    grid-area: 1 / 2 / 3 / 3;
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .resume-side {
+    grid-area: 2 / 2;
+    gap: 18px;
+  }
+}
+
+/* One A4 page, ink on white in either theme, with nothing under 9pt. A named page leaves the other routes' paper alone. */
+@page resume {
+  size: A4;
+  margin: 11mm 14mm;
+}
+
+@media print {
+  :root:root:has(.resume-page) {
+    color-scheme: light;
+    --bg: #fff;
+    --text: #121210;
+    --muted: #55534b;
+    --muted-strong: #2c2c29;
+    --line: #d3d2cc;
+    --line-strong: #8b8a84;
+    --accent: #b93b28;
+  }
+
+  body:has(.resume-page) :is(.global-pixel-trail, .global-flowing-lights, .site-header),
+  .resume-page :is(.about-console-field, .about-console-topline) {
+    display: none;
+  }
+
+  :root:has(.resume-page),
+  body:has(.resume-page),
+  .route-main:has(.resume-page),
+  .resume-page {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .resume-page {
+    page: resume;
+  }
+
+  .resume-page .resume-sheet {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    display: block;
+  }
+
+  .resume-lead {
+    padding-bottom: 3.5mm;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8mm;
+  }
+
+  .resume-lead h1 {
+    font-size: 26pt;
+  }
+
+  .resume-lead h1 + p {
+    margin-top: 1.5mm;
+    font-size: 12.5pt;
+  }
+
+  /* Education across the box, the two addresses under it. */
+  .resume-contact {
+    grid-template-columns: auto auto;
+  }
+
+  .resume-contact > div {
+    padding: 1.4mm 3mm 1.6mm;
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    border: 0;
+  }
+
+  .resume-contact > div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .resume-contact > div:last-child {
+    border-left: 1px solid var(--line);
+  }
+
+  .resume-contact dd {
+    margin: 0;
+  }
+
+  .resume-contact dd span {
+    margin-left: 2.5mm;
+    display: inline;
+  }
+
+  .resume-page :is(dt, dd, dd span, h3, p, li, .resume-links a) {
+    font-size: 9.25pt;
+    line-height: 1.5;
+  }
+
+  /* English runs longer: smaller type, tighter rows, and the name beside the role with the box below them. */
+  .resume-page:lang(en) :is(dt, dd, dd span, h3, p, li, .resume-links a) {
+    font-size: 9pt;
+    line-height: 1.33;
+  }
+
+  .resume-lead:lang(en) {
+    padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5mm;
+  }
+
+  .resume-lead:lang(en) > div {
+    display: flex;
+    align-items: baseline;
+    gap: 5mm;
+  }
+
+  .resume-page .resume-project-head h3 {
+    margin-bottom: 0.5mm;
+    font-size: 10.5pt;
+  }
+
+  .resume-page :is(dt, .resume-project-head p, .resume-stack) {
+    font-size: 9pt;
+  }
+
+  /* Monospace at 9pt would push the links to a line of their own. */
+  .resume-page .resume-stack {
+    word-spacing: normal;
+    font-family: inherit;
+  }
+
+  .resume-body {
+    display: block;
+  }
+
+  .resume-body section {
+    margin-top: 4.5mm;
+  }
+
+  .resume-body:lang(en) section {
+    margin-top: 3mm;
+  }
+
+  .resume-page .sub-heading {
+    padding-bottom: 1mm;
+    break-after: avoid;
+  }
+
+  .resume-page .sub-heading h2 {
+    font-size: 12pt;
+  }
+
+  /* The skills share the projects' two columns. */
+  .resume-projects > ul > li,
+  .resume-skill {
+    grid-template-columns: 41mm minmax(0, 1fr);
+    gap: 4mm;
+    break-inside: avoid;
+  }
+
+  .resume-projects > ul > li {
+    padding-block: 3mm;
+  }
+
+  .resume-projects:lang(en) > ul > li {
+    padding-block: 2mm;
+  }
+
+  .resume-projects li li + li {
+    margin-top: 0.5mm;
+  }
+
+  .resume-project-foot {
+    margin-top: 0.8mm;
+  }
+
+  .resume-skill {
+    display: grid;
+  }
+
+  .resume-side {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0 8mm;
+  }
+
+  .resume-side > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .resume-side section > :is(p, div, div + div) {
+    margin-top: 1.2mm;
+  }
+
+  .resume-skill p {
+    margin: 0;
+  }
+
+  .resume-open-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 3mm;
+  }
+
+  .resume-open-source > :is(.sub-heading, .resume-claim) {
+    width: 100%;
+  }
+
+  .resume-open-source > .resume-claim {
+    margin-top: 1mm;
+    font-size: 11pt;
+  }
+
+  .resume-claim strong {
+    font-size: 17pt;
+  }
+
+  .resume-open-source > .resume-links {
+    margin: 0;
   }
 }
