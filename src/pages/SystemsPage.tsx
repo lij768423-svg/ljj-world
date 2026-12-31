@@ -1,3 +1,4 @@
+import "../styles/systems.css"; // before the component styles below, which build on it
 import { Database } from "@phosphor-icons/react/Database";
 import { GlobeHemisphereWest } from "@phosphor-icons/react/GlobeHemisphereWest";
 import { HardDrives } from "@phosphor-icons/react/HardDrives";

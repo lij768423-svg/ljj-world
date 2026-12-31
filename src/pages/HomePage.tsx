@@ -1,3 +1,4 @@
+import "../styles/home.css"; // before the component styles below, which build on it
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -641,6 +642,18 @@ export function HomePage() {
     prepareMobileStory();
     mobileQuery.addEventListener("change", prepareMobileStory);
     return () => mobileQuery.removeEventListener("change", prepareMobileStory);
+  }, []);
+
+  // The scenes' small loops (dashed rails, signal line, swaying photos) repaint on every frame. Hold them while their
+  // scene is off screen; home.css pauses everything under data-offscreen.
+  useEffect(() => {
+    const story = storyRef.current;
+    if (!story || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-offscreen", !isIntersecting));
+    }, { rootMargin: "80px" });
+    story.querySelectorAll("[data-home-scene]").forEach((scene) => observer.observe(scene));
+    return () => observer.disconnect();
   }, []);
 
   function selectScene(scene: HomeSceneId) {

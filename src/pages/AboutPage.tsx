@@ -1,3 +1,4 @@
+import "../styles/about.css"; // before the component styles below, which build on it
 import { Books } from "@phosphor-icons/react/Books";
 import { CloudArrowUp } from "@phosphor-icons/react/CloudArrowUp";
 import { Code } from "@phosphor-icons/react/Code";

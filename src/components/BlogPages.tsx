@@ -1,3 +1,4 @@
+import "../styles/blog.css"; // before the component styles below, which build on it
 import { ArrowLeft } from "@phosphor-icons/react/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
@@ -21,7 +22,7 @@ const easeOut = [0.16, 1, 0.3, 1] as const;
 // How long the pointer must rest on a post in the list before the cover switches: long enough to ignore a pointer just
 // passing over, short enough that the cover seems to follow it.
 const HOVER_INTENT_MS = 40;
-const previewSizes = "(max-width: 760px) calc(100vw - 32px), (max-width: 980px) max(44vw, 640px), max(32vw, calc(160vh - 420px))";
+export const coverPreviewSizes = "(max-width: 760px) calc(100vw - 32px), (max-width: 980px) max(44vw, 640px), max(32vw, calc(160vh - 420px))";
 
 function sectionId(slug: string, title: string) {
   return `${slug}-${title}`;
@@ -191,7 +192,7 @@ export function BlogPage() {
     const image = new Image();
     image.fetchPriority = "high";
     if (post.srcSet) image.srcset = post.srcSet;
-    image.sizes = previewSizes;
+    image.sizes = coverPreviewSizes;
     image.src = post.image;
     void image.decode().then(() => {
       if (mounted.current) setReadySlugs((ready) => new Set(ready).add(post.slug));
@@ -290,7 +291,7 @@ export function BlogPage() {
             deck={deck}
             coverReady={coverReady}
             reduceMotion={Boolean(reduceMotion)}
-            sizes={previewSizes}
+            sizes={coverPreviewSizes}
             onPrepare={prepareCover}
             onOpen={(slug) => navigate(`/blog/${slug}`)}
           >

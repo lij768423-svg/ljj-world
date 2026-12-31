@@ -19,7 +19,15 @@ function homeBootScreen(): Plugin {
 export default defineConfig({
   plugins: [react(), previewRouting(), homeBootScreen()],
   // scripts/generate-seo.mjs reads the manifest to preload each page's own chunk, then removes it.
-  build: { manifest: true },
+  build: {
+    manifest: true,
+    rolldownOptions: {
+      output: {
+        // React changes far less often than the site, so returning visitors keep it across releases.
+        codeSplitting: { groups: [{ name: "react-dom", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+      },
+    },
+  },
   server: {
     allowedHosts: ["home-serve", "home-serve.tail32f88e.ts.net"],
   },

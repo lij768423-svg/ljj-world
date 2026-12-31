@@ -7,7 +7,8 @@
 import type { ReactNode } from "react";
 import { prerender } from "react-dom/static";
 import App from "../App";
-import { getBlogPost } from "../blog";
+import { blogPosts, getBlogPost } from "../blog";
+import { coverPreviewSizes } from "../components/BlogPages";
 import { projects } from "../data/projects";
 import { languageFromPath, stripLanguagePrefix, withLanguagePrefix } from "../i18n/languageRouting";
 import { topologyCategories } from "../pages/SystemsPage";
@@ -63,10 +64,28 @@ async function renderMarkup(node: ReactNode) {
   return html;
 }
 
+/** What a page's HTML asks for before any script has run: its first picture. */
+export type PagePicture = { src: string; srcSet?: string; sizes?: string };
+export const pagePicture: Record<string, PagePicture> = {};
+
+// The page itself says which picture comes first: the one it marks fetchPriority="high". /about picks its portrait by
+// the visitor's theme, which the HTML cannot know, so it is left out.
+function findPicture(path: string, html: string): PagePicture | undefined {
+  const page = stripLanguagePrefix(path);
+  if (page === "/about") return undefined;
+  if (page === "/blog") return { src: blogPosts[0].image, srcSet: blogPosts[0].srcSet, sizes: coverPreviewSizes };
+  const tag = /<img\b[^>]*\bfetchPriority="high"[^>]*>/i.exec(html)?.[0];
+  const attribute = (name: string) => new RegExp(`\\s${name}="([^"]*)"`, "i").exec(tag ?? "")?.[1].replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+  const src = attribute("src");
+  return src ? { src, srcSet: attribute("srcset"), sizes: attribute("sizes") } : undefined;
+}
+
 async function renderPage(path: string) {
   window.location.pathname = path;
   const extra = details[stripLanguagePrefix(path)];
   const app = await renderMarkup(<App />);
+  const picture = findPicture(path, app);
+  if (picture) pagePicture[path] = picture;
   const added = extra ? await renderMarkup(extra(path)) : "";
   return renderPageText(app.replace("</main>", () => `${added}</main>`), languageFromPath(path) ?? "zh");
 }

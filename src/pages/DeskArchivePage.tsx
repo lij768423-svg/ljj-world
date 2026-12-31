@@ -1,3 +1,4 @@
+import "../styles/desk.css"; // before the component styles below, which build on it
 import { ArrowLeft } from "@phosphor-icons/react/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { X } from "@phosphor-icons/react/X";

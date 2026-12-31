@@ -1,0 +1,1211 @@
+/* Styles only the home page needs; it loads them with its own code. What pages share is in ../styles.css. */
+
+.hero-statement {
+  display: block;
+}
+
+.hero-statement {
+  max-width: 980px;
+}
+
+.hero-summary {
+  max-width: 35rem;
+  margin: 32px 0 0;
+  color: var(--muted);
+  font-size: 1.04rem;
+  line-height: 1.72;
+}
+
+.hero-actions {
+  margin-top: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button-secondary {
+  border-color: var(--secondary-border);
+  background: var(--secondary-bg);
+  color: var(--secondary-text);
+}
+
+.story {
+  margin-top: 88px;
+}
+
+@media (max-width: 680px) {
+
+  .hero-copy {
+    padding-right: 32px;
+  }
+
+  .hero-summary {
+    margin-top: 26px;
+    font-size: 0.92rem;
+    line-height: 1.68;
+  }
+
+  .hero-actions {
+    margin-top: 28px;
+  }
+
+  .story {
+    margin-top: 58px;
+  }
+}
+
+@media (min-width: 981px) and (max-height: 800px) {
+
+  .hero-summary {
+    margin-top: 20px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    margin-top: 20px;
+  }
+}
+
+.hero-statement {
+  display: grid;
+  white-space: nowrap;
+}
+
+.hero-summary {
+  max-width: 35rem;
+  margin: 26px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+.hero-actions {
+  margin-top: 28px;
+  justify-content: center;
+}
+
+@media (max-width: 680px) {
+
+  .hero-statement {
+    white-space: normal;
+  }
+
+  .hero-summary {
+    margin-top: 22px;
+    font-size: 0.88rem;
+  }
+
+  .hero-summary br {
+    display: none;
+  }
+
+  .hero-actions {
+    margin-top: 24px;
+    gap: 9px;
+  }
+}
+
+@media (min-width: 1081px) and (max-height: 800px) {
+
+  .hero-summary {
+    margin-top: 17px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    margin-top: 18px;
+  }
+}
+
+.hero-statement {
+  display: grid;
+  white-space: nowrap;
+}
+
+.hero-summary {
+  max-width: 32rem;
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.72;
+}
+
+.hero-actions {
+  margin-top: 30px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.button-secondary {
+  border-color: var(--secondary-border);
+  background: var(--secondary-bg);
+  color: var(--secondary-text);
+}
+
+@media (max-width: 1280px) and (min-width: 1081px) {
+  .hero {
+    grid-template-columns: minmax(390px, 0.78fr) minmax(570px, 1.22fr);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 1080px) {
+
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding-block: 76px 82px;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .hero-copy {
+    width: min(100%, 680px);
+    max-width: none;
+  }
+}
+
+@media (max-width: 680px) {
+
+  .hero {
+    padding-block: 54px 64px;
+  }
+
+  .hero-summary {
+    font-size: 0.88rem;
+  }
+}
+
+@media (min-width: 1081px) and (max-height: 800px) {
+
+  .hero {
+    height: calc(100dvh - 64px);
+    padding-block: 20px;
+  }
+
+  .hero-summary {
+    margin-top: 18px;
+  }
+
+  .hero-actions {
+    margin-top: 20px;
+  }
+}
+
+:root[data-theme="dark"] .hero.hero-intro {
+  --bg: #11120f;
+  --text: #f2f3ef;
+  --muted: #9fa19b;
+  --muted-strong: #d2d4ce;
+  --line: rgba(242, 243, 239, 0.1);
+  --line-strong: rgba(242, 243, 239, 0.24);
+  isolation: isolate;
+  color: var(--text);
+  background: transparent;
+}
+
+.hero-signal-instrument svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.hero-signal-instrument path,
+.hero-signal-instrument circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-signal-baseline {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 12;
+}
+
+.hero-signal-disc {
+  transform-box: view-box;
+  transform-origin: 82px 88px;
+}
+
+.hero-signal-orbit {
+  stroke-width: 1.2;
+}
+
+.hero-signal-orbit-outer {
+  stroke-dasharray: 4 10 34 14;
+}
+
+.hero-signal-orbit-inner {
+  stroke: color-mix(in srgb, var(--text) 34%, transparent);
+  stroke-dasharray: 62 18 3 12;
+}
+
+.hero-signal-crosshair,
+.hero-signal-ticks {
+  stroke: color-mix(in srgb, var(--text) 36%, transparent);
+  stroke-width: 1;
+}
+
+.hero-signal-route {
+  stroke-width: 1.6;
+  stroke-dasharray: 8 7;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 18%, transparent));
+}
+
+.hero-signal-echo {
+  stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 8;
+}
+
+.hero-signal-nodes circle {
+  fill: var(--bg);
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-signal-disc {
+    animation: hero-signal-rotate 20s linear infinite;
+  }
+
+  .hero-signal-route {
+    animation: hero-signal-flow 2.4s linear infinite;
+  }
+
+  .hero-signal-nodes circle {
+    animation: hero-signal-pulse 2.8s ease-in-out infinite;
+  }
+
+  .hero-signal-nodes circle:nth-child(2) { animation-delay: 0.35s; }
+  .hero-signal-nodes circle:nth-child(3) { animation-delay: 0.7s; }
+  .hero-signal-nodes circle:nth-child(4) { animation-delay: 1.05s; }
+}
+
+@keyframes hero-signal-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hero-signal-flow {
+  to { stroke-dashoffset: -45; }
+}
+
+@keyframes hero-signal-pulse {
+  0%, 100% { opacity: 0.42; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* The jacket runs off the figure's right edge; a short fade there instead of a straight cut. */
+@media (min-width: 1081px) {
+  .hero-intro .hero-portrait {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, rgba(0, 0, 0, 0.3) 9px, rgba(0, 0, 0, 0.78) 22px, #000 32px);
+    mask-image: linear-gradient(to left, transparent 0, rgba(0, 0, 0, 0.3) 9px, rgba(0, 0, 0, 0.78) 22px, #000 32px);
+  }
+}
+
+:where(:root[data-theme="dark"]) .hero-intro .hero-portrait-image {
+  object-fit: contain;
+  object-position: right bottom;
+  filter: saturate(0.92) contrast(1.02);
+  transform: translate3d(calc(var(--portrait-shift-x) + 5%), var(--portrait-shift-y), 0);
+}
+
+:root:not([data-theme="dark"]) .hero-intro .hero-portrait-image {
+  filter: brightness(1.24) saturate(0.9) contrast(0.94);
+}
+
+.hero-intro h1 {
+  width: 100%;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2.35rem;
+  font-weight: 690;
+  line-height: 1.08;
+}
+
+.hero-intro .identity {
+  margin-bottom: 28px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 620;
+}
+
+.hero-intro .hero-statement {
+  display: grid;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .hero-intro .hero-statement {
+  color: #f2f3ef;
+}
+
+.hero-intro .hero-summary {
+  max-width: 34rem;
+  margin: 26px 0 0;
+  color: var(--muted-strong);
+  font-size: 1rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.hero-intro .hero-actions {
+  margin-top: 30px;
+  justify-content: flex-start;
+}
+
+:root[data-theme="dark"] .hero-intro .button-secondary {
+  border-color: rgba(242, 243, 239, 0.42);
+  background: rgba(17, 18, 15, 0.72);
+  color: #f2f3ef;
+}
+
+:root .hero-intro .button-secondary:is(:hover, :focus-visible) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (max-width: 1280px) and (min-width: 1081px) {
+  .hero.hero-intro {
+    grid-template-columns: minmax(580px, 0.96fr) minmax(0, 1.04fr);
+  }
+
+  .hero-intro .hero-copy {
+    width: min(100%, 580px);
+  }
+
+  .hero-intro h1 {
+    font-size: 2.15rem;
+  }
+
+  .hero-intro .hero-portrait-image {
+    transform: translate3d(calc(var(--portrait-shift-x) + 6.5%), var(--portrait-shift-y), 0);
+  }
+
+  :root[data-theme="dark"] .hero-intro .hero-portrait-image {
+    transform: translate3d(calc(var(--portrait-shift-x) + 6.5%), var(--portrait-shift-y), 0);
+  }
+}
+
+@media (max-width: 1080px) {
+
+  .hero-intro .hero-copy {
+    width: min(100%, 640px);
+  }
+
+  .hero-intro h1 {
+    font-size: 3rem;
+  }
+
+  .hero-intro .hero-portrait-image {
+    transform: none;
+  }
+
+  .hero-signal-instrument {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+
+  .hero-intro h1 {
+    font-size: 2.25rem;
+  }
+
+  .hero-intro .hero-statement,
+  .hero-intro .hero-line {
+    width: auto;
+    white-space: normal;
+  }
+
+  .hero-intro .hero-summary {
+    max-width: 30rem;
+    font-size: 0.9rem;
+  }
+
+  .hero-intro .hero-actions {
+    width: 100%;
+    flex-direction: row;
+  }
+}
+
+@media (min-width: 1081px) and (max-height: 800px) {
+
+  .hero-intro h1 {
+    font-size: clamp(2.1rem, 2.61vw, 2.35rem);
+  }
+
+  .hero-intro .identity {
+    margin-bottom: 18px;
+  }
+
+  .hero-intro .hero-summary {
+    margin-top: 20px;
+    font-size: 0.94rem;
+  }
+
+  .hero-intro .hero-actions {
+    margin-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro .hero-portrait-image {
+    transition: none;
+  }
+
+  .hero-signal-disc,
+  .hero-signal-route,
+  .hero-signal-nodes circle {
+    animation: none;
+  }
+}
+
+/* Added by HomeEntryIntro once the hero is ready (1.2 s at the earliest, 3.5 s at the latest).
+   From here the page is usable: the clipped dark layer would otherwise still swallow wheel scrolls,
+   because scroll hit-testing ignores clip-path. */
+.home-entry-intro.is-revealing {
+  pointer-events: none;
+  animation: home-entry-surface 0.95s cubic-bezier(0.55, 0, 0.3, 1) both;
+}
+
+.home-entry-intro.is-finished {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-entry-intro::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: #050505;
+  pointer-events: none;
+}
+
+.home-entry-grid-line.is-vertical.is-reverse {
+  transform-origin: center bottom;
+}
+
+.home-entry-grid-line.is-horizontal.is-reverse {
+  transform-origin: right center;
+}
+
+.home-entry-intro.is-revealing .home-entry-scan {
+  opacity: 1;
+  animation: home-entry-scan 0.95s cubic-bezier(0.55, 0, 0.3, 1) both;
+}
+
+.home-entry-scan::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  height: 96px;
+  background: linear-gradient(rgba(240, 100, 73, 0.16), transparent);
+}
+
+@keyframes home-entry-surface {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+@media (min-width: 761px) {
+  .home-story {
+    padding-left: 52px;
+  }
+
+  .favorite-projects-grid {
+    min-height: 0;
+    height: auto;
+    max-height: 100%;
+    width: 100%;
+    align-self: start;
+  }
+
+  .favorite-project {
+    height: auto;
+    max-height: 100%;
+  }
+
+  .favorite-project-media {
+    aspect-ratio: 16 / 10;
+    max-height: min(42vh, 390px);
+    /* Fill the row when the other card's media sets a taller one; an item with an aspect ratio
+       would otherwise sit at the top and leave a blank band above the copy. */
+    align-self: stretch;
+  }
+}
+
+.home-story::-webkit-scrollbar {
+  display: none;
+}
+
+.home-story .hero.hero-intro {
+  height: auto;
+  min-height: calc(100dvh - 68px);
+}
+
+.home-about-scene {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 18% / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent 0 53%, var(--line) 53% calc(53% + 1px), transparent calc(53% + 1px));
+}
+
+.about-copy h2,
+.favorite-projects-heading h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.9rem, 6vw, 6.8rem);
+  font-weight: 760;
+  line-height: 0.92;
+}
+
+.about-copy h2 {
+  padding-left: 16px;
+  white-space: nowrap;
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-language="en"] .about-copy h2,
+html[data-language-transitioning="true"] .about-copy h2 {
+  transform: scaleX(0.82);
+}
+
+html[data-language-transitioning="true"] .about-sticker-breather {
+  animation-play-state: paused;
+}
+
+.about-copy-body {
+  max-width: 35rem;
+  margin-top: clamp(38px, 6vh, 72px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.about-copy-body p + p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.about-interests {
+  max-width: 35rem;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.about-interests li {
+  min-height: 34px;
+  padding-top: 9px;
+  color: var(--muted-strong);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+
+.about-writing-mark {
+  width: 88px;
+  aspect-ratio: 1;
+  margin-top: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  transform: rotate(-7deg);
+}
+
+.about-sticker-breather[data-breathing="true"] {
+  animation: about-sticker-breathe 5.8s ease-in-out infinite;
+}
+
+.about-sticker-rig:nth-child(2n) .about-sticker-breather {
+  animation-duration: 6.4s;
+}
+
+.about-sticker-rig:nth-child(3n) .about-sticker-breather {
+  animation-duration: 5.2s;
+}
+
+.about-sticker-breather:has(.about-sticker:active) {
+  animation-play-state: paused;
+}
+
+@keyframes about-sticker-breathe {
+  0%, 100% { transform: scale(1); }
+  28% { transform: scale(1.055); }
+  72% { transform: scale(0.965); }
+}
+
+.about-elastic-rope path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 62%, transparent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.about-sticker:active {
+  cursor: grabbing;
+}
+
+.about-sticker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 7px solid color-mix(in srgb, #f1eee8 72%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0.32;
+}
+
+.favorite-projects-scene {
+  background:
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 12.5% 100%,
+    var(--bg);
+}
+
+.favorite-projects-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 34px;
+}
+
+.favorite-projects-heading h2 {
+  font-size: clamp(3.2rem, 5vw, 5.8rem);
+}
+
+.favorite-projects-heading > a {
+  flex: none;
+  padding: 12px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.85rem;
+  font-weight: 650;
+  transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.favorite-projects-heading > a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.favorite-projects-grid {
+  min-height: min(58vh, 620px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.82fr);
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+.favorite-project:hover {
+  z-index: 2;
+  border-color: var(--accent);
+  box-shadow: 0 26px 72px color-mix(in srgb, var(--shadow-strong) 80%, transparent);
+  transform: translateY(-8px);
+}
+
+.favorite-project-media img.is-contain {
+  object-fit: contain;
+  padding: 18px 20px 0;
+  transform: translateY(2%) scale(0.95);
+}
+
+.favorite-project:hover .favorite-project-media img {
+  filter: saturate(1) contrast(1);
+  transform: scale(1.065);
+}
+
+.favorite-project:hover .favorite-project-media img.is-contain {
+  transform: translateY(0) scale(1.01);
+}
+
+.favorite-project-copy h3 {
+  margin: 10px 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 2.4vw, 2.65rem);
+  line-height: 1;
+}
+
+@media (min-width: 1081px) {
+  .favorite-project-link {
+    grid-template-rows: auto 200px;
+  }
+
+  .favorite-project-copy {
+    height: 216px;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  .favorite-project-link {
+    grid-template-rows: auto 132px;
+  }
+
+  .favorite-project-copy {
+    height: 132px;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.home-scene-rail button {
+  width: 32px;
+  max-width: 32px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.home-scene-rail button > span {
+  width: 10px;
+  height: 1px;
+  justify-self: start;
+  background: currentColor;
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), background 180ms ease;
+}
+
+.home-scene-rail button strong {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 540;
+  letter-spacing: 0.14em;
+  writing-mode: vertical-rl;
+  opacity: 1;
+  transform: none;
+  transition: color 180ms ease;
+}
+
+.home-scene-rail button:hover,
+.home-scene-rail button.is-active {
+  color: var(--accent);
+}
+
+.home-scene-rail button:hover > span,
+.home-scene-rail button.is-active > span {
+  width: 18px;
+}
+
+@media (max-width: 1280px) {
+  .home-about-inner {
+    grid-template-columns: minmax(390px, 0.9fr) minmax(500px, 1.1fr);
+    gap: 30px;
+  }
+
+  .favorite-projects-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(330px, 0.9fr);
+  }
+}
+
+@media (max-width: 1080px) {
+  .home-about-inner {
+    grid-template-columns: minmax(340px, 0.84fr) minmax(420px, 1.16fr);
+  }
+
+  .about-sticker-field {
+    min-height: 460px;
+  }
+
+  .favorite-projects-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-story {
+    height: calc(100dvh - 64px);
+    scroll-snap-type: none;
+  }
+
+  .home-about-inner {
+    min-height: 100%;
+    padding-block: 46px;
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+
+  .about-copy h2,
+  .favorite-projects-heading h2 {
+    font-size: 3rem;
+  }
+
+  .about-copy-body {
+    margin-top: 28px;
+  }
+
+  .about-writing-mark {
+    width: 62px;
+    margin-top: 24px;
+  }
+
+  .about-sticker-field {
+    height: 330px;
+    min-height: 330px;
+  }
+
+  .favorite-projects-inner {
+    min-height: 100%;
+    padding-block: 34px;
+  }
+
+  .favorite-projects-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .favorite-projects-grid {
+    grid-template-columns: 1fr 0.72fr;
+    gap: 12px;
+  }
+
+  .favorite-project-copy {
+    min-height: 108px;
+    padding: 16px;
+  }
+
+  .favorite-project-copy h3 {
+    font-size: 1.35rem;
+  }
+
+  .home-scene-rail {
+    left: 6px;
+    right: auto;
+    gap: 14px;
+  }
+
+  .home-scene-rail button {
+    width: auto;
+  }
+
+  .home-scene-rail button strong {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-story {
+    scroll-behavior: auto;
+  }
+
+  .about-copy h2,
+  .about-sticker,
+  .about-sticker-breather,
+  .favorite-project,
+  .home-scene-rail button > span {
+    transition: none;
+  }
+
+  .about-sticker-breather {
+    animation: none !important;
+  }
+
+  .favorite-project:hover {
+    transform: none;
+  }
+}
+
+/* Shared technical grid keeps the home, project index, and server story in one visual system. */
+.home-story {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 30%, transparent) 1px, transparent 1px);
+  background-position: 0 0;
+  background-size: 40px 40px;
+}
+
+@media (max-width: 767px) {
+
+  /* Home becomes a native document on phones while the desktop sticky story stays unchanged. */
+  .home-story {
+    height: auto;
+    overflow: visible;
+    scrollbar-width: auto;
+  }
+
+  .home-scene-rail {
+    display: none;
+  }
+
+  .home-story .hero.hero-intro {
+    width: calc(100% - 32px);
+    height: auto;
+    min-height: calc(100svh - 64px);
+    padding-block: 48px 36px;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .hero-intro .hero-copy {
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero-intro h1 {
+    font-size: clamp(2rem, 9.4vw, 2.42rem);
+    line-height: 1.02;
+  }
+
+  .hero-intro .identity {
+    margin-bottom: 24px;
+  }
+
+  .hero-intro .hero-summary {
+    max-width: 31rem;
+    margin-top: 22px;
+    font-size: 0.9rem;
+    line-height: 1.68;
+  }
+
+  .hero-intro .hero-actions {
+    width: 100%;
+    margin-top: 28px;
+    gap: 10px;
+  }
+
+  .hero-intro .hero-actions .magnetic-target {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .hero-intro .hero-actions .button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .hero-intro .hero-portrait {
+    inset: 38% 0 0 18%;
+    opacity: 0.7 !important;
+  }
+
+  .hero-intro .hero-portrait-image {
+    object-position: 67% 50%;
+  }
+
+  .home-about-scene,
+  .favorite-projects-scene {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-about-inner {
+    height: auto;
+    min-height: 0;
+    padding-block: 56px 64px;
+    display: block;
+  }
+
+  .about-copy {
+    max-width: none;
+    padding-right: 0;
+  }
+
+  .about-copy h2,
+  .favorite-projects-heading h2 {
+    font-size: clamp(2.8rem, 14vw, 3.6rem);
+  }
+
+  .about-copy-body {
+    margin-top: 30px;
+    padding-top: 20px;
+  }
+
+  .about-interests {
+    margin-top: 22px;
+  }
+
+  .about-interests li {
+    min-height: 40px;
+    padding-top: 11px;
+  }
+
+  .about-writing-mark {
+    width: 68px;
+    margin-top: 28px;
+  }
+
+  .about-sticker-field {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin-top: 34px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    pointer-events: none;
+  }
+
+  .about-elastic-rope {
+    display: none;
+  }
+
+  .about-sticker-breather,
+  .about-sticker {
+    aspect-ratio: 1;
+  }
+
+  .about-sticker {
+    pointer-events: none;
+    touch-action: pan-y;
+    cursor: default;
+    box-shadow: 7px 10px 24px color-mix(in srgb, var(--shadow-strong) 48%, transparent);
+  }
+
+  .favorite-projects-inner {
+    height: auto;
+    min-height: 0;
+    padding-block: 54px 72px;
+    gap: 28px;
+  }
+
+  .favorite-projects-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .favorite-projects-heading > a {
+    min-height: 44px;
+  }
+
+  .favorite-projects-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .favorite-project {
+    min-height: 0;
+  }
+
+  .favorite-project-link {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .favorite-project-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .favorite-project-copy {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .favorite-project-copy h3 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-intro .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+.hero-actions .magnetic-target {
+  align-self: stretch;
+}
+
+.hero-actions .magnetic-target > .button {
+  height: 100%;
+}
+
+.blur-text-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 700px;
+}
+
+.blur-text-word > span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  will-change: transform, filter, opacity;
+}
+
+.blur-text.has-language-crossfade {
+  will-change: opacity, filter;
+}
+
+.decrypted-text-measure,
+.decrypted-text-display {
+  grid-area: 1 / 1;
+}
+
+.decrypted-text-measure {
+  visibility: hidden;
+}
+
+.decrypted-text-display {
+  width: max-content;
+  justify-self: start;
+}
+
+.decrypted-text.is-width-constrained .decrypted-text-display {
+  transform: scaleX(var(--decrypted-text-scale-x, 1));
+  transform-origin: left center;
+}
+
+.hero-line {
+  display: flex;
+  width: max-content;
+}
+
+/* Word-wrapping hero lines keep the content width of the old one-line layout, but never grow
+   past the column, so a phone wraps them between words. */
+.blur-text.is-wrapping.hero-line {
+  display: block;
+  max-width: 100%;
+}
+
+.favorite-projects-grid {
+  position: relative;
+  z-index: 49;
+}
+
+/* Keep route background images and grids, but let the bottom trail show through them. */
+.home-story,
+.home-story > [data-home-scene="intro"] {
+  background-color: transparent;
+}
+
+/* A scene that is scrolled away (HomePage.tsx sets the attribute) holds its loops where they are. */
+[data-home-scene][data-offscreen] *,
+[data-home-scene][data-offscreen] *::before,
+[data-home-scene][data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

@@ -11,7 +11,8 @@ let request: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 
 function refresh() {
-  request ??= fetch("/data/github.json", { credentials: "omit" })
+  // Plain options on purpose: they match the preload in the page's HTML (scripts/generate-seo.mjs), which is then reused.
+  request ??= fetch("/data/github.json")
     .then((response) => (response.ok ? response.json() : null))
     .then((snapshot: unknown) => {
       const live = readSnapshot(snapshot);

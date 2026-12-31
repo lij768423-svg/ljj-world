@@ -1,0 +1,1036 @@
+/* Styles only /about needs; it loads them with its own code. What pages share is in ../styles.css. */
+
+/* DynamicText (src/components/effects/DynamicText.tsx): letters travel, fall and drop in between words.
+   The script sets each glyph's transform and the morph box's width; the font and colour come from the parent. */
+.dynamic-text {
+  display: inline-block;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zero-width space that keeps the line box and baseline while the glyphs are absolutely placed. */
+.dynamic-text-strut {
+  display: inline-block;
+  width: 0;
+}
+.about-field-pulse-bottom {
+  top: auto;
+  right: -120px;
+  bottom: 7px;
+  left: auto;
+  background: linear-gradient(90deg, var(--accent), var(--accent) 62%, transparent);
+}
+
+.about-topline-copy {
+  color: var(--muted-strong);
+}
+
+.about-topline-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 14px;
+}
+
+.about-topline-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.about-roll {
+  display: inline-flex;
+}
+
+.about-roll-digit {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-roll-digit > span {
+    animation: about-roll-up 640ms var(--roll-delay) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes about-roll-up {
+  from { transform: translateY(0); }
+}
+
+.about-blur-text {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  animation: about-text-reveal 640ms var(--about-reveal-delay, 50ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes about-text-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  54% { opacity: 1; }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.about-console-intro {
+  padding: clamp(18px, 3vh, 30px) clamp(24px, 2.6vw, 42px) 12px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Holds the DynamicText role line. Sized so the widest role (22 mono characters at ~0.6em each) stays on one line
+   down to a 320 px phone; the letters' travel and fall are in em, so a larger size makes the motion read. */
+.about-console-kicker {
+  margin: 0 0 18px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: clamp(1.1rem, 0.85rem + 0.8vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.about-console-intro h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 4.7rem;
+  font-weight: 720;
+  line-height: 0.94;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-lead-underline i {
+    animation: about-lead-draw var(--draw-time) var(--draw-delay) linear backwards;
+  }
+
+  .about-lead-underline i:only-child {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@keyframes about-lead-draw {
+  from { transform: scaleX(0); }
+}
+
+.about-console-summary {
+  max-width: 36rem;
+  margin: 17px 0 0;
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.about-console-story {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.about-console-interests {
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.about-console-interests li {
+  min-height: 32px;
+  padding-top: 9px;
+  color: var(--muted-strong);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+}
+
+.about-desk-link-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.about-desk-link-index,
+.about-desk-link-arrow {
+  color: var(--accent);
+}
+
+.about-desk-link-arrow {
+  display: inline-flex;
+}
+
+.about-roll-word {
+  display: inline-flex;
+}
+
+.about-roll-letter {
+  height: 1.4em;
+  overflow: hidden;
+}
+
+.about-roll-letter > span > span {
+  display: block;
+}
+
+.about-roll-letter > span > span {
+  height: 1.4em;
+  white-space: pre;
+}
+
+.about-roll-letter > span > span:last-child {
+  color: var(--accent);
+}
+
+.about-column-trace-intro { left: 0; }
+.about-column-trace-detail {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.about-trace-line-a {
+  top: 13px;
+  left: 0;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 20px, transparent 20px 31px);
+}
+
+.about-trace-line-b {
+  top: 32px;
+  left: 12%;
+  width: 64%;
+  transform: skewY(-13deg);
+  transform-origin: left center;
+  background: var(--accent);
+}
+
+.about-trace-line-c {
+  top: 51px;
+  left: 31%;
+  width: 69%;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 7px, transparent 7px 15px);
+  opacity: 0.58;
+}
+
+.about-trace-node-a {
+  top: 28px;
+  left: calc(12% - 4px);
+}
+
+.about-trace-node-b {
+  top: 42px;
+  left: calc(76% - 4px);
+  background: var(--accent);
+}
+
+.about-console-visual {
+  height: 100%;
+  padding: 8px clamp(24px, 2.6vw, 42px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  contain: layout paint;
+}
+
+.about-console-portrait::before,
+.about-console-portrait::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--accent);
+}
+
+.about-console-portrait::before {
+  top: 0;
+  left: -22%;
+  width: 22%;
+  height: 2px;
+}
+
+.about-console-portrait::after {
+  top: -18%;
+  right: 0;
+  width: 2px;
+  height: 18%;
+}
+
+:root[data-theme="dark"] .about-console-portrait[data-portrait="dark"] {
+  background: var(--surface);
+}
+
+/* Switching theme fades only the painting's paper: the cut-out is on at once above it, and goes once the painting
+   is back underneath. */
+.about-console-portrait img.is-light {
+  transition: opacity 320ms ease;
+}
+
+.about-console-portrait img.is-dark {
+  transition: opacity 0s linear 320ms;
+}
+
+.about-console-portrait[data-portrait="dark"] img.is-light {
+  opacity: 0;
+}
+
+.about-console-portrait[data-portrait="dark"] img.is-dark {
+  transition-delay: 0s;
+}
+
+.about-console-portrait[data-portrait="light"] img.is-dark {
+  opacity: 0;
+}
+
+.about-console-links::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: -68px;
+  width: 68px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.about-console-links a {
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 11px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.about-console-links a[href^="mailto:"] {
+  grid-column: 1 / -1;
+}
+
+.about-console-links svg {
+  grid-row: 1 / 3;
+  color: var(--accent);
+}
+
+.about-console-links svg:last-child {
+  grid-column: 3;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-console-links a:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-console-links a {
+    transition: background-color 160ms ease;
+  }
+
+  .about-console-links a:hover {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  .about-console-links a:hover svg:last-child:not(:first-child) {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .about-trace-pulse {
+    animation: about-trace-sweep 4.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  .about-column-trace-detail .about-trace-pulse {
+    animation-delay: -2.1s;
+  }
+
+  .about-console-portrait::before {
+    animation: about-frame-scan-x 6.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  .about-console-links::before {
+    animation: about-panel-scan-x 5.2s 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  .about-console-capability-grid::before {
+    animation: about-panel-scan-x 5.8s -2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+}
+
+@keyframes about-trace-sweep {
+  0%, 14% { transform: translateX(0); opacity: 0; }
+  24%, 72% { opacity: 1; }
+  88%, 100% { transform: translateX(350px); opacity: 0; }
+}
+
+@keyframes about-frame-scan-x {
+  0%, 12% { transform: translateX(0); opacity: 0; }
+  22%, 76% { opacity: 1; }
+  90%, 100% { transform: translateX(555%); opacity: 0; }
+}
+
+@keyframes about-panel-scan-x {
+  0%, 14% { transform: translateX(0); opacity: 0; }
+  24%, 74% { opacity: 1; }
+  90%, 100% { transform: translateX(560px); opacity: 0; }
+}
+
+@media (max-height: 820px) and (min-width: 1081px) {
+  .about-column-trace {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+
+  .about-topline-copy,
+  .about-topline-status-line > .about-topline-more {
+    display: none;
+  }
+}
+
+.about-console-detail {
+  padding: clamp(18px, 3vh, 30px) 0 12px clamp(24px, 2.6vw, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.about-console-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.about-console-heading h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 680;
+  line-height: 1.16;
+}
+
+.about-console-method ol {
+  position: relative;
+  overflow: hidden;
+  margin: 17px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+.about-console-method ol::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: -76px;
+  width: 76px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.about-console-method li {
+  min-height: 68px;
+  padding-block: 11px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 13px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.about-console-method li > svg,
+.about-console-capability-grid svg {
+  color: var(--accent);
+}
+
+/* The red line through the three steps. Each step draws its own halves (into the icon, out of it), so it follows steps
+   of any height; together they run 0 - 1.1 s and the last icon is lit by 1.35 s. */
+.about-console-method li {
+  position: relative;
+}
+
+.about-console-method li:not(:first-child)::before,
+.about-console-method li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  width: 2px;
+  background: var(--accent);
+  transform-origin: center top;
+}
+
+.about-console-method li:not(:first-child)::before {
+  top: 0;
+  bottom: calc(50% + 16px);
+}
+
+.about-console-method li:not(:last-child)::after {
+  top: calc(50% + 16px);
+  bottom: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-console-method ol[data-drawn="false"] li::before,
+  .about-console-method ol[data-drawn="false"] li::after {
+    transform: scaleY(0);
+  }
+
+  .about-console-method ol[data-drawn="false"] li > svg {
+    opacity: 0.3;
+  }
+
+  .about-console-method ol[data-drawn="true"] li::before,
+  .about-console-method ol[data-drawn="true"] li::after {
+    animation: about-step-draw 260ms linear backwards;
+  }
+
+  .about-console-method ol[data-drawn="true"] li:nth-child(1)::after { animation-delay: 60ms; }
+  .about-console-method ol[data-drawn="true"] li:nth-child(2)::before { animation-delay: 320ms; }
+  .about-console-method ol[data-drawn="true"] li:nth-child(2)::after { animation-delay: 580ms; }
+  .about-console-method ol[data-drawn="true"] li:nth-child(3)::before { animation-delay: 840ms; }
+
+  .about-console-method ol[data-drawn="true"] li > svg {
+    animation: about-step-light 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .about-console-method ol[data-drawn="true"] li:nth-child(2) > svg { animation-delay: 560ms; }
+  .about-console-method ol[data-drawn="true"] li:nth-child(3) > svg { animation-delay: 1080ms; }
+}
+
+@keyframes about-step-draw {
+  from { transform: scaleY(0); }
+}
+
+@keyframes about-step-light {
+  from { opacity: 0.3; transform: scale(0.88); }
+}
+
+.about-console-capability-grid::before,
+.about-console-capability-grid::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.about-console-capability-grid::before {
+  top: 0;
+  left: -68px;
+  width: 68px;
+  height: 2px;
+}
+
+.about-console-capability-grid::after {
+  top: -54px;
+  right: 0;
+  width: 2px;
+  height: 54px;
+}
+
+.about-console-capability-grid > div {
+  position: relative;
+  min-width: 0;
+  min-height: 92px;
+  padding: 12px 11px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-content: center;
+  gap: 3px 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.about-console-capability-grid svg {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.about-console-capability-grid > div > span,
+.about-console-capability-grid > div > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.about-console-capability-grid > div > span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+.about-console-capability-grid > div > strong {
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.about-capability-hit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.about-console-capability-grid > div[data-active="true"] .about-capability-hit::before {
+  opacity: 0.07;
+}
+
+.about-capability-hit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.about-capability-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--surface-raised);
+}
+
+.about-capability-edge {
+  background: var(--accent);
+}
+
+.about-capability-panel[data-open="true"] .about-capability-fill,
+.about-capability-panel[data-open="true"] .about-capability-layer[data-current="true"] {
+  pointer-events: auto;
+}
+
+.about-capability-panel[data-open="true"][data-bridge="top"] .about-capability-bridge.is-top,
+.about-capability-panel[data-open="true"][data-bridge="bottom"] .about-capability-bridge.is-bottom {
+  pointer-events: auto;
+}
+
+.about-capability-clip {
+  overflow: hidden;
+}
+
+.about-capability-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-capability-list a {
+  position: relative;
+  min-height: 45px;
+  padding: 4px 14px 4px 5px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 620;
+  line-height: 1.3;
+}
+
+.about-capability-list a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.about-capability-list a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.about-capability-list a:focus-visible::before {
+  opacity: 0.1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-capability-list a:hover::before {
+    opacity: 0.1;
+  }
+}
+
+.about-capability-arrow {
+  margin-left: auto;
+  flex: none;
+  color: var(--accent);
+}
+
+/* Touch: every list shares one slot under the grid, so the slot never shrinks between cells. */
+.about-capability-inline {
+  margin-top: 10px;
+  display: grid;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+}
+
+.about-capability-inline[hidden] {
+  display: none;
+}
+
+.about-capability-inline > div {
+  grid-area: 1 / 1;
+  padding: 6px;
+}
+
+.about-capability-inline > div[inert] {
+  pointer-events: none;
+}
+
+@media (max-height: 760px) and (min-width: 1081px) {
+
+  .about-console {
+    padding-block: 14px;
+  }
+
+  .about-console-intro,
+  .about-console-detail {
+    padding-block: 8px;
+  }
+
+  .about-console-intro h1 {
+    font-size: 3.55rem;
+  }
+
+  .about-console-kicker {
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+  }
+
+  .about-console-lead {
+    margin-top: 18px;
+    font-size: 1.2rem;
+  }
+
+  .about-console-summary {
+    margin-top: 12px;
+    font-size: 0.78rem;
+  }
+
+  .about-console-story {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .about-console-interests {
+    margin-top: 12px;
+  }
+
+  .about-console-visual {
+    gap: 8px;
+  }
+
+  .about-console-portrait {
+    width: min(100%, 470px, calc(100dvh - 190px));
+  }
+
+  .about-console-links {
+    width: min(100%, 470px, calc(100dvh - 190px));
+  }
+
+  .about-console-links a {
+    min-height: 46px;
+    padding-block: 5px;
+  }
+
+  .about-console-detail {
+    gap: 18px;
+  }
+
+  .about-console-heading h2 {
+    font-size: 1.12rem;
+  }
+
+  .about-console-method ol,
+  .about-console-capability-grid {
+    margin-top: 11px;
+  }
+
+  .about-console-method li {
+    min-height: 57px;
+    padding-block: 7px;
+  }
+
+  .about-console-capability-grid > div {
+    min-height: 76px;
+    padding-block: 8px;
+  }
+}
+
+/* English runs longer: on short, narrower desktops the intro column would grow into the top line, so it takes the sizes
+   the shortest screens already use. */
+@media (min-width: 1081px) and (max-width: 1439px) and (max-height: 899px) {
+  :root[data-language="en"] .about-console-intro {
+    padding-block: 8px;
+  }
+
+  :root[data-language="en"] .about-console-intro h1 {
+    font-size: 3.55rem;
+  }
+
+  :root[data-language="en"] .about-console-kicker {
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+  }
+
+  :root[data-language="en"] .about-console-lead {
+    margin-top: 18px;
+    font-size: 1.2rem;
+  }
+
+  :root[data-language="en"] .about-console-summary {
+    margin-top: 12px;
+    font-size: 0.78rem;
+  }
+
+  :root[data-language="en"] .about-console-story {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  :root[data-language="en"] .about-console-interests {
+    margin-top: 12px;
+  }
+}
+
+/* Between the phone column and the one-screen console, three columns do not fit. The page scrolls here: the introduction
+   beside the portrait, then the method beside the capabilities. */
+@media (min-width: 768px) and (max-width: 1080px) {
+
+  /* On screens taller than the content, the two rows share what is left. */
+  .about-page {
+    height: auto;
+    min-height: calc(100dvh - 69px);
+    display: grid;
+  }
+
+  .about-console {
+    height: auto;
+    padding-block: 72px 48px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-console-intro {
+    padding-block: 0 36px;
+  }
+
+  .about-console-visual {
+    height: auto;
+    padding-block: 0 36px;
+    padding-right: 0;
+    align-content: center;
+    grid-template-rows: auto auto;
+    border-right: 0;
+  }
+
+  .about-console-portrait,
+  .about-console-links {
+    width: min(100%, 520px);
+  }
+
+  .about-console-detail {
+    grid-column: 1 / -1;
+    padding: 36px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 5.2vw, 84px);
+    align-content: center;
+    border-top: 1px solid var(--line);
+  }
+
+  .about-column-trace {
+    display: none;
+  }
+}
+
+.about-capability-grid {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
+}
+
+.about-capability-item {
+  min-height: 245px;
+  padding: 38px 48px 42px 0;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.about-capability-item:nth-child(odd) {
+  padding-right: 56px;
+  border-right: 1px solid var(--line);
+}
+
+.about-capability-item:nth-child(even) {
+  padding-left: 56px;
+}
+
+.about-capability-item > svg {
+  color: var(--accent);
+}
+
+.about-capability-item strong {
+  display: block;
+}
+
+@media (max-width: 760px) {
+
+  .about-capability-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-capability-item,
+  .about-capability-item:nth-child(odd),
+  .about-capability-item:nth-child(even) {
+    min-height: 0;
+    padding: 32px 0 36px;
+    border-right: 0;
+  }
+}
+
+@media (max-width: 767px) {
+
+  /* About is reflowed into an editorial column instead of clipping the desktop console. */
+  .about-page {
+    height: auto;
+    min-height: calc(100svh - 64px);
+    overflow: clip;
+  }
+
+  .about-console {
+    width: calc(100% - 32px);
+    height: auto;
+    min-height: 0;
+    padding-block: 18px 72px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .about-console-intro {
+    order: 1;
+    padding: 70px 0 38px;
+  }
+
+  .about-console-intro h1 {
+    font-size: clamp(3.4rem, 18vw, 4.8rem);
+  }
+
+  .about-console-lead {
+    max-width: none;
+    margin-top: 24px;
+    font-size: 1.28rem;
+    line-height: 1.42;
+  }
+
+  .about-console-summary {
+    font-size: 0.84rem;
+  }
+
+  .about-console-story {
+    margin-top: 24px;
+  }
+
+  .about-capability-list a {
+    min-height: 52px;
+  }
+
+  .about-console-interests li {
+    min-height: 40px;
+    padding-top: 11px;
+  }
+
+  .about-column-trace {
+    display: none;
+  }
+
+  .about-console-visual {
+    order: 2;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    border: 0;
+  }
+
+  .about-console-portrait {
+    width: min(100%, 430px);
+  }
+
+  .about-console-links {
+    width: min(100%, 430px);
+  }
+
+  .about-console-links a {
+    min-height: 62px;
+  }
+
+  .about-console-detail {
+    order: 3;
+    padding: 42px 0 0;
+    gap: 42px;
+  }
+
+  .about-console-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .about-console-heading h2 {
+    font-size: 1.32rem;
+  }
+
+  .about-console-method li {
+    min-height: 74px;
+  }
+
+  .about-console-capability-grid > div {
+    min-height: 104px;
+    padding: 13px 11px;
+  }
+}
+
+@media (max-width: 380px) {
+
+  .about-console-capability-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-desk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-desk-link {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 9px;
+  color: var(--text);
+}
+
+/* Keep route background images and grids, but let the bottom trail show through them. */
+.about-page {
+  background-color: transparent;
+}

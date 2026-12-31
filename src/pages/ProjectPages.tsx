@@ -1,3 +1,4 @@
+import "../styles/projects.css"; // before the component styles below, which build on it
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
 import { AnimatePresence } from "motion/react";

@@ -10,7 +10,7 @@
 // Vite so they share the app's own page metadata, components, project list and blog posts.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runnerImport } from "vite";
 
@@ -171,6 +171,7 @@ function renderRoute(html, route) {
     );
   }
   extra.push(...renderPreloads(route.path));
+  output = paintBeforeStyles(output);
   output = output.replace(`<title>${title}</title>`, `<title>${title}</title>\n    ${extra.join("\n    ")}`);
 
   const jsonLd = renderJsonLd(route);
@@ -187,6 +188,17 @@ function renderRoute(html, route) {
   return output;
 }
 
+// A stylesheet in <head> keeps the window white until it has arrived. The boot screen's styles are inline, so the link
+// goes below it: the boot screen paints at once, and the app's module script still waits for the stylesheet. The
+// preload keeps the download starting as early as before.
+function paintBeforeStyles(html) {
+  const links = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+  if (!links.length) throw new Error("dist/index.html has no stylesheet link");
+  let output = html;
+  for (const link of links) output = output.replace(link, () => link.replace('rel="stylesheet"', 'rel="preload" as="style"'));
+  return replaceOne(output, /<\/body>/, () => `  ${links.join("\n    ")}\n  </body>`, "</body>");
+}
+
 // Each page's own code is a lazy chunk that the app requests only after the main bundle has run, one
 // more round trip before a directly opened page can draw. Name the chunk, the chunks it imports and its
 // stylesheets in that page's HTML so they download alongside the main bundle.
@@ -194,6 +206,7 @@ const manifestPath = path.join(dist, ".vite", "manifest.json");
 const manifest = existsSync(manifestPath) ? JSON.parse(await readFile(manifestPath, "utf8")) : null;
 if (!manifest) console.warn("generate-seo: dist/.vite/manifest.json is missing (rebuild first); pages get no chunk preloads");
 const pageModules = [
+  [/^\/$/, "src/pages/HomePage.tsx"],
   [/^\/projects$/, "src/pages/ProjectPages.tsx"],
   [/^\/systems$/, "src/pages/SystemsPage.tsx"],
   [/^\/about$/, "src/pages/AboutPage.tsx"],
@@ -211,23 +224,44 @@ function chunkClosure(key, seen = new Set()) {
   return seen;
 }
 
+const isEnglish = (routePath) => /^\/en(?=\/|$)/.test(routePath);
+// These wait for today's GitHub numbers before they show (withLiveGitHub in src/App.tsx).
+const readsGitHub = /^\/(about|open-source|resume)$/;
+const homeFont = (await readdir(path.join(dist, "assets"))).find((file) => /^manrope-latin-wght-normal-.+\.woff2$/.test(file));
+
 function renderPreloads(routePath) {
-  if (!manifest) return [];
   const base = routePath.replace(/^\/en(?=\/|$)/, "") || "/";
-  const source = pageModules.find(([pattern]) => pattern.test(base))?.[1];
-  if (!source) return [];
-  if (!manifest[source]) throw new Error(`The Vite manifest has no chunk for ${source}`);
-  const entryKey = Object.keys(manifest).find((key) => manifest[key].isEntry);
-  const shell = chunkClosure(entryKey); // the main bundle and its imports already have tags
-  const shellStyles = new Set([...shell].flatMap((key) => manifest[key].css ?? []));
-  const keys = [...chunkClosure(source)].filter((key) => !shell.has(key));
-  const scripts = keys.map((key) => manifest[key].file);
-  const styles = [...new Set(keys.flatMap((key) => manifest[key].css ?? []))].filter((file) => !shellStyles.has(file));
-  // crossorigin matches how Vite's own loader requests them, so the preloaded copies are reused.
-  return [
-    ...scripts.map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
-    ...styles.map((file) => `<link rel="preload" as="style" crossorigin href="/${file}" />`),
-  ];
+  const tags = [];
+  if (manifest) {
+    const sources = [pageModules.find(([pattern]) => pattern.test(base))?.[1], isEnglish(routePath) ? "src/i18n/english.ts" : undefined].filter(Boolean);
+    for (const source of sources) if (!manifest[source]) throw new Error(`The Vite manifest has no chunk for ${source}`);
+    const entryKey = Object.keys(manifest).find((key) => manifest[key].isEntry);
+    const shell = chunkClosure(entryKey); // the main bundle and its imports already have tags
+    const shellStyles = new Set([...shell].flatMap((key) => manifest[key].css ?? []));
+    const keys = [...new Set(sources.flatMap((source) => [...chunkClosure(source)]))].filter((key) => !shell.has(key));
+    const styles = [...new Set(keys.flatMap((key) => manifest[key].css ?? []))].filter((file) => !shellStyles.has(file));
+    // crossorigin matches how Vite's own loader requests them, so the preloaded copies are reused.
+    tags.push(
+      ...keys.map((key) => `<link rel="modulepreload" crossorigin href="/${manifest[key].file}" />`),
+      ...styles.map((file) => `<link rel="preload" as="style" crossorigin href="/${file}" />`),
+    );
+  }
+  if (readsGitHub.test(base)) tags.push('<link rel="preload" as="fetch" crossorigin href="/data/github.json" />');
+  if (base === "/") {
+    if (!homeFont) throw new Error("dist/assets has no Manrope file for the home boot screen");
+    // The boot screen's wordmark, before the stylesheet that declares its font. "block" keeps the wordmark hidden for
+    // the moment the font needs, instead of changing its shape on screen.
+    tags.push(
+      `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${homeFont}" />`,
+      `<style>@font-face { font-family: "Manrope Variable"; font-style: normal; font-display: block; font-weight: 200 800; src: url(/assets/${homeFont}) format("woff2-variations"); }</style>`,
+    );
+  }
+  const picture = seo.pagePicture[routePath];
+  if (picture) {
+    const responsive = picture.srcSet ? ` imagesrcset="${escapeHtml(picture.srcSet)}"${picture.sizes ? ` imagesizes="${escapeHtml(picture.sizes)}"` : ""}` : "";
+    tags.push(`<link rel="preload" as="image" href="${escapeHtml(picture.src)}"${responsive} fetchpriority="high" />`);
+  }
+  return tags;
 }
 
 function outputFile(routePath) {
