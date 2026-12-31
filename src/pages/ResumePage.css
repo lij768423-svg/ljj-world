@@ -1,5 +1,20 @@
 /* /resume: who and what for at the top, projects in the wide column, everything short beside them. A 1440×900 window
    holds all of it, a phone gets one column, and paper gets one A4 page (the print rules are at the end). */
+/* The site's running lights are drawn over the page and stay put while it scrolls. Here text fills the sheet, so they
+   run along the edges of the window, in the margins beside the words. */
+body:has(.resume-page) .global-flow-light-rail {
+  --edge: 14px;
+
+  &.is-top { top: 0; }
+  &.is-bottom { bottom: 0; }
+  &.is-left { left: var(--edge); }
+  &.is-right { right: var(--edge); }
+
+  @media (max-width: 767px) {
+    --edge: 4px;
+  }
+}
+
 /* Two classes: this has to win over .sub-sheet whichever stylesheet loads first. */
 .resume-page .resume-sheet {
   padding-block: 70px 40px;

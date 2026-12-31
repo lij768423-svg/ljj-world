@@ -77,6 +77,18 @@ test("the English resume has no Chinese", async ({ page }) => {
   expect(await page.locator("main").innerText()).not.toMatch(/[\u3400-\u9fff]/u);
 });
 
+test("the running lights stay in the margins, clear of the words", async ({ page }) => {
+  await open(page, "/resume");
+  const crossed = await page.evaluate(() => {
+    const rails = [...document.querySelectorAll(".global-flow-light-rail")].map((rail) => rail.getBoundingClientRect());
+    const words = [...document.querySelectorAll(".resume-page :is(h1, h2, h3, p, li, dt, dd, a, button)")].map((item) => item.getBoundingClientRect());
+    // The bottom one lies along the lower edge of the window, where a longer page scrolls past.
+    return rails.filter(({ bottom }) => bottom < innerHeight - 1).flatMap((rail) => words.filter((word) =>
+      word.width > 1 && word.left < rail.right && word.right > rail.left && word.top < rail.bottom && word.bottom > rail.top)).length;
+  });
+  expect(crossed).toBe(0);
+});
+
 test("a 1440×900 window holds the whole resume", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The desktop layout only.");
   await page.setViewportSize({ width: 1440, height: 900 });
