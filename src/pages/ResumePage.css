@@ -1,6 +1,7 @@
 /* /resume: who and what for at the top, projects in the wide column, everything short beside them. A 1440×900 window
    holds all of it, a phone gets one column, and paper gets one A4 page (the print rules are at the end). */
-.resume-sheet {
+/* Two classes: this has to win over .sub-sheet whichever stylesheet loads first. */
+.resume-page .resume-sheet {
   padding-block: 70px 40px;
   gap: 32px;
 }
@@ -261,13 +262,7 @@
   }
 }
 
-@media (min-width: 981px) {
-  .resume-lead {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 40px;
-  }
-
+@media (min-width: 768px) {
   .resume-contact {
     grid-template-columns: repeat(3, auto);
   }
@@ -276,8 +271,10 @@
     border-top: 0;
     border-left: 1px solid var(--line);
   }
+}
 
-  .resume-sheet {
+@media (min-width: 981px) {
+  .resume-page .resume-sheet {
     padding-block: 60px 22px;
     gap: 20px;
   }
@@ -300,6 +297,14 @@
   .resume-side {
     grid-area: 2 / 2;
     gap: 18px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .resume-lead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px;
   }
 }
 

@@ -97,7 +97,9 @@ for (const [route, language] of [["/resume", "zh"], ["/en/resume", "en"]] as con
     const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
     expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
     const [, width, height] = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/)!.map(Number);
-    expect([Math.round(width), Math.round(height)]).toEqual([596, 843]);
+    // A4 is 595.28 × 841.89pt; Chromium rounds to whole pixels.
+    expect(Math.abs(width - 595.28)).toBeLessThan(1.5);
+    expect(Math.abs(height - 841.89)).toBeLessThan(1.5);
 
     // The width between the margins: 210mm less 14mm on either side.
     await page.setViewportSize({ width: 688, height: 1036 });
