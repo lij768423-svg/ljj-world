@@ -684,7 +684,7 @@
 
 @media (max-width: 767px) {
 
-  /* Project cards use direct navigation on touch and keep a compact single-column index. */
+  /* Project cards use direct navigation on touch and sit two to a row; the row itself is laid out at the end of this file. */
   .project-dna-shell {
     width: calc(100% - 32px);
     padding-block: 30px 64px;
@@ -701,17 +701,6 @@
 
   .project-dna-heading > :is(p, .project-dna-link) {
     padding-left: 7px;
-  }
-
-  .project-helix-nodes {
-    gap: 16px;
-  }
-
-  .project-index.has-stage-title .project-helix .helix-node,
-  .project-index.has-stage-title .project-helix .helix-node:nth-child(4n + 1),
-  .project-index.has-stage-title .project-helix .helix-node:nth-child(4n + 2),
-  .project-index.has-stage-title .project-helix .helix-node:nth-child(4n + 4) {
-    height: 230px;
   }
 
   .project-helix .helix-node .project-card-link {
@@ -1342,12 +1331,6 @@ body.project-transition-active {
   }
 }
 
-@media (max-width: 680px) {
-  .project-helix-nodes {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (min-width: 1081px) and (max-height: 800px) {
   .project-index.has-stage-title .project-helix .helix-node,
   .project-index.has-stage-title .project-helix .helix-node:nth-child(4n + 1),
@@ -1418,8 +1401,40 @@ body.project-transition-active {
     font-size: 0.75rem;
   }
 
-  .helix-poster-caption > span {
-    line-height: 1.2;
+  /* Two to a row, all twelve in about two screens. Names and categories wrap instead of being cut, and the
+     caption takes the slack, so both cards of a row end on one line. */
+  .project-helix-nodes {
+    gap: 12px;
+  }
+
+  .project-index.has-stage-title .project-helix .helix-node:nth-child(n) {
+    height: auto;
+    min-height: 0;
+  }
+
+  .project-helix .helix-node .project-card-surface {
+    grid-template-rows: auto 1fr;
+  }
+
+  .project-helix .helix-node .project-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .helix-poster-caption {
+    align-content: start;
+  }
+
+  .helix-poster-caption > div {
+    align-items: flex-start;
+  }
+
+  .helix-poster-caption > span,
+  .helix-poster-caption h2 {
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .project-dna-link::before {

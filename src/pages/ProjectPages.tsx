@@ -14,6 +14,9 @@ type IndexProject = Project & { preview: ProjectPreview };
 // language switch re-renders the route.
 const indexProjects: IndexProject[] = projects.map((project) => ({ ...project, preview: project.cardPreview }));
 
+/** Two cards to a row on phones. */
+const cardSizes = "(max-width: 767px) calc(50vw - 22px), 320px";
+
 const projectCardPreloads = new Map<string, HTMLImageElement>();
 
 /** Fetches the covers before the visit, once a pointer rests on the link to this page. */
@@ -26,7 +29,7 @@ export function preloadProjectCardImages() {
     image.decoding = "async";
     image.fetchPriority = "low";
     if (preview.srcSet) image.srcset = preview.srcSet;
-    if (preview.sizes) image.sizes = preview.sizes;
+    if (preview.srcSet) image.sizes = cardSizes;
     image.src = preview.image;
     void image.decode().catch(() => undefined);
     projectCardPreloads.set(preview.image, image);
@@ -85,7 +88,7 @@ function MobileProjectGrid({ projects: mobileProjects }: { projects: IndexProjec
                         className={project.preview.fit === "contain" ? "is-contain" : ""}
                         src={project.preview.image}
                         srcSet={project.preview.srcSet}
-                        sizes={project.preview.sizes ?? "(max-width: 680px) calc(100vw - 32px), 320px"}
+                        sizes={cardSizes}
                         alt=""
                         width={project.preview.width}
                         height={project.preview.height}

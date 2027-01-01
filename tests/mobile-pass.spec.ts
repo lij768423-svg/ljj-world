@@ -115,6 +115,41 @@ test.describe("phones", () => {
     }
   });
 
+  test("the twelve projects sit two to a row, whole, in about two screens", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const language of LANGUAGES) {
+      await prepare(page, language);
+      await page.goto(address("/projects", language), { waitUntil: "networkidle" });
+      for (const size of SIZES) {
+        await resize(page, size);
+        const where = `${language}, ${size.width}px`;
+        const cards = await page.locator(".project-card-surface").evaluateAll((surfaces) => surfaces.map((surface) => {
+          const card = surface.getBoundingClientRect();
+          const words = Array.from(surface.querySelectorAll("h2, .helix-poster-caption > span")).map((text) => {
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            return range.getBoundingClientRect();
+          });
+          return {
+            left: card.left, right: card.right, top: card.top + scrollY, bottom: card.bottom + scrollY,
+            inside: words.every((word) => word.left >= card.left && word.right <= card.right && word.bottom <= card.bottom - 6),
+          };
+        }));
+        expect(cards, where).toHaveLength(12);
+        for (let index = 0; index < 12; index += 2) {
+          const [first, second] = [cards[index], cards[index + 1]];
+          expect(second.left, where).toBeGreaterThanOrEqual(first.right + 8);
+          expect(second.top, where).toBeCloseTo(first.top, 0);
+          expect(second.bottom, where).toBeCloseTo(first.bottom, 0);
+        }
+        expect(cards.every((card) => card.inside), `${where}: words stay inside their card`).toBe(true);
+        expect(Math.max(...cards.map((card) => card.right)), where).toBeLessThanOrEqual(size.width - 15);
+        expect(cards[11].bottom, `${where}: all in about two screens`).toBeLessThanOrEqual(size.height * 2.1);
+        await expect(page.locator(".project-dna-link")).toBeInViewport({ ratio: 1 });
+      }
+    }
+  });
+
   test("the link to all repositories shows whole in English", async ({ page }) => {
     await prepare(page, "en");
     await page.goto("/en/open-source", { waitUntil: "networkidle" });
