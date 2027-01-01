@@ -180,6 +180,30 @@ function Header({
     return () => document.body.classList.remove("menu-is-open");
   }, [menuOpen]);
 
+  // Where the menu is the only navigation, the page under it holds still. iOS Safari can still drag a locked page, so
+  // a touch that starts outside the menu, or would carry on past its top or bottom, is stopped as well.
+  useEffect(() => {
+    if (!menuOpen || !window.matchMedia("(max-width: 860px)").matches) return;
+    const root = document.documentElement;
+    let startY = 0;
+    const onTouchStart = (event: TouchEvent) => { startY = event.touches[0].clientY; };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!event.cancelable) return;
+      const menu = (event.target as Element).closest(".site-menu");
+      const pull = event.touches[0].clientY - startY;
+      const canScroll = menu && (pull > 0 ? menu.scrollTop > 0 : menu.scrollTop + menu.clientHeight < menu.scrollHeight - 1);
+      if (!canScroll) event.preventDefault();
+    };
+    root.classList.add("menu-scroll-lock");
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      root.classList.remove("menu-scroll-lock");
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [menuOpen]);
+
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);

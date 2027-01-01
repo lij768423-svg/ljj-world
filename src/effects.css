@@ -359,29 +359,6 @@
   z-index: 1;
 }
 
-.project-stage-title {
-  translate: var(--title-shift-x, 0) var(--title-shift-y, 0);
-  transition: translate 220ms ease-out;
-}
-
-.project-stage-title::before {
-  display: none;
-}
-
-.project-stage-title h1 {
-  text-shadow:
-    0 0 18px var(--bg),
-    0 0 32px var(--bg);
-}
-
-.project-stage-title p {
-  width: max-content;
-  max-width: 52vw;
-  margin-inline: auto;
-  padding: 4px 9px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-}
-
 /* Phone: the same paper as a full-width sheet from the bottom edge. The page locks on html, which is the scroller. */
 html:has(body.project-transition-active .project-paper-flight.is-sheet) {
   overflow: hidden;
@@ -396,22 +373,13 @@ html:has(body.project-transition-active .project-paper-flight.is-sheet) {
     opacity: 0.4;
     mask-image: linear-gradient(180deg, #000 0 46%, transparent 78%);
   }
-
-  .project-stage-title::before {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .magnetic-target,
-  .project-stage-title {
+  .magnetic-target {
     transform: none !important;
     translate: none !important;
     transition: none !important;
-  }
-
-  .project-stage-title::before {
-    animation: none;
   }
 }
 

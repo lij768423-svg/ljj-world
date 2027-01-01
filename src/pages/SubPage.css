@@ -92,3 +92,15 @@
     display: none;
   }
 }
+
+@media screen and (max-width: 767px) {
+  .sub-back::before {
+    inset-block: -16px;
+  }
+
+  /* What does not fit beside the heading goes under it. */
+  .sub-heading {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+}

@@ -140,10 +140,14 @@ function SuspendedSticker({
   reduceMotion: boolean;
   dragBoundsRef: RefObject<HTMLDivElement | null>;
 }) {
-  const staticSticker = reduceMotion || window.matchMedia("(max-width: 767px)").matches;
+  const isPhone = window.matchMedia("(max-width: 767px)").matches;
+  const staticSticker = reduceMotion || isPhone;
+  // On a phone the photos are two even columns with one small tilt, left and right in turn. Their hanging angles would
+  // turn the corners past the edge of the screen.
+  const restAngle = isPhone ? (index % 2 === 0 ? -1.2 : 1.2) : sticker.rotate;
   const [settled, setSettled] = useState(staticSticker);
   const drop = useMotionValue(staticSticker ? 0 : -sticker.rope);
-  const angle = useMotionValue(staticSticker ? sticker.rotate : sticker.rotate * 2.35);
+  const angle = useMotionValue(staticSticker ? restAngle : sticker.rotate * 2.35);
   const bend = useMotionValue(staticSticker ? 0 : (index % 2 === 0 ? -48 : 48));
   const opacity = useMotionValue(0);
   const scale = useMotionValue(staticSticker ? 1 : 0.84);
@@ -166,7 +170,7 @@ function SuspendedSticker({
     }
     if (staticSticker) {
       drop.set(0);
-      angle.set(sticker.rotate);
+      angle.set(restAngle);
       bend.set(0);
       opacity.set(1);
       scale.set(1);
@@ -215,7 +219,7 @@ function SuspendedSticker({
       cancelled = true;
       controls.forEach((control) => control.stop());
     };
-  }, [angle, bend, drop, index, opacity, ready, scale, staticSticker, sticker.rope, sticker.rotate]);
+  }, [angle, bend, drop, index, opacity, ready, restAngle, scale, staticSticker, sticker.rope, sticker.rotate]);
 
   function releaseSticker() {
     animate(dragX, 0, { type: "spring", stiffness: 118, damping: 17, mass: 0.82 });
@@ -379,7 +383,8 @@ function FavoriteProjectsScene() {
   const [rotation, setRotation] = useState<FeaturedRotation>({ slots: [0, 1], next: 2, turn: 0 });
   const [pointerHeld, setPointerHeld] = useState(false);
   const [focusHeld, setFocusHeld] = useState(false);
-  const canRotate = !reduceMotion && order.length > 2;
+  // A phone has no pointer to hold the cards with, so there they stay put: a swap would take the one being read.
+  const canRotate = !reduceMotion && !isPhone && order.length > 2;
   const rotating = canRotate && gridInView && !pointerHeld && !focusHeld;
 
   useEffect(() => {

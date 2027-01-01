@@ -486,3 +486,63 @@ body.desk-route .global-pixel-trail {
   -webkit-clip-path: none;
   clip-path: none;
 }
+
+/* Phones: the photo gets the whole width, its text goes under it and the arrows to the bottom, where they cover
+   nothing and a thumb reaches them. */
+@media (max-width: 767px) {
+  .desk-gallery-title {
+    font-size: 0.75rem;
+  }
+
+  .desk-lightbox {
+    padding: 76px 16px 104px;
+  }
+
+  .desk-lightbox figure {
+    width: 100%;
+    gap: 16px;
+  }
+
+  .desk-lightbox figure > img {
+    max-width: 100%;
+    max-height: calc(100dvh - 360px);
+    border-radius: 16px;
+  }
+
+  .desk-lightbox figcaption {
+    width: 100%;
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .desk-lightbox-copy p {
+    font-size: 0.8125rem;
+  }
+
+  .desk-lightbox-meta,
+  .desk-lightbox-count {
+    font-size: 0.75rem;
+  }
+
+  .desk-lightbox-close {
+    top: 14px;
+    right: 16px;
+  }
+
+  .desk-lightbox-arrow,
+  .desk-lightbox-arrow:is(:hover, :focus-visible) {
+    top: auto;
+    bottom: 32px;
+    transform: none;
+  }
+
+  .desk-lightbox-arrow.is-previous {
+    left: calc(50% - 58px);
+  }
+
+  .desk-lightbox-arrow.is-next {
+    right: calc(50% - 58px);
+  }
+}

@@ -59,8 +59,8 @@
   .server-mobile-service-detail .service-figure {height:auto;width:100%;margin:0 auto 20px}
   .service-figure .service-model {width:min(100%,480px);flex:none}
   .service-legend {width:100%}
-  .service-legend output {font-size:10px}
-  .service-legend button {font-size:11px;min-height:44px}
+  .service-legend output {font-size:12px}
+  .service-legend button {font-size:12px;min-height:44px}
   .service-figure[data-detail=cpu] .service-legend {margin-top:-8vw}
 }
 .server-story .server-story-service-page-copy h2 {font-size:clamp(21px,min(2.7vw,5.6vh),48px);letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}

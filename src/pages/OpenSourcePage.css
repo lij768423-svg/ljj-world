@@ -910,3 +910,46 @@
     row-gap: 5px;
   }
 }
+
+/* Phones: nothing under 12px, and every name and button has a finger's height. */
+@media (max-width: 767px) {
+  .oss-totals dt,
+  .oss-page .sub-heading > p,
+  .oss-more,
+  .oss-latest-repo,
+  .oss-latest-meta,
+  .oss-range,
+  .oss-repo > .oss-toggle,
+  .oss-rail .oss-rest,
+  .oss-repo > p,
+  .oss-pull-meta,
+  .oss-own-stars,
+  .oss-own-meta {
+    font-size: 0.75rem;
+  }
+
+  .oss-repo {
+    column-gap: 10px;
+  }
+
+  .oss-repo > .oss-toggle {
+    min-width: 62px;
+  }
+
+  .oss-repo h3 > :is(a, button) {
+    position: relative;
+  }
+
+  .oss-repo h3 > :is(a, button)::before {
+    content: "";
+    position: absolute;
+    inset: -13px 0;
+  }
+}
+
+/* The title right below says it too, and the time of the numbers needs the room. */
+@media (max-width: 419px) {
+  .oss-page .about-topline-index {
+    display: none;
+  }
+}

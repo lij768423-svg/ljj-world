@@ -29,7 +29,7 @@
   color: var(--accent-ink);
 }
 
-.index-item:is(:hover, :focus-visible, :focus-within) .index-item-title > span, .index-item:is(:hover, :focus-visible, :focus-within) > p {
+.index-item:is(:hover, :focus-visible, :focus-within) > p {
   color: var(--accent-ink);
 }
 
@@ -118,7 +118,7 @@
   color: var(--bg);
 }
 
-.index-item:is(:hover, :focus-visible, :focus-within) .index-item-title > span, .index-item:is(:hover, :focus-visible, :focus-within) > p {
+.index-item:is(:hover, :focus-visible, :focus-within) > p {
   color: var(--bg);
 }
 
@@ -145,19 +145,8 @@
     color: var(--text);
   }
 
-  .index-item:is(:hover, :focus-visible, :focus-within) .index-item-title > span, .index-item:is(:hover, :focus-visible, :focus-within) > p {
+  .index-item:is(:hover, :focus-visible, :focus-within) > p {
     color: inherit;
-  }
-}
-
-.project-index.is-page-content {
-  padding-top: 48px;
-}
-
-@media (max-width: 680px) {
-
-  .project-index.is-page-content {
-    padding-top: 36px;
   }
 }
 
@@ -250,15 +239,6 @@
   border-radius: 8px;
 }
 
-.project-card-topline,
-.project-card-footer {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .project-card-media,
 .project-card-mark {
   min-width: 0;
@@ -287,35 +267,6 @@
 .project-card-mark svg {
   width: 34px;
   height: 34px;
-}
-
-.project-card-copy {
-  min-width: 0;
-}
-
-.project-card-copy :is(h2, h3) {
-  margin: 0;
-  overflow: hidden;
-  font-size: 1.22rem;
-  font-weight: 650;
-  line-height: 1.12;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.project-card-footer > div {
-  display: flex;
-  gap: 5px;
-  overflow: hidden;
-}
-
-.project-card-footer > div span {
-  padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.54rem;
-  white-space: nowrap;
 }
 
 @keyframes project-fly-a {
@@ -437,10 +388,6 @@
     transform: translateY(-3px) scale(1.006);
   }
 
-  .project-index.has-stage-title .project-card-copy :is(h2, h3) {
-    font-size: 0.9rem;
-  }
-
   .project-index.has-stage-title .project-card-mark {
     padding: 5px 7px;
   }
@@ -453,16 +400,6 @@
   .project-index.has-stage-title .project-card-mark span {
     max-width: 104px;
     font-size: 0.52rem;
-  }
-
-  .project-index.has-stage-title .project-card-copy p,
-  .project-index.has-stage-title .project-card-footer > div {
-    display: none;
-  }
-
-  .project-index.has-stage-title .project-card-topline > span,
-  .project-index.has-stage-title .project-card-footer > span {
-    font-size: 0.56rem;
   }
 
   .project-index.has-stage-title .project-cloud-count-12 .index-item:nth-child(1) { --orbit-x: 50%; --orbit-y: 12%; }
@@ -533,10 +470,6 @@
     gap: 3px;
   }
 
-  .project-index.has-stage-title .project-card-copy :is(h2, h3) {
-    font-size: 0.76rem;
-  }
-
   .project-index.has-stage-title .project-card-mark {
     padding: 3px 5px;
   }
@@ -549,11 +482,6 @@
   .project-index.has-stage-title .project-card-mark span {
     max-width: 90px;
     font-size: 0.44rem;
-  }
-
-  .project-index.has-stage-title .project-card-copy p,
-  .project-index.has-stage-title .project-card-footer {
-    display: none;
   }
 }
 
@@ -631,21 +559,6 @@
   filter: grayscale(0) saturate(1);
 }
 
-.project-card-copy :is(h2, h3) {
-  font-family: var(--display);
-  font-weight: 680;
-}
-
-.project-card-link:hover .project-card-copy :is(h2, h3) {
-  color: var(--accent);
-}
-
-.project-card-footer > div span {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-}
-
 @media (min-width: 1081px) {
 
   .project-index.has-stage-title > .section-shell {
@@ -667,25 +580,6 @@
     padding: 7px 0 0;
     grid-template-rows: auto 42px minmax(18px, 1fr) auto;
     gap: 4px;
-  }
-
-  .project-index.has-stage-title .project-card-copy :is(h2, h3) {
-    font-size: 0.86rem;
-  }
-
-  .project-index.has-stage-title .project-card-copy p,
-  .project-index.has-stage-title .project-card-footer > div {
-    display: none;
-  }
-
-  .project-index.has-stage-title .project-card-topline > span,
-  .project-index.has-stage-title .project-card-footer > span {
-    font-size: 0.54rem;
-  }
-
-  .project-index.has-stage-title .project-card-topline svg {
-    width: 14px;
-    height: 14px;
   }
 }
 
@@ -713,10 +607,6 @@
     padding-top: 4px;
     grid-template-rows: auto 28px minmax(14px, 1fr);
     gap: 3px;
-  }
-
-  .project-index.has-stage-title .project-card-footer {
-    display: none;
   }
 }
 
@@ -1517,4 +1407,36 @@ body.project-transition-active {
 /* Keep route background images and grids, but let the bottom trail show through them. */
 .project-index.project-dna-page {
   background-color: transparent;
+}
+
+@media (max-width: 767px) {
+  .helix-poster-caption > span,
+  .project-paper-copy small,
+  .project-paper-tags span,
+  .is-sheet .project-paper-links a > :is(span, strong),
+  .is-sheet .project-paper-private > span {
+    font-size: 0.75rem;
+  }
+
+  .helix-poster-caption > span {
+    line-height: 1.2;
+  }
+
+  .project-dna-link::before {
+    inset-block: -17px;
+  }
+
+  /* The cards start right under the header instead of half a hand below it. */
+  .project-index.project-dna-page {
+    padding-top: 0;
+  }
+}
+
+/* English needs the second line on every phone. */
+@media (max-width: 429px) {
+  :root[data-language="en"] .project-dna-heading > .project-dna-link {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
 }

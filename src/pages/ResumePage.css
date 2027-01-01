@@ -544,3 +544,30 @@ body:has(.resume-page) .global-flow-light-rail {
     margin: 0;
   }
 }
+
+@media screen and (max-width: 767px) {
+  .resume-print,
+  .resume-contact dt,
+  .resume-project-head p,
+  .resume-stack {
+    font-size: 0.75rem;
+  }
+
+  .resume-print::before {
+    inset-block: -16px;
+  }
+
+  .resume-contact dd a {
+    position: relative;
+  }
+
+  .resume-contact dd a::before {
+    content: "";
+    position: absolute;
+    inset: -13px -6px;
+  }
+
+  .resume-links a::before {
+    inset-block: -14px;
+  }
+}

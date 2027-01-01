@@ -1,49 +1,4 @@
-/* Styles only /systems needs; it loads them with its own code. What pages share is in ../styles.css. */
 
-.facts-band {
-  border-block: 1px solid var(--line);
-}
-
-.facts-grid {
-  display: grid;
-  grid-template-columns: 0.7fr 1.3fr 0.8fr 1.2fr;
-}
-
-.facts-grid > div {
-  min-height: 120px;
-  padding: 24px 30px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-right: 1px solid var(--line);
-}
-
-.facts-grid > div:first-child {
-  border-left: 1px solid var(--line);
-}
-
-@media (max-width: 980px) {
-
-  .facts-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .facts-grid > div:nth-child(2) {
-    border-right: 1px solid var(--line);
-  }
-
-  .facts-grid > div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
-  }
-}
-
-@media (max-width: 680px) {
-
-  .facts-grid > div {
-    min-height: 104px;
-    padding: 18px;
-  }
-}
 
 .topology-satellite small {
   color: var(--muted);
@@ -1140,62 +1095,6 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   }
 }
 
-.facts-band {
-  padding-block: 12px 46px;
-  border: 0;
-}
-
-.facts-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.facts-grid > div,
-.facts-grid > div:first-child {
-  min-height: 104px;
-  padding: 22px 24px;
-  border: 0;
-  border-radius: 8px;
-}
-
-.facts-grid > div:nth-child(1) {
-  background: var(--pastel-blue);
-}
-
-.facts-grid > div:nth-child(2) {
-  background: var(--pastel-green);
-}
-
-.facts-grid > div:nth-child(3) {
-  background: var(--pastel-peach);
-}
-
-.facts-grid > div:nth-child(4) {
-  background: var(--pastel-purple);
-}
-
-@media (max-width: 1080px) {
-
-  .facts-band {
-    padding-top: 0;
-  }
-}
-
-@media (max-width: 680px) {
-
-  .facts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .facts-grid > div,
-  .facts-grid > div:first-child {
-    min-height: 92px;
-    padding: 16px;
-    border: 0;
-  }
-}
-
 /* The server keeps its desktop exploded view and gains a separate touch-first reading mode. */
 .server-mobile-story {
   display: none;
@@ -1231,7 +1130,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
     margin: 0;
     color: var(--accent);
     font-family: var(--mono);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 720;
   }
 
@@ -1269,7 +1168,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   .server-mobile-facts dt {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.57rem;
+    font-size: 0.75rem;
   }
 
   .server-mobile-facts dd {
@@ -1313,7 +1212,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
     max-width: 100%;
     overflow: hidden;
     font-family: var(--mono);
-    font-size: 0.52rem;
+    font-size: 0.75rem;
     font-weight: 680;
     line-height: 1.15;
     text-align: center;
@@ -1360,7 +1259,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
     flex: none;
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
   }
 
   .server-mobile-services > ul {
@@ -1397,7 +1296,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   .server-mobile-service-index {
     color: var(--accent);
     font-family: var(--mono);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
   }
 
   .server-mobile-service-name {
@@ -1409,7 +1308,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   .server-mobile-service-name small {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.56rem;
+    font-size: 0.75rem;
   }
 
   .server-mobile-service-mark {
@@ -1451,7 +1350,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   .server-mobile-service-detail dt {
     color: var(--accent);
     font-family: var(--mono);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
   }
 
   .server-mobile-service-detail dd {

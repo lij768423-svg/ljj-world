@@ -75,7 +75,8 @@
     box-shadow: inset 0 3px 0 color-mix(in srgb, var(--accent) calc((1 - var(--reveal)) * 100%), transparent);
   }
   .mobile-flight .server-mobile-categories button > span:last-child {
-    font-size: clamp(7.6px, 2.13vw, 10px);
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
   }
 
   .mobile-flight .mobile-overview {
@@ -141,7 +142,7 @@
   }
 
   .mobile-flight .server-mobile-facts { margin-top: 22px; }
-  .mobile-flight .server-facts-captured { color: var(--muted); font: 10px var(--mono); }
+  .mobile-flight .server-facts-captured { color: var(--muted); font: 12px var(--mono); }
 
   .mobile-flight .server-mobile-category .server-mobile-visual:has(.assembly) {
     min-height: 360px;

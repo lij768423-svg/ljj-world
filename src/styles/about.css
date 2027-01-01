@@ -859,54 +859,6 @@
   }
 }
 
-.about-capability-grid {
-  margin-top: 64px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line-strong);
-}
-
-.about-capability-item {
-  min-height: 245px;
-  padding: 38px 48px 42px 0;
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 28px;
-  border-bottom: 1px solid var(--line);
-}
-
-.about-capability-item:nth-child(odd) {
-  padding-right: 56px;
-  border-right: 1px solid var(--line);
-}
-
-.about-capability-item:nth-child(even) {
-  padding-left: 56px;
-}
-
-.about-capability-item > svg {
-  color: var(--accent);
-}
-
-.about-capability-item strong {
-  display: block;
-}
-
-@media (max-width: 760px) {
-
-  .about-capability-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .about-capability-item,
-  .about-capability-item:nth-child(odd),
-  .about-capability-item:nth-child(even) {
-    min-height: 0;
-    padding: 32px 0 36px;
-    border-right: 0;
-  }
-}
-
 @media (max-width: 767px) {
 
   /* About is reflowed into an editorial column instead of clipping the desktop console. */
@@ -1033,4 +985,37 @@
 /* Keep route background images and grids, but let the bottom trail show through them. */
 .about-page {
   background-color: transparent;
+}
+
+@media (max-width: 767px) {
+  .about-console-interests li,
+  .about-console-method li p,
+  .about-console-links a > span,
+  .about-console-links a > strong,
+  .about-console-capability-grid > div > :is(span, strong) {
+    font-size: 0.75rem;
+  }
+
+  .about-console-story > p {
+    font-size: 0.8125rem;
+  }
+
+  .about-console-interests {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .about-console-interests li {
+    min-height: 44px;
+  }
+
+  .about-desk-link {
+    position: relative;
+  }
+
+  .about-desk-link::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0;
+  }
 }

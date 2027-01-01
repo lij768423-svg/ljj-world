@@ -1006,13 +1006,37 @@ html[data-language-transitioning="true"] .about-sticker-breather {
     white-space: nowrap;
   }
 
-  .hero-intro .hero-portrait {
-    inset: 38% 0 0 18%;
-    opacity: 0.7 !important;
+  /* The portrait stands on the bottom of the first screen, under the copy, and fades out at the waist. It used to
+     float behind the buttons with its cut edge showing. */
+  .home-story .hero.hero-intro {
+    padding-bottom: 0;
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .hero-intro .hero-portrait-image {
-    object-position: 67% 50%;
+  .home-story .hero-intro .hero-copy {
+    flex: none;
+  }
+
+  .home-story .hero-intro .hero-portrait {
+    position: relative;
+    inset: auto;
+    order: 2;
+    flex: 1 0 clamp(236px, 34svh, 400px);
+    width: calc(100% + 32px);
+    margin: 22px -16px 0;
+    opacity: 1 !important;
+    -webkit-mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0.55) 80%, transparent);
+    mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0.55) 80%, transparent);
+  }
+
+  .home-story .hero-intro .hero-portrait-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 100%;
   }
 
   .home-about-scene,
@@ -1038,6 +1062,34 @@ html[data-language-transitioning="true"] .about-sticker-breather {
     font-size: clamp(2.8rem, 14vw, 3.6rem);
   }
 
+  .about-copy h2 {
+    padding-left: 0;
+  }
+
+  /* "Selected projects" stays on one line, and no title can push the cards past the screen. */
+  :root[data-language="en"] .favorite-projects-heading h2 {
+    font-size: clamp(1.8rem, 10.2vw, 3.6rem);
+  }
+
+  /* The dashed lines keep to the gutters instead of crossing the words. */
+  .scene-line-ornaments.is-about .corner-a {
+    left: 16px;
+    height: 24px;
+  }
+
+  .scene-line-ornaments.is-about .rail-a {
+    display: none;
+  }
+
+  .scene-line-ornaments.is-about .rail-c {
+    right: 6px;
+  }
+
+  .scene-line-ornaments.is-projects .corner-a {
+    top: 24px;
+    right: 6px;
+  }
+
   .about-copy-body {
     margin-top: 30px;
     padding-top: 20px;
@@ -1045,6 +1097,13 @@ html[data-language-transitioning="true"] .about-sticker-breather {
 
   .about-interests {
     margin-top: 22px;
+  }
+
+  .hero-intro .identity,
+  .about-interests li,
+  .about-writing-mark,
+  .favorite-project-copy > span {
+    font-size: 0.75rem;
   }
 
   .about-interests li {
@@ -1061,11 +1120,11 @@ html[data-language-transitioning="true"] .about-sticker-breather {
     width: 100%;
     height: auto;
     min-height: 0;
-    margin-top: 34px;
-    padding: 8px;
+    margin-top: 32px;
+    padding: 4px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px 12px;
     pointer-events: none;
   }
 
@@ -1079,6 +1138,7 @@ html[data-language-transitioning="true"] .about-sticker-breather {
   }
 
   .about-sticker {
+    transform-origin: 50% 50%;
     pointer-events: none;
     touch-action: pan-y;
     cursor: default;
@@ -1102,8 +1162,9 @@ html[data-language-transitioning="true"] .about-sticker-breather {
     min-height: 44px;
   }
 
+  .favorite-projects-inner,
   .favorite-projects-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 

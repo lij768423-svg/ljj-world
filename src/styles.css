@@ -250,11 +250,6 @@ code {
   grid-template-rows: auto 1fr auto;
 }
 
-.index-item-title > span {
-  font-family: var(--mono);
-  letter-spacing: 0;
-}
-
 .hero {
   position: relative;
   isolation: isolate;
@@ -329,51 +324,10 @@ code {
   color: var(--bg);
 }
 
-.facts-grid strong {
-  font-size: 1.9rem;
-  line-height: 1.1;
-  font-weight: 640;
-}
-
-.facts-grid span {
-  margin-top: 8px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  line-height: 1.4;
-}
-
-.featured,
-.selected,
-.about {
-  padding-block: 142px;
-}
-
-.about h2 {
-  margin: 0;
-  font-size: 4.8rem;
-  line-height: 1.02;
-  letter-spacing: 0;
-  font-weight: 620;
-}
-
-.featured {
-  padding-top: 72px;
-}
-
-.selected {
-  padding-top: 92px;
-}
-
 .project-index {
   padding-block: 150px;
   border-block: 1px solid var(--line-strong);
   background: var(--surface);
-}
-
-.index-item-title > span {
-  color: var(--muted);
-  font-size: 0.62rem;
 }
 
 .index-item > p {
@@ -381,13 +335,6 @@ code {
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.62;
-}
-
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(520px, 1.1fr);
-  gap: 100px;
-  align-items: start;
 }
 
 @media (max-width: 1180px) {
@@ -403,14 +350,6 @@ code {
 
   .hero h1 {
     font-size: clamp(4.4rem, 6.5vw, 5.3rem);
-  }
-
-  .about h2 {
-    font-size: 4.1rem;
-  }
-
-  .about {
-    gap: 62px;
   }
 }
 
@@ -432,14 +371,6 @@ code {
     grid-row: auto;
     max-width: 840px;
   }
-
-  .about {
-    grid-template-columns: 1fr;
-  }
-
-  .about {
-    gap: 54px;
-  }
 }
 
 @media (max-width: 860px) {
@@ -448,20 +379,8 @@ code {
     width: min(100% - 40px, 1440px);
   }
 
-  .featured,
-  .selected,
-  .about,
   .project-index {
     padding-block: 104px;
-  }
-
-  .featured,
-  .selected {
-    padding-top: 58px;
-  }
-
-  .about h2 {
-    font-size: 3.45rem;
   }
 }
 
@@ -521,52 +440,19 @@ code {
     font-size: 0.82rem;
   }
 
-  .facts-grid strong {
-    font-size: 1.42rem;
-  }
-
-  .facts-grid span {
-    font-size: 0.62rem;
-  }
-
-  .featured,
-  .selected,
-  .about,
   .project-index {
     padding-block: 82px;
-  }
-
-  .featured,
-  .selected {
-    padding-top: 42px;
-  }
-
-  .about h2 {
-    font-size: 2.55rem;
-    line-height: 1.06;
   }
 
   .index-item > p {
     margin-top: 20px;
     font-size: 0.82rem;
   }
-
-  .about {
-    gap: 46px;
-  }
 }
 
 @media (max-width: 390px) {
   .hero h1 {
     font-size: 2.85rem;
-  }
-
-  .facts-grid strong {
-    font-size: 1.28rem;
-  }
-
-  .about h2 {
-    font-size: 2.35rem;
   }
 }
 
@@ -705,17 +591,6 @@ code {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
-}
-
-.topology-detail-category > span {
-  height: 44px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-
-.topology-detail-category strong {
-  font-size: 0.94rem;
 }
 
 @media (max-width: 1180px) {
@@ -1543,35 +1418,10 @@ body {
   color: var(--bg);
 }
 
-.facts-grid strong {
-  font-size: 1.55rem;
-}
-
-.featured,
-.selected,
-.about {
-  padding-block: 128px;
-}
-
-.featured,
-.selected {
-  padding-top: 96px;
-}
-
-.about h2 {
-  font-size: 4rem;
-  font-weight: 620;
-  line-height: 1.06;
-}
-
 .project-index {
   padding-block: 132px;
   border: 0;
   background: var(--pastel-blue);
-}
-
-.about {
-  gap: 76px;
 }
 
 @media (max-width: 1180px) and (min-width: 1081px) {
@@ -1602,25 +1452,6 @@ body {
 @media (max-width: 860px) {
   .desktop-nav {
     display: none;
-  }
-
-  .featured,
-  .selected,
-  .about {
-    padding-block: 96px;
-  }
-
-  .featured,
-  .selected {
-    padding-top: 72px;
-  }
-
-  .about h2 {
-    font-size: 3.2rem;
-  }
-
-  .about {
-    gap: 52px;
   }
 }
 
@@ -1674,21 +1505,6 @@ body {
 
   .button-arrow {
     width: 36px;
-  }
-
-  .featured,
-  .selected,
-  .about {
-    padding-block: 78px;
-  }
-
-  .featured,
-  .selected {
-    padding-top: 56px;
-  }
-
-  .about h2 {
-    font-size: 2.35rem;
   }
 }
 
@@ -1775,10 +1591,6 @@ body {
   line-height: 1.75;
 }
 
-.featured.is-page-content {
-  padding-top: 48px;
-}
-
 .not-found {
   min-height: calc(100dvh - 184px);
   justify-content: center;
@@ -1817,10 +1629,6 @@ body {
   .page-lead > p:last-child {
     font-size: 0.92rem;
   }
-
-  .featured.is-page-content {
-    padding-top: 36px;
-  }
 }
 
 .project-index .project-cloud {
@@ -1844,15 +1652,6 @@ body {
   background: var(--pastel-green);
 }
 
-.project-card-topline > span,
-.project-card-footer > span {
-  overflow: hidden;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .project-card-media img {
   width: 100%;
   height: 100%;
@@ -1869,31 +1668,6 @@ body {
   text-align: right;
 }
 
-.project-card-copy p {
-  margin: 8px 0 0;
-  display: -webkit-box;
-  overflow: hidden;
-  color: color-mix(in srgb, var(--text) 66%, transparent);
-  font-size: 0.69rem;
-  line-height: 1.48;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-/* Single-screen home and centered project stage */
-.project-stage-title {
-  color: var(--text);
-}
-
-.project-stage-title h1 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 4rem;
-  font-weight: 400;
-  line-height: 0.94;
-  letter-spacing: 0;
-}
-
 @media (min-width: 1081px) {
   .hero {
     height: calc(100dvh - 72px);
@@ -1908,23 +1682,6 @@ body {
     isolation: isolate;
     background: var(--bg);
   }
-
-  .project-stage-title {
-    position: absolute;
-    z-index: 3;
-    top: calc(50% + 28px);
-    left: 50%;
-    width: max-content;
-    max-width: 52vw;
-    text-align: center;
-    pointer-events: none;
-    transform: translate(-50%, -46%);
-  }
-
-  .project-stage-title h1 {
-    font-size: clamp(5.5rem, 7.4vw, 7rem);
-    text-wrap: nowrap;
-  }
 }
 
 @media (min-width: 1081px) and (max-height: 800px) {
@@ -1935,21 +1692,12 @@ body {
   .project-index.has-stage-title {
     min-height: calc(100dvh - 64px);
   }
-
-  .project-stage-title h1 {
-    font-size: 5rem;
-  }
 }
 
 @media (max-width: 1080px) {
   .project-index.has-stage-title {
     padding-block: 58px 96px;
     overflow: visible;
-  }
-
-  .project-stage-title {
-    position: static;
-    margin-bottom: 34px;
   }
 }
 
@@ -2281,24 +2029,6 @@ body.systems-page {
   color: var(--bg);
 }
 
-.featured,
-.selected,
-.about {
-  padding-block: 112px;
-}
-
-.featured,
-.selected {
-  padding-top: 72px;
-}
-
-.about h2 {
-  font-family: var(--display);
-  font-size: 4.2rem;
-  font-weight: 690;
-  line-height: 1.02;
-}
-
 .page-lead {
   padding-block: 88px 68px;
 }
@@ -2330,35 +2060,10 @@ body.systems-page {
   transition: filter 240ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.project-stage-title h1 {
-  font-family: var(--display);
-  font-size: 5.8rem;
-  font-weight: 720;
-  line-height: 0.94;
-}
-
-.project-stage-title p {
-  max-width: 430px;
-  margin: 18px auto 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  line-height: 1.55;
-}
-
-.about {
-  gap: 72px;
-}
-
 @media (min-width: 1081px) {
   .project-index.has-stage-title {
     min-height: calc(100dvh - 68px);
     background: var(--bg);
-  }
-
-  .project-stage-title {
-    top: calc(50% + 24px);
-    max-width: 48vw;
   }
 }
 
@@ -2381,18 +2086,6 @@ body.systems-page {
 
   .page-lead h1 {
     font-size: 4.5rem;
-  }
-}
-
-@media (max-width: 860px) {
-  .featured,
-  .selected,
-  .about {
-    padding-block: 88px;
-  }
-
-  .about h2 {
-    font-size: 3.2rem;
   }
 }
 
@@ -2428,14 +2121,6 @@ body.systems-page {
     white-space: nowrap;
   }
 
-  .about h2 {
-    font-size: 2.4rem;
-  }
-
-  .project-stage-title h1 {
-    font-size: 3.2rem;
-  }
-
   .page-lead h1 {
     font-size: 2.8rem;
   }
@@ -2469,10 +2154,6 @@ body.systems-page {
 
   .project-index.has-stage-title {
     min-height: calc(100dvh - 64px);
-  }
-
-  .project-stage-title h1 {
-    font-size: 4.8rem;
   }
 }
 
@@ -3446,33 +3127,6 @@ body:has(.about-page) {
   }
 }
 
-.about-capability-item span {
-  display: block;
-}
-
-.about-capability-item span {
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  font-weight: 640;
-}
-
-.about-capability-item strong {
-  margin-top: 20px;
-  font-family: var(--display);
-  font-size: 1.55rem;
-  font-weight: 640;
-  line-height: 1.3;
-}
-
-.about-capability-item p {
-  max-width: 31rem;
-  margin: 18px 0 0;
-  color: var(--muted-strong);
-  font-size: 1rem;
-  line-height: 1.75;
-}
-
 /* Projects route: one full-viewport DNA stage with no filter or grouping chrome. */
 .project-dna-page {
   position: relative;
@@ -3555,10 +3209,11 @@ body:has(.about-page) {
     scrollbar-gutter: auto;
   }
 
+  /* `visible`, not `auto`: a body that scrolls by itself takes the sticky header along, out of sight. */
   body.systems-page,
   body:has(.about-page) {
     height: auto;
-    overflow-y: auto;
+    overflow: clip visible;
   }
 
   .route-main,
@@ -3695,7 +3350,7 @@ body:has(.about-page) {
     top: 64px;
     margin-top: 32px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(max-content, 1fr));
     border: 1px solid var(--line-strong);
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(12px);
@@ -4598,5 +4253,74 @@ body:has(.blog-index) {
 
   .route-loading {
     opacity: 1;
+  }
+}
+
+/* Up to here the centred links ran under the GitHub icon: the buttons on the right take more room than the name on the
+   left. They share out the space that is left instead. */
+@media (max-width: 1219px) {
+  .desktop-nav {
+    position: static;
+    transform: none;
+  }
+}
+
+/* Phones. Labels the desktop sets at 8 to 11px are read at 12px here. `screen`, because an A4 page is narrower than
+   767px too and the printed resume keeps its own sizes. */
+@media screen and (max-width: 767px) {
+  .nav-actions .language-switch,
+  .about-console-topline,
+  .about-console-heading > span,
+  .project-dna-heading > :is(p, .project-dna-link) {
+    font-size: 0.75rem;
+  }
+
+  .brand::before {
+    content: "";
+    position: absolute;
+    inset: -14px -4px;
+  }
+
+  .about-topline-status::before {
+    inset: -15px -6px;
+  }
+}
+
+/* While the menu is open App.tsx locks the page on <html>. Hiding the body's overflow as well would make the body a
+   scroll container: the sticky header stuck to its top and the page lost its place. */
+html.menu-scroll-lock {
+  overflow: hidden;
+}
+
+@media (max-width: 980px) {
+  body:has(.blog-index) {
+    overflow: clip visible;
+  }
+}
+
+@media (max-width: 860px) {
+  body.menu-is-open {
+    overflow: visible;
+  }
+
+  .site-menu {
+    overscroll-behavior: contain;
+  }
+
+  .site-menu .site-menu-inner.section-shell {
+    height: auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-menu .flowing-menu {
+    height: auto;
+    flex: 1 0 auto;
+  }
+
+  .site-menu .flowing-menu-item {
+    flex: 1 0 auto;
+    min-height: 72px;
   }
 }

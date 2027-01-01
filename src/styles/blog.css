@@ -1,22 +1,4 @@
-/* Styles only the blog needs; it loads them with its own code. What pages share is in ../styles.css. */
 
-.topology-detail-category {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: center;
-  gap: 15px;
-}
-
-.topology-detail-category svg {
-  width: 42px;
-  height: 42px;
-}
-
-.topology-detail-category > div {
-  display: grid;
-  align-content: center;
-  gap: 7px;
-}
 
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4
  * Blog index · genre: editorial · macrostructure: Index-First
@@ -1598,5 +1580,74 @@
 
   .blog-console-portrait img {
     transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .blog-console-topline,
+  .blog-console-kicker,
+  .blog-console-story > span:first-child,
+  .blog-console-read,
+  .blog-console-caption,
+  .blog-console-heading > .blog-count,
+  .blog-index-list time,
+  .blog-index-list a > span,
+  .blog-article-badge,
+  .blog-article-index,
+  .blog-article-meta,
+  .blog-article-cover-caption,
+  .blog-toc-index,
+  .blog-article-footer-note span,
+  .blog-pager-label,
+  .blog-code-language {
+    font-size: 0.75rem;
+  }
+
+  .blog-article-repo {
+    font-size: 0.75rem !important;
+  }
+
+  .blog-console-story > p {
+    font-size: 0.8125rem;
+  }
+
+  /* The line under the cover hangs from the pile. A long one takes its second line below the frame instead of
+     climbing into the shadow. */
+  .blog-console-portrait {
+    margin-bottom: 18px;
+  }
+
+  .blog-console-caption {
+    top: calc(100% - 28px);
+    bottom: auto;
+    gap: 2px 8px;
+  }
+
+  .blog-back-link {
+    min-height: 44px;
+  }
+
+  .blog-article-top {
+    padding-bottom: 4px;
+  }
+
+  .blog-code-copy {
+    position: relative;
+    flex: none;
+  }
+
+  .blog-code pre {
+    font-size: 0.82rem;
+  }
+
+  .blog-code-copy::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .blog-code-caption {
+    padding-block: 8px;
+    white-space: normal;
   }
 }
