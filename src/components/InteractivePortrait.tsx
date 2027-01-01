@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./InteractivePortrait.css";
 
-const videoSource = "/assets/portrait-loop/portrait-gentle-blink-local-fill-d07eb2b4cbd6.webm";
+const videoSource = "/assets/portrait-loop/portrait-gentle-blink-local-fill-5d136fd64c3c.webm";
 
 export function InteractivePortrait({ src, srcSet }: { src: string; srcSet: string }) {
   const imageRef = useRef<HTMLImageElement>(null);
