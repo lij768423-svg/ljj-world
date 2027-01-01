@@ -3385,7 +3385,7 @@ body:has(.about-page) {
   .server-mobile-service-detail > span {
     color: var(--accent);
     font-family: var(--mono);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     font-weight: 700;
   }
 
@@ -4322,5 +4322,6 @@ html.menu-scroll-lock {
   .site-menu .flowing-menu-item {
     flex: 1 0 auto;
     min-height: 72px;
+    display: grid;
   }
 }

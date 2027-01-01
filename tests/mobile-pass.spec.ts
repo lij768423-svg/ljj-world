@@ -76,6 +76,45 @@ test.describe("phones", () => {
     }
   }
 
+  test("what opens with a tap is as readable as the page it opens from", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const language of LANGUAGES) {
+      await prepare(page, language);
+      const check = async (state: string, smallest = 12) => {
+        for (const size of SIZES) {
+          await resize(page, size);
+          expect(await readText(page, smallest), `${language}, ${state}, ${size.width}px`).toEqual({ cut: [], small: [], overflow: 0 });
+        }
+      };
+      await page.goto(address("/systems", language), { waitUntil: "networkidle" });
+      await page.locator(".server-mobile-categories button").nth(1).tap();
+      await expect(page.locator(".server-mobile-services")).toBeVisible();
+      await check("server group", 11);
+      await page.locator(".server-mobile-services > ul button").nth(1).tap();
+      const detail = page.locator(".server-mobile-service-detail");
+      await expect(detail).toBeVisible();
+      await check("service", 11);
+      await resize(page, { width: 360, height: 800 });
+      const gaps = await detail.locator("dl > div").evaluateAll((rows) => rows.map((row) => {
+        const range = document.createRange();
+        range.selectNodeContents(row.querySelector("dt")!);
+        return row.querySelector("dd")!.getBoundingClientRect().left - range.getBoundingClientRect().right;
+      }));
+      expect(Math.min(...gaps), `${language}: a label ends before its value`).toBeGreaterThanOrEqual(8);
+
+      await page.goto(address("/projects", language), { waitUntil: "networkidle" });
+      await page.locator(".project-card-link").nth(1).tap();
+      await expect(page.locator(".project-paper-sheet")).toBeVisible();
+      await check("project paper");
+
+      await page.goto(address("/open-source", language), { waitUntil: "networkidle" });
+      await page.locator(".oss-toggle").first().tap();
+      await page.locator(".oss-unfold").tap();
+      await check("open-source list");
+    }
+  });
+
   test("the link to all repositories shows whole in English", async ({ page }) => {
     await prepare(page, "en");
     await page.goto("/en/open-source", { waitUntil: "networkidle" });
@@ -144,6 +183,12 @@ test.describe("phones", () => {
       await expect(menu).toBeVisible();
       expect((await header.boundingBox())!.y, `${route}, menu open`).toBe(0);
       expect((await menu.boundingBox())!.y, route).toBe(64);
+      const offCentre = await menu.locator(".flowing-menu-item").evaluateAll((items) => items.map((item) => {
+        const label = item.querySelector(".flowing-menu-link")!.getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        return Math.abs(label.top + label.height / 2 - (row.top + row.height / 2));
+      }));
+      expect(Math.max(...offCentre), `${route}: labels sit in the middle of their rows`).toBeLessThanOrEqual(2);
       // Six rows do not fit 396px: the last one is reached by scrolling the menu, not the page.
       const last = menu.getByRole("link").last();
       await menu.evaluate((element) => element.scrollTo({ top: element.scrollHeight, behavior: "instant" }));
@@ -190,7 +235,7 @@ test.describe("phones", () => {
     await page.goto("/en/blog", { waitUntil: "networkidle" });
     const pile = (await page.locator(".blog-cover-sheet.is-active").boundingBox())!;
     const caption = (await page.locator(".blog-console-caption > :first-child").boundingBox())!;
-    expect(caption.y).toBeGreaterThanOrEqual(pile.y + pile.height);
+    expect(caption.y).toBeGreaterThanOrEqual(pile.y + pile.height + 12); // clear of the shadow as well
     const whole = (await page.locator(".blog-console-caption").boundingBox())!;
     const next = (await page.locator(".blog-console-signal").boundingBox())!;
     expect(whole.y + whole.height).toBeLessThanOrEqual(next.y + 1);

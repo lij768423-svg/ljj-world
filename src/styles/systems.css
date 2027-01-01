@@ -1337,7 +1337,7 @@ html[data-language-transitioning="true"] .server-story-module-list small {
   .server-mobile-service-detail dl > div {
     padding-block: 16px;
     display: grid;
-    grid-template-columns: 70px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     gap: 14px;
     border-bottom: 1px solid var(--line);
   }
