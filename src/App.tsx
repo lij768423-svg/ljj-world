@@ -591,7 +591,7 @@ function App() {
     // page go first, including the ones the desk galleries draw on a canvas. The limit is for a picture that never finishes.
     const deadline = performance.now() + 20_000;
     const settled = () => document.fonts?.status !== "loading"
-      && !document.querySelector('.desk-page[data-intro-ready="false"]')
+      && !document.querySelector('.desk-gallery-loading, .circular-gallery:not([data-photos-ready="true"])')
       && Array.from(document.images).every((image) => image.complete || image.loading === "lazy");
     const schedule = () => {
       timer = window.setTimeout(() => {

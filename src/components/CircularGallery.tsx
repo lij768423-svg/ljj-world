@@ -1,5 +1,6 @@
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from "ogl";
 import { useEffect, useRef } from "react";
+import { queuePhoto } from "../lib/photoQueue";
 
 export type CircularGalleryItem = {
   image: string;
@@ -58,6 +59,11 @@ const INTRO_STAGGER = 500;
 const INTRO_DURATION = 760;
 const INTRO_SETTLE = 100;
 const MEDIA_BUILD_BATCH = 1;
+// Photos that are all here within this time enter together. After it the entrance begins with the ones that are.
+const TOGETHER_MS = 1200;
+// Photos that come in later at the same moment still enter one after the other.
+const LATE_GAP = 110;
+const LATE_FADE = 320;
 
 const CARD_GAP = 1.15;
 
@@ -80,7 +86,8 @@ function openingPhotos(items: CircularGalleryItem[], screen: Size, viewport: Siz
 type GalleryImageResource = {
   texture: Texture;
   size: [number, number];
-  ready: boolean;
+  /** When its picture arrived; null until then, and for good when it cannot be loaded. */
+  readyAt: number | null;
   listeners: Set<(size: [number, number]) => void>;
 };
 
@@ -171,6 +178,9 @@ class GalleryMedia {
   private hoverPointerY = 0;
   private hoverPointerTargetX = 0;
   private hoverPointerTargetY = 0;
+  private readonly resource: GalleryImageResource;
+  // A photo that came in after the entrance had begun: when its own starts, and whether it flies in or fades in place.
+  private late: { at: number; flies: boolean } | null = null;
   private exitStartX: number | null = null;
   private exitStartIntro = 1;
   private width = 0;
@@ -223,6 +233,7 @@ class GalleryMedia {
     this.text = text;
     this.textColor = textColor;
     this.font = font;
+    this.resource = imageResource;
     this.createShader(imageResource);
     this.createMesh();
     if (showTitles) this.createTitle();
@@ -302,7 +313,7 @@ class GalleryMedia {
       transparent: true,
     });
 
-    if (!imageResource.ready) {
+    if (imageResource.readyAt === null) {
       imageResource.listeners.add((size) => {
         this.program.uniforms.uImageSizes.value = size;
       });
@@ -334,11 +345,13 @@ class GalleryMedia {
   }
 
   update(
-    scroll: { current: number; last: number },
+    scroll: { current: number; last: number; target: number },
     direction: "left" | "right",
     introElapsed: number,
     entryDirection: "left" | "right",
     exitElapsed: number,
+    lateStart: (readyAt: number) => number,
+    timestamp: number,
   ) {
     const finalX = this.x - scroll.current - this.extra;
     const halfWidth = this.viewport.width / 2;
@@ -346,7 +359,20 @@ class GalleryMedia {
       ? (finalX + halfWidth) / (halfWidth * 2)
       : (halfWidth - finalX) / (halfWidth * 2);
     const delay = Math.min(1, Math.max(0, spatialOrder)) * INTRO_STAGGER;
-    const rawProgress = Math.min(1, Math.max(0, (introElapsed - delay) / INTRO_DURATION));
+    const introStarted = timestamp - introElapsed;
+    const { readyAt } = this.resource;
+    if (!this.reducedMotion && !this.late && readyAt !== null && introElapsed >= 0 && readyAt > introStarted) {
+      const inView = Math.abs(finalX) < halfWidth + this.plane.scale.x / 2;
+      // Only a photo whose place is on screen has somewhere to fly to, and only while nobody has moved the row.
+      const flies = inView && scroll.target === 0;
+      this.late = { at: inView ? lateStart(readyAt) : readyAt, flies };
+    }
+    const waiting = !this.reducedMotion && introElapsed >= 0 && readyAt === null;
+    const rawProgress = waiting
+      ? 0
+      : this.late
+        ? Math.min(1, Math.max(0, (timestamp - this.late.at) / (this.late.flies ? INTRO_DURATION : LATE_FADE)))
+        : Math.min(1, Math.max(0, (introElapsed - delay) / INTRO_DURATION));
     const easedProgress = this.reducedMotion ? 1 : 1 - (1 - rawProgress) ** 4;
     const startX = entryDirection === "left"
       ? -halfWidth - this.plane.scale.x * 0.72
@@ -365,8 +391,9 @@ class GalleryMedia {
         : 1 - Math.min(1, (rawExitProgress - 0.28) / 0.6);
       this.program.uniforms.uIntro.value = this.exitStartIntro * exitOpacity;
     } else {
-      this.plane.position.x = lerp(startX, finalX, easedProgress);
-      this.program.uniforms.uIntro.value = rawProgress <= 0 ? 0 : Math.min(1, rawProgress / 0.18);
+      const inPlace = waiting || this.late?.flies === false;
+      this.plane.position.x = inPlace ? finalX : lerp(startX, finalX, easedProgress);
+      this.program.uniforms.uIntro.value = rawProgress <= 0 ? 0 : inPlace ? rawProgress : Math.min(1, rawProgress / 0.18);
     }
     const x = this.plane.position.x;
 
@@ -490,6 +517,10 @@ class CircularGalleryApp {
   private snapTimer = 0;
   private mediaBuildRaf = 0;
   private imagesReady = false;
+  private timeUp = false;
+  private togetherTimer = 0;
+  private lastLateStart = 0;
+  private readonly cancelPhotos: (() => void)[] = [];
   private mediasReady = false;
   private resourcesReady = false;
   private destroyed = false;
@@ -535,17 +566,16 @@ class CircularGalleryApp {
     this.container.dataset.hoverY = "0";
     this.introComplete = this.reducedMotion;
     const imageResources = new Map<string, GalleryImageResource>();
-    // The entrance waits for the photos it shows. The ones further along are asked for after those, so on a slow line
-    // they do not hold it up.
+    // The entrance waits a moment for the photos it shows, so that they come in together. On a slow line it then begins
+    // without the missing ones, and each of those enters when it arrives.
     const opening = openingPhotos(props.items, screen, viewport);
-    const later: (() => void)[] = [];
-    const onImageReady = (source: string) => {
-      if (this.destroyed || !opening.delete(source) || opening.size > 0) return;
+    const onPhotoSettled = (source: string) => {
+      if (!opening.delete(source) || opening.size > 0) return;
       this.imagesReady = true;
-      later.forEach((load) => load());
+      this.container.dataset.photosReady = "true";
       this.tryMarkResourcesReady();
     };
-    props.items.forEach((item) => {
+    props.items.forEach((item, index) => {
       if (imageResources.has(item.image)) return;
       const resource: GalleryImageResource = {
         texture: new Texture(this.gl, {
@@ -555,28 +585,22 @@ class CircularGalleryApp {
           anisotropy: 4,
         }),
         size: [1, 1],
-        ready: false,
+        readyAt: null,
         listeners: new Set(),
       };
       imageResources.set(item.image, resource);
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => {
-        resource.texture.image = image;
-        resource.size = [image.naturalWidth, image.naturalHeight];
-        resource.ready = true;
-        resource.listeners.forEach((listener) => listener(resource.size));
+      // From the middle outwards; the ones out of sight after everything both galleries open on.
+      const fromMiddle = Math.min(index, props.items.length - index);
+      this.cancelPhotos.push(queuePhoto(item.image, fromMiddle + (opening.has(item.image) ? 0 : 100), (image) => {
+        if (image) {
+          resource.texture.image = image;
+          resource.size = [image.naturalWidth, image.naturalHeight];
+          resource.readyAt = performance.now();
+          resource.listeners.forEach((listener) => listener(resource.size));
+        }
         resource.listeners.clear();
-        onImageReady(item.image);
-      };
-      image.onerror = () => {
-        resource.ready = true;
-        resource.listeners.clear();
-        onImageReady(item.image);
-      };
-      const load = () => { image.src = item.image; };
-      if (opening.has(item.image)) load();
-      else later.push(load);
+        onPhotoSettled(item.image);
+      }));
     });
     let mediaIndex = 0;
     const buildMediaBatch = () => {
@@ -607,6 +631,10 @@ class CircularGalleryApp {
         return;
       }
       this.mediasReady = true;
+      this.togetherTimer = window.setTimeout(() => {
+        this.timeUp = true;
+        this.tryMarkResourcesReady();
+      }, TOGETHER_MS);
       this.tryMarkResourcesReady();
     };
     this.mediaBuildRaf = window.requestAnimationFrame(buildMediaBatch);
@@ -766,7 +794,7 @@ class CircularGalleryApp {
         ? Number.NEGATIVE_INFINITY
         : timestamp - this.introStartedAt;
     const exitElapsed = this.exitStartedAt === null ? Number.NEGATIVE_INFINITY : timestamp - this.exitStartedAt;
-    this.medias.forEach((media) => media.update(this.scroll, direction, introElapsed, this.entryDirection, exitElapsed));
+    this.medias.forEach((media) => media.update(this.scroll, direction, introElapsed, this.entryDirection, exitElapsed, this.lateStart, timestamp));
     this.refreshHover();
     if (!this.introComplete && introElapsed >= INTRO_STAGGER + INTRO_DURATION + INTRO_SETTLE) {
       this.introComplete = true;
@@ -777,6 +805,11 @@ class CircularGalleryApp {
     this.raf = window.requestAnimationFrame(this.update);
   };
 
+  private lateStart = (readyAt: number) => {
+    this.lastLateStart = Math.max(readyAt, this.lastLateStart + LATE_GAP);
+    return this.lastLateStart;
+  };
+
   private tryStartIntro() {
     if (!this.resourcesReady || !this.startRequested || this.introStartedAt !== null || this.introComplete) return;
     this.introStartedAt = performance.now() + this.introLead;
@@ -784,7 +817,7 @@ class CircularGalleryApp {
   }
 
   private tryMarkResourcesReady() {
-    if (!this.imagesReady || !this.mediasReady || this.resourcesReady || this.destroyed) return;
+    if (!(this.imagesReady || this.timeUp) || !this.mediasReady || this.resourcesReady || this.destroyed) return;
     this.resourcesReady = true;
     this.container.dataset.resourcesReady = "true";
     this.onReady?.();
@@ -818,6 +851,8 @@ class CircularGalleryApp {
     window.cancelAnimationFrame(this.raf);
     window.cancelAnimationFrame(this.mediaBuildRaf);
     window.clearTimeout(this.snapTimer);
+    window.clearTimeout(this.togetherTimer);
+    this.cancelPhotos.forEach((cancel) => cancel());
     this.resizeObserver.disconnect();
     this.container.removeEventListener("wheel", this.onWheel);
     this.container.removeEventListener("pointerdown", this.onPointerDown);
