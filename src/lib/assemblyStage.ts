@@ -1,4 +1,5 @@
 import { primeRotor } from "./rotors";
+import { mayFetchAhead, onFastLine } from "./lineSpeed";
 import { flightParts } from "../assets/flightParts";
 export { area, annotations } from "./flightLayout";
 
@@ -75,13 +76,17 @@ function filmFiles(part: string) {
   const later = pieces.map(piece => piece.rotor);
   return { now, later };
 }
-// A slow but unmetered line (a proxy with 300 ms round trips reads as "3g") is where this helps most,
-// so only Save-Data, 2G and reduced motion (no flights at all) opt out.
+// Save-Data, 2G and reduced motion have no flights at all. On other slow lines nothing is fetched ahead either:
+// each part loads when it is opened, with its progress shown (AssemblyMotion).
 function saving() {
   return constrained() || matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 export function prefetchFilms(parts: string[], urgent = false) {
   if (saving()) return;
+  onFastLine(trialFiles(parts), () => fetchFilms(parts, urgent));
+}
+const trialFiles = (parts: string[]) => parts.flatMap(part => filmFiles(part).now).filter((src): src is string => !!src);
+function fetchFilms(parts: string[], urgent: boolean) {
   const files = parts.map(filmFiles);
   const fresh = [...files.flatMap(f => f.now), ...files.flatMap(f => f.later)]
     .filter((src): src is string => !!src && !queued.has(src));
@@ -102,10 +107,19 @@ export function primeStill(part:string) {
   starters.set(part,image);
   void image.decode().catch(()=>starters.delete(part));
 }
+/** The same for parts nobody has asked for yet. */
+export function primeAhead(parts:string[]) {
+  if (!saving()) onFastLine(trialFiles(parts), () => parts.forEach(primeStill));
+}
+export function focusFilm(part:string) {
+  if (mayFetchAhead()) warmFilm(part);
+}
 let hover=0;
 export function cancelHover(){ window.clearTimeout(hover); }
 export function hoverFilm(part:string) {
   cancelHover();
+  // Crossing the drawing on the way to one part would start the others.
+  if (!mayFetchAhead()) return;
   primeStill(part);
   hover=window.setTimeout(()=>warmFilm(part),45);
 }

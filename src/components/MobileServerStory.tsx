@@ -1,12 +1,13 @@
 import type { TopologyService } from "../pages/SystemsPage";
-import { warmFilm, primeStill } from "../lib/assemblyStage";
+import { mayFetchAhead } from "../lib/lineSpeed";
+import { primeAhead, primeStill, warmFilm } from "../lib/assemblyStage";
 import { AssemblyMotion } from "./AssemblyMotion";
 import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 import { MachineDrawing } from "./ServerExplodedStory";
-import { ServiceAssembly, prefetchServices, primeService, warmService } from "./ServiceAssembly";
+import { ServiceAssembly, approachService, prefetchServices, warmService } from "./ServiceAssembly";
 import { serverPartImages } from "../assets/serverParts";
 import "./MobileFlight.css";
 
@@ -54,6 +55,8 @@ export function MobileServerStory({
   const [closing, setClosing] = useState(false);
   const [arrived, setArrived] = useState(false);
   const [switching, setSwitching] = useState(false);
+  // On a slow line the first service below waits for the chapter's own model, so the two do not share the line.
+  const [oneByOne, setOneByOne] = useState(false);
   const next = useRef<PartId | null>(null);
   const intro = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLElement>(null);
@@ -108,6 +111,7 @@ export function MobileServerStory({
   // all the way through the reverse flight.
   const choose = (id: PartId | null) => {
     if (id) primeStill(id);
+    setOneByOne(!mayFetchAhead());
     if (!activeCategoryId) {
       setActiveCategoryId(id);
     } else {
@@ -137,7 +141,6 @@ export function MobileServerStory({
 
   useEffect(() => {
     if (!activeCategory || closing || !arrived) return;
-    activeCategory.services.forEach(({id})=>primeService(id));
     prefetchServices(activeCategory.services.map(({id})=>id));
   }, [activeCategory, closing, arrived]);
 
@@ -183,7 +186,7 @@ export function MobileServerStory({
                 aria-pressed={isActive}
                 aria-controls="mobile-machine-stage"
                 onPointerDown={() => warmFilm(category.id)}
-                onFocus={() => primeStill(category.id)}
+                onFocus={() => primeAhead([category.id])}
                 onClick={() => choose(category.id)}
               >
                 <span aria-hidden="true">{category.icon}</span>
@@ -253,8 +256,8 @@ export function MobileServerStory({
                           setActiveServiceId(service.id);
                           detail.current?.scrollIntoView({block:"start", behavior:reduceMotion ? "instant" : "smooth"});
                         }}
-                        onPointerEnter={() => warmService(service.id)}
-                        onFocus={() => warmService(service.id)}
+                        onPointerEnter={() => approachService(service.id)}
+                        onFocus={() => approachService(service.id)}
                         onTouchStart={() => warmService(service.id)}
                       >
                         {!reduceMotion && service.id === activeServiceId && <i className="mobile-service-stroke" key={replay} aria-hidden="true" />}
@@ -284,14 +287,14 @@ export function MobileServerStory({
                     >
                       <motion.span key={`kind-${replay}`} {...reveal(0, 8)}>{item.kind}</motion.span>
                       <motion.h3 key={`name-${replay}`} {...reveal(0.055, 19)}>{item.name}</motion.h3>
-                      <ServiceAssembly
+                      {oneByOne && !arrived ? <div className="service-figure"><div className="service-model" /></div> : <ServiceAssembly
                         id={item.id}
                         name={item.name}
                         onFilmReady={current ? () => {
                           if (previous) setBlendingTo(item.id);
                           else setVisibleServiceId(item.id);
                         } : undefined}
-                      />
+                      />}
                       <motion.p key={`description-${replay}`} {...reveal(0.115)}>{item.description}</motion.p>
                       <dl key={`facts-${replay}`}>
                         <motion.div {...reveal(0.165)}>

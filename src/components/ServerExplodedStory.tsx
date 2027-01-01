@@ -6,10 +6,10 @@ import { SceneLineOrnaments } from "./effects/SceneLineOrnaments";
 import { WeightWave } from "./effects/WeightWave";
 import { ServicePassage } from "./ServicePassage";
 import { ServiceLeaders } from "./ServiceLeaders";
-import { ServiceAssembly, prefetchServices, primeService, warmService } from "./ServiceAssembly";
+import { ServiceAssembly, approachService, prefetchServices, warmService } from "./ServiceAssembly";
 import { serverPartImages } from "../assets/serverParts";
 import { BoardArt, ChassisArt, FanTrayArt, GraphicsArt, MachineBackdrop, MachineDefinitions, MemoryArt, NetworkArt, ProcessorArt, StorageArt } from "./ServerMachineParts";
-import { annotations, primeStill, warmFilm, hoverFilm, cancelHover, prefetchFilms } from "../lib/assemblyStage";
+import { annotations, primeAhead, primeStill, warmFilm, focusFilm, hoverFilm, cancelHover, prefetchFilms } from "../lib/assemblyStage";
 import "./ServerMachineVisual.css";
 
 type ServerCategoryId = "network" | "hardware" | "agent" | "data" | "containers";
@@ -175,7 +175,7 @@ export function MachineDrawing({
               aria-label="聚焦网络与入口模块"
               onPointerEnter={() => hoverFilm("network")}
               onPointerLeave={cancelHover}
-              onFocus={() => warmFilm("network")}
+              onFocus={() => focusFilm("network")}
               onPointerDown={() => warmFilm("network")}
               onClick={() => onSelectCategory("network")}
               onKeyDown={(event) => handleModuleKeyDown(event, "network")}
@@ -196,7 +196,7 @@ export function MachineDrawing({
               aria-label="聚焦 CPU 与内存模块"
               onPointerEnter={() => hoverFilm("hardware")}
               onPointerLeave={cancelHover}
-              onFocus={() => warmFilm("hardware")}
+              onFocus={() => focusFilm("hardware")}
               onPointerDown={() => warmFilm("hardware")}
               onClick={() => onSelectCategory("hardware")}
               onKeyDown={(event) => handleModuleKeyDown(event, "hardware")}
@@ -217,7 +217,7 @@ export function MachineDrawing({
               aria-label="聚焦 NVMe 数据模块"
               onPointerEnter={() => hoverFilm("data")}
               onPointerLeave={cancelHover}
-              onFocus={() => warmFilm("data")}
+              onFocus={() => focusFilm("data")}
               onPointerDown={() => warmFilm("data")}
               onClick={() => onSelectCategory("data")}
               onKeyDown={(event) => handleModuleKeyDown(event, "data")}
@@ -238,7 +238,7 @@ export function MachineDrawing({
               aria-label="聚焦 GPU 与 AI 模块"
               onPointerEnter={() => hoverFilm("agent")}
               onPointerLeave={cancelHover}
-              onFocus={() => warmFilm("agent")}
+              onFocus={() => focusFilm("agent")}
               onPointerDown={() => warmFilm("agent")}
               onClick={() => onSelectCategory("agent")}
               onKeyDown={(event) => handleModuleKeyDown(event, "agent")}
@@ -259,7 +259,7 @@ export function MachineDrawing({
               aria-label="聚焦 Docker 容器模块"
               onPointerEnter={() => hoverFilm("containers")}
               onPointerLeave={cancelHover}
-              onFocus={() => warmFilm("containers")}
+              onFocus={() => focusFilm("containers")}
               onPointerDown={() => warmFilm("containers")}
               onClick={() => onSelectCategory("containers")}
               onKeyDown={(event) => handleModuleKeyDown(event, "containers")}
@@ -304,7 +304,7 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
   const [routes, setRoutes] = useState<ReturnType<typeof annotations>>([]);
   const showsFocusVisual = visualOnly && isExploded;
   useEffect(() => {
-    const idle = window.setTimeout(() => { categoryOrder.forEach(primeStill); }, 120);
+    const idle = window.setTimeout(() => { primeAhead(categoryOrder); }, 120);
     // Once the overview has settled, fetch the five chapter films so the first click flies at once.
     const later = window.setTimeout(() => prefetchFilms(categoryOrder), 1500);
     return () => { window.clearTimeout(idle); window.clearTimeout(later); };
@@ -339,7 +339,6 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
   useEffect(() => {
     if (!showsFocusVisual) return;
     const t = window.setTimeout(() => {
-      activeCategory.services.forEach(({id})=>primeService(id));
       prefetchServices(activeCategory.services.map(({id})=>id));
     }, 880);
     return () => window.clearTimeout(t);
@@ -518,8 +517,8 @@ export function ServerExplodedStory({ categories, facts, capturedAt, visualOnly 
                           setOpenedServiceId(service.id);
                         }}
                         aria-label={`查看 ${service.name} 介绍`}
-                        onPointerEnter={() => warmService(service.id)}
-                        onFocus={() => warmService(service.id)}
+                        onPointerEnter={() => approachService(service.id)}
+                        onFocus={() => approachService(service.id)}
                         onTouchStart={() => warmService(service.id)}
                       >
                         <span className="server-story-module-index">{String(index + 1).padStart(2, "0")}</span>

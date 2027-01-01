@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { flightParts } from "../assets/flightParts";
 import { ASSEMBLE_MS, RELEASE_MS, CLEAR_MS, exchangeTracks } from "../lib/sceneExchange";
 import { area, constrained, filmKey } from "../lib/assemblyStage";
+import { mayFetchAhead } from "../lib/lineSpeed";
+import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
 import { createMotorBank } from "../lib/rotors";
 import { activityPlate, observeActivity } from "./AssemblyActivity";
 import "./Backdrop.css";
@@ -16,6 +18,10 @@ type Props = {
   onClosed?: () => void;
   suspended?: boolean;
 };
+// How long a model may take before the still takes its place. On a slow line that is the normal case, so there it waits
+// for the model and shows how far it is.
+const PATIENCE_MS = 1400;
+const SLOW_PATIENCE_MS = 60_000;
 const clamp = (v:number) => Math.max(0,Math.min(1,v));
 const ramp = (v:number) => { const q=clamp(v);return q*q*(3-2*q) };
 function cluster(part:string,name:string,index:number) {
@@ -28,6 +34,8 @@ function cluster(part:string,name:string,index:number) {
 export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,suspended=false}:Props) {
   const root=useRef<HTMLDivElement>(null);
   const driver=useRef<{close:()=>void;pause:(value:boolean)=>void}|null>(null);
+  const en=usePortfolioLanguage().language==="en";
+  const [loading,setLoading]=useState<number|null>(null);
   const handlers=useRef({onRest,onClosed,onFilmReady});
   const reduced=useReducedMotion();
   const detail=part.startsWith("detail-");
@@ -184,7 +192,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     }
     const close=()=>{
       if(back||closed||cancelled)return;
-      cancelAnimationFrame(frame);clearTimeout(readiness);
+      cancelAnimationFrame(frame);clearTimeout(readiness);loaded();
       const pivot=now();
       turn=started?clamp((pivot-start)/IN):fraction;
       inkAtTurn=ink;back=true;
@@ -198,6 +206,19 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     };
     driver.current={close,pause:bank.pause};
     arrange();
+    // On a fast line the model is here before this would show.
+    const slow=!mayFetchAhead();
+    const loaded=()=>setLoading(null);
+    if(slow){
+      const waits:Promise<unknown>[]=still
+        ? (poster instanceof HTMLImageElement ? [poster.decode()] : [])
+        : [...imgs.map(im=>im.decode()),bank.ready];
+      let here=0;
+      setLoading(0);
+      for(const wait of waits)wait.then(()=>{here+=1;if(!cancelled&&!started)setLoading(here/waits.length)},()=>undefined);
+      // A model further down the page waits for the visitor to reach it, with nothing left to load.
+      void Promise.allSettled(waits).then(()=>{if(!cancelled)loaded()});
+    }
     let viewport:IntersectionObserver|undefined;
     const disconnectActivity=observeActivity(plane);
     const observer=new ResizeObserver(arrange);
@@ -222,6 +243,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
           waitForStill?.disconnect();
           fallback=failed;
           start=now();started=true;
+          loaded();
           if(detail)handlers.current.onFilmReady?.();
           if(reduced){paint(1,1);return}
           if(!failed)bank.launch(start);
@@ -232,7 +254,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
           if(cancelled || back || started)return;
           if(still){begin(true);return}
           void Promise.all([...imgs.map(im=>im.decode()),...rotors.map(rotor=>rotor.ready)]).then(()=>begin(false),()=>begin(true));
-          readiness=window.setTimeout(()=>begin(true),1400);
+          readiness=window.setTimeout(()=>begin(true),slow?SLOW_PATIENCE_MS:PATIENCE_MS);
         };
         // On a phone the first service sits below the list. Keep its first pose
         // until the viewer reaches the model, including when scrolling by hand.
@@ -247,7 +269,7 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
       }
     }
     return ()=>{
-      cancelled=true;cancelAnimationFrame(frame);clearTimeout(readiness);
+      cancelled=true;cancelAnimationFrame(frame);clearTimeout(readiness);loaded();
       waitForStill?.disconnect();viewport?.disconnect();observer.disconnect();driver.current=null;
       disconnectActivity?.();
       bank.release();
@@ -265,12 +287,17 @@ export function AssemblyMotion({part,closing=false,onRest,onClosed,onFilmReady,s
     if(!groups.has(label))groups.set(label,[]);
     groups.get(label)!.push(piece);
   });
-  return <div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-covered={suspended || undefined} data-no-translate="" data-theme-live="">
+  return <><div className="assembly" ref={root} aria-hidden="true" data-phase="arriving" data-covered={suspended || undefined} data-no-translate="" data-theme-live="">
     {!still && pieces[0].shadow && <img className="assembly-shadow" src={pieces[0].shadow} alt="" draggable={false} />}
     {[...groups].map(([label,batch])=><div key={label} data-component={label}>
       {batch.map(piece=>piece.rotor ?
       <canvas key={piece.name} data-piece={piece.name} data-rotor="0" width={piece.box[2]} height={piece.box[3]} /> :
       activityPlate(filmKey(part), pieces.indexOf(piece), piece))}
     </div>)}
-  </div>;
+  </div>
+  {loading===null ? null : <div className="assembly-loading" role="status" data-no-translate="">
+    <span>{en ? "Loading model" : "正在加载模型"}</span>
+    <i aria-hidden="true"><b style={{transform:`scaleX(${Math.max(.04,loading)})`}} /></i>
+    <span aria-hidden="true">{Math.round(loading*100)}%</span>
+  </div>}</>;
 }

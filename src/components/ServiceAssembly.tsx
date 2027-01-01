@@ -1,24 +1,27 @@
 import { useState } from "react";
 import { serverSnapshot as system } from "../data/server";
 import { usePortfolioLanguage } from "../i18n/PortfolioLanguage";
-import { primeStill, warmFilm, filmKey, prefetchFilms } from "../lib/assemblyStage";
+import { primeAhead, warmFilm, filmKey, prefetchFilms } from "../lib/assemblyStage";
+import { mayFetchAhead } from "../lib/lineSpeed";
 import { prefetchServiceImage } from "../lib/serviceImageLoader";
 import { AssemblyMotion } from "./AssemblyMotion";
 import { ServerServiceArt } from "./ServerServiceArt";
 import "./ServiceAssembly.css";
 
-export function primeService(id: string) {
-  primeStill(filmKey("detail-" + id));
-}
-
 // Fetch every service film of an open chapter, in list order, ahead of the click.
 export function prefetchServices(ids: string[]) {
+  primeAhead(ids.map(id => filmKey("detail-" + id)));
   prefetchFilms(ids.map(id => "detail-" + id), true);
 }
 
 export function warmService(id: string) {
   warmFilm(filmKey("detail-" + id));
   prefetchServiceImage(id);
+}
+
+// A pointer or the focus passing over a service is a hint, a press is a choice; on a slow line only the choice counts.
+export function approachService(id: string) {
+  if (mayFetchAhead()) warmService(id);
 }
 
 type View = [key: string, label: string, caption: string];
