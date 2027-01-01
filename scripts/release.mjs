@@ -16,7 +16,7 @@
 //   6. Prune old releases, check the public site, submit the sitemap to IndexNow.
 //   7. Push main so the remote matches what is live.
 //
-// Settings (environment): RELEASE_HOST (ssh targets, default Hong Kong and Tokyo, see
+// Settings (environment): RELEASE_HOST (ssh targets, default Hong Kong, see
 // scripts/release-hosts.mjs), RELEASE_ROOT (default /srv/ljj-world), SITE_ORIGIN (default https://ljj.world),
 // SNAPSHOT_HOST (see scripts/snapshot-server.mjs). Flags: --dry-run, --test, --skip-snapshot (both
 // snapshots), --skip-indexnow, --no-push. The npm script sets NODE_USE_ENV_PROXY=1 so fetch honours

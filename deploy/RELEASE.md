@@ -21,14 +21,16 @@ a warning: the site is already live, so push by hand. `--skip-snapshot` (both), 
 
 ## Static hosts
 
-While the public entry moves from Tokyo to Hong Kong (from 2026-12-31) both hosts get every release and every GitHub
-refresh, so DNS can point at either one. The default is `RELEASE_HOST=hk-entry,root@100.98.6.14`
-(`scripts/release-hosts.mjs`): `hk-entry` is an ssh alias on home-serve that logs in as root, the other is japan-gateway
-over Tailscale. Run releases on home-serve; the alias of the same name on the Mac logs in as a user that cannot deploy.
+Every release and every GitHub refresh goes to Hong Kong. The default is `RELEASE_HOST=hk-entry`
+(`scripts/release-hosts.mjs`), an ssh alias on home-serve that logs in as root. Run releases on home-serve; the alias of
+the same name on the Mac logs in as a user that cannot deploy.
 
-A release stops before any change when a host cannot be reached. If activation fails on the second host the message
-names the one that is already live. To go on with a single host, set it: `RELEASE_HOST=hk-entry npm run release`.
-When Tokyo is retired, remove it from the default.
+Tokyo (japan-gateway) left the default on 2027-01-01 and shuts down on 2027-01-12. It still has release
+`20270101T165905Z`. Before sending DNS back there, bring it up to date once with
+`RELEASE_HOST=hk-entry,root@100.98.6.14 npm run release`.
+
+`RELEASE_HOST` also takes several hosts with commas. A release stops before any change when a host cannot be reached. If
+activation fails on a later host the message names the ones that are already live.
 
 ## GitHub numbers between releases
 
