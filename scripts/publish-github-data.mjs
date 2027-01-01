@@ -84,6 +84,9 @@ const publish = (host) => {
   for (const { url, release, commit } of added) console.log(`${host} new: ${url}${release || commit ? ` (closed, taken in as ${release ?? commit})` : ""}`);
   for (const url of dropped) console.log(`${host} off the page until closedPulls.json confirms it: ${url}`);
   if (problems.length && !flags.has("--allow-removals")) throw new Error(`nothing published, ${problems.join("; ")}`);
+  // Releases from before 2027 count the resume's projects by name and would say that the renamed one accepted none. Their
+  // file has no ids. A newer release brings its own file, with ids, so this ends with the next release.
+  if (renamed.length && !live.repositories?.some(({ id }) => id)) throw new Error("nothing published, the pages of this release count projects by name and one was renamed. Release the site first");
   if (next.capturedAt < live.capturedAt) throw new Error(`the live file is newer (${live.capturedAt})`);
   if (flags.has("--dry-run")) return `${host} ${added.length} new`;
 

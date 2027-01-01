@@ -499,7 +499,15 @@ test.describe("the daily file", () => {
       expect(taken.status).toBe(1);
       expect(taken.stderr).toContain("missing from the new list: https://github.com/a/b/pull/1");
       expect(readFileSync(file, "utf8")).toBe(live);
+      // Recognised, but the pages of a release without ids would count the project by its old name.
       leadsTo = 1;
+      const early = run([1]);
+      expect(early.status).toBe(1);
+      expect(early.stdout).toContain("renamed: a/b is now c/d");
+      expect(early.stderr).toContain("Release the site first");
+      expect(early.stderr).not.toContain("missing");
+      expect(readFileSync(file, "utf8")).toBe(live);
+      writeFileSync(file, JSON.stringify({ ...JSON.parse(live), repositories: [{ id: 1, name: "a/b" }] }));
       const renamed = run([1]);
       expect(renamed.status, renamed.stderr).toBe(0);
       expect(renamed.stdout).toContain("renamed: a/b is now c/d");
