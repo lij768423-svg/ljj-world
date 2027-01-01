@@ -90,7 +90,8 @@ function layOut<T extends { date: string }>(items: T[]) {
       step: 1 / width,
       // Every day keeps its bracket.
       days: days.map((day) => (labelled.has(day) ? day : { ...day, label: "" })),
-      months: spaced(months, MONTH_LABEL, ({ from }) => from),
+      // The last label is pulled in from the rail's end, so it is measured from where it is drawn.
+      months: spaced(months, MONTH_LABEL, ({ from }) => Math.min(from, 1 - MONTH_LABEL)),
       breaks: days.slice(1).flatMap((day, index) => (
         dayNumber(day.date) - dayNumber(days[index].date) > BREAK_AFTER_DAYS ? [(days[index].to + day.from) / 2] : []
       )),

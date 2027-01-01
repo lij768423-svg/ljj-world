@@ -741,7 +741,8 @@
   .oss-month {
     position: absolute;
     top: 28px;
-    left: calc((var(--from) - var(--step) * 0.32) * 100%);
+    /* A month that starts at the end of the rail keeps its seven characters inside. */
+    left: min((var(--from) - var(--step) * 0.32) * 100%, 100% - 7ch);
     color: var(--muted-strong);
     white-space: nowrap;
   }

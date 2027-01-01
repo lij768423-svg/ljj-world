@@ -389,6 +389,34 @@ test.describe("the daily file", () => {
     await expect(page.locator(".oss-totals dd").first()).toHaveText(String(committed.pullRequests.length));
   });
 
+  test("a month that begins at the end of the rail keeps its label inside", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Phones have no axis.");
+    // The last month has one day with one pull request, in the last column.
+    await serve(page, JSON.stringify(tomorrow));
+    for (const [route, language] of [["/open-source", "zh"], ["/en/open-source", "en"]]) {
+      await page.goto("about:blank");
+      await open(page, route, language);
+      for (const [width, height] of [[1440, 900], [981, 800]]) {
+        await page.setViewportSize({ width, height });
+        await expect(page.locator(".oss-month").last()).toHaveText("2099.01");
+        const axis = await page.evaluate(() => {
+          const text = (label: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const { left, right, top, bottom } = range.getBoundingClientRect();
+            return { left, right, top, bottom };
+          };
+          const labels = (selector: string) => [...document.querySelectorAll(selector)].filter((label) => label.textContent).map(text);
+          return { right: document.querySelector(".oss-axis")!.getBoundingClientRect().right, months: labels(".oss-month"), days: labels(".oss-day") };
+        });
+        const last = axis.months.at(-1)!;
+        expect(last.right, `${route} ${width}px`).toBeLessThanOrEqual(axis.right + 0.5);
+        const others = [...axis.months.slice(0, -1), ...axis.days];
+        expect(others.filter((other) => other.left < last.right && other.right > last.left && other.top < last.bottom && other.bottom > last.top)).toEqual([]);
+      }
+    }
+  });
+
   test("many repositories and pull requests fold instead of growing the page", async ({ page }, testInfo) => {
     const names = Array.from({ length: 14 }, (_, index) => `someone/project-${index}`);
     const more = Array.from({ length: 80 }, (_, index) => ({ ...added, repository: names[index % names.length], number: 100 + index, url: `https://github.com/${names[index % names.length]}/pull/${100 + index}`, acceptedAt: new Date(Date.UTC(2099, 0, 3 + index * 2)).toISOString() }));
