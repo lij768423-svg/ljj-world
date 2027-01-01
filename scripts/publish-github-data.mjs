@@ -10,6 +10,7 @@
 //
 // It stops without touching the site when GitHub or `gh` fails, and when the new list lost a pull request that is on the
 // live page or most of the stars: GitHub search sometimes leaves items out, and the page must not lose one to that.
+// A project that was renamed is recognised by its id and is no loss either.
 // A closed pull request that src/data/closedPulls.json does not confirm is no loss: it leaves the page, and the log says so.
 //
 // Closed pull requests that look taken in are listed in the log and counted in its last line. To put one on the page add
@@ -20,7 +21,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { keyOfUrl, suspiciousLosses } from "./github-snapshot-data.mjs";
+import { repositoryId } from "./github-api.mjs";
+import { currentNames, suspiciousLosses } from "./github-snapshot-data.mjs";
 import { releaseHosts } from "./release-hosts.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -54,6 +56,7 @@ const folder = mkdtempSync(path.join(os.tmpdir(), "github-data-"));
 let next;
 let pending;
 let notCounted;
+let currentName;
 try {
   const file = path.join(folder, "github.json");
   const pendingFile = path.join(folder, "pending.json");
@@ -61,7 +64,9 @@ try {
   // GitHub sometimes answers a search with a short or repeated page, which the snapshot refuses. Ask again first.
   withRetries("taking the snapshot", () => execFileSync(process.execPath, [path.join(root, "scripts", "snapshot-github.mjs"), "--output", file, "--pending", pendingFile, ...allow], { cwd: root, stdio: ["ignore", "ignore", "pipe"], timeout: 5 * 60_000 }));
   next = JSON.parse(readFileSync(file, "utf8"));
-  ({ pending, notCounted } = JSON.parse(readFileSync(pendingFile, "utf8")));
+  const answer = JSON.parse(readFileSync(pendingFile, "utf8"));
+  ({ pending, notCounted } = answer);
+  currentName = currentNames(answer.repositories, repositoryId);
 } finally {
   rmSync(folder, { recursive: true, force: true });
 }
@@ -74,14 +79,11 @@ const publish = (host) => {
   const [target, ...rest] = withRetries("reading the live file", () => remote(host, `set -eu; readlink -f ${releaseRoot}/current; cat ${releaseRoot}/current/data/github.json`)).split("\n");
   if (!target.startsWith(`${releaseRoot}/releases/`)) throw new Error(`unexpected live release ${target}`);
   const live = JSON.parse(rest.join("\n"));
-  const liveUrls = new Set(live.pullRequests.map(({ url }) => url));
-  const nextUrls = new Set(next.pullRequests.map(({ url }) => url));
-  const added = next.pullRequests.filter(({ url }) => !liveUrls.has(url));
+  const { problems, renamed, dropped, added } = suspiciousLosses(live, next, { explained: new Set(notCounted), currentName });
+  for (const [before, after] of renamed) console.log(`${host} renamed: ${before} is now ${after}`);
   for (const { url, release, commit } of added) console.log(`${host} new: ${url}${release || commit ? ` (closed, taken in as ${release ?? commit})` : ""}`);
-  const explained = new Set(notCounted);
-  for (const { url } of live.pullRequests) if (!nextUrls.has(url) && explained.has(keyOfUrl(url))) console.log(`${host} off the page until closedPulls.json confirms it: ${url}`);
-  const problems = flags.has("--allow-removals") ? [] : suspiciousLosses(live, next, explained);
-  if (problems.length) throw new Error(`nothing published, ${problems.join("; ")}`);
+  for (const url of dropped) console.log(`${host} off the page until closedPulls.json confirms it: ${url}`);
+  if (problems.length && !flags.has("--allow-removals")) throw new Error(`nothing published, ${problems.join("; ")}`);
   if (next.capturedAt < live.capturedAt) throw new Error(`the live file is newer (${live.capturedAt})`);
   if (flags.has("--dry-run")) return `${host} ${added.length} new`;
 

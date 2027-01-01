@@ -17,10 +17,10 @@
 // still marks as private is dropped before it can reach a file or the log. The release script runs this before
 // every build; if GitHub or `gh` is unavailable, or the answer lost something, the committed snapshot stays as it is.
 // Between releases scripts/publish-github-data.mjs runs it once a day for the live site.
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { checkPublicUrls, collectPages, pullKey, readDecisions, suspiciousLosses, takenInEvidence } from "./github-snapshot-data.mjs";
+import { graphql, repositoryId } from "./github-api.mjs";
+import { checkPublicUrls, collectPages, currentNames, pullKey, readDecisions, suspiciousLosses, takenInEvidence } from "./github-snapshot-data.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const fileFlag = (name) => {
@@ -56,7 +56,7 @@ const pullRequestQuery = `query($search: String!, $cursor: String) {
             associatedPullRequests(first: 5) { nodes { number merged repository { nameWithOwner } } }
           } } }
         }
-        repository { nameWithOwner isPrivate stargazerCount owner { login } parent { nameWithOwner isPrivate } }
+        repository { databaseId nameWithOwner isPrivate stargazerCount owner { login } parent { nameWithOwner isPrivate } }
       }
     }
   }
@@ -85,22 +85,6 @@ const ownRepositoryQuery = `query($user: String!, $cursor: String) {
     }
   }
 }`;
-
-function graphql(query, variables) {
-  const fields = Object.entries(variables).flatMap(([name, value]) => (value === null ? [] : ["-f", `${name}=${value}`]));
-  // The proxy on home-serve sometimes drops a TLS handshake, so a failed request gets two more tries.
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      const reply = execFileSync("gh", ["api", "graphql", "-f", `query=${query}`, ...fields], { encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
-      const { data, errors } = JSON.parse(reply);
-      if (!data || errors?.length) throw new Error("GitHub returned a partial result");
-      return data;
-    } catch (error) {
-      if (error.code === "ENOENT") throw new Error("snapshot: the GitHub CLI (gh) is not installed or not on PATH");
-      if (attempt === 3) throw new Error(`snapshot: GitHub request failed: ${error.stderr?.trim() || error.message}`);
-    }
-  }
-}
 
 function all(query, variables, connection, total, identity) {
   return collectPages((cursor) => connection(graphql(query, { ...variables, cursor })), total, identity);
@@ -149,9 +133,10 @@ const committed = readJson(committedFile);
 // the committed snapshot is not looked up again. A project's next releases are enough to look at: when none of them
 // has the commit, or GitHub cannot compare the two, the version stays empty.
 const RELEASES_TO_TRY = 12;
-const known = new Map((committed?.user === user ? committed.pullRequests : []).map(({ url, includedIn }) => [url, includedIn ?? null]));
-function includedIn({ repository, mergedAt, mergeCommit, url }) {
-  if (known.get(url)) return known.get(url);
+const known = new Map();
+function includedIn({ repository, number, mergedAt, mergeCommit, url }) {
+  const version = known.get(pullKey({ repository, number }));
+  if (version) return version;
   if (!mergeCommit?.oid) return null;
   const candidates = releasesOf(repository).filter(({ publishedAt, isPrerelease }) => publishedAt >= mergedAt && !isPrerelease).slice(0, RELEASES_TO_TRY);
   for (const { tag } of candidates) {
@@ -172,10 +157,22 @@ const pulls = [...merged, ...closed];
 checkPublicUrls(pulls);
 if (new Set(pulls.map(pullKey)).size !== pulls.length) throw new Error("snapshot: inconsistent pull request states");
 
-const decisions = readDecisions(readFileSync(path.join(root, "src", "data", "closedPulls.json"), "utf8"), user);
+// A project that changed its name is still the same project. Older files know it by the old name.
+if (pulls.some(({ repository }) => !Number.isSafeInteger(repository.databaseId))) throw new Error("snapshot: GitHub returned a repository without an id");
+const repositories = [...new Map(pulls.map(({ repository }) => [repository.databaseId, { id: repository.databaseId, name: repository.nameWithOwner }])).values()];
+const currentName = currentNames(repositories, repositoryId);
+if (committed?.user === user) {
+  const ids = new Map(committed.repositories?.map(({ id, name }) => [name, id]));
+  for (const { repository, number, includedIn: version } of committed.pullRequests ?? []) {
+    const name = version && currentName({ id: ids.get(repository), name: repository });
+    if (name) known.set(`${name}#${number}`.toLowerCase(), version);
+  }
+}
+
+const decisions = readDecisions(readFileSync(path.join(root, "src", "data", "closedPulls.json"), "utf8"), user, currentName);
 const keys = new Set(pulls.map(pullKey));
-const gone = [...decisions.accepted.values()].filter(({ pull }) => !keys.has(pull.toLowerCase()));
-if (gone.length) throw new Error(`snapshot: GitHub did not return ${gone.map(({ pull }) => pull).join(", ")}, confirmed in closedPulls.json. If it is really gone, take it out of the file`);
+const gone = [...decisions.accepted].filter(([key]) => !keys.has(key)).map(([, entry]) => entry);
+if (gone.length) throw new Error(`snapshot: GitHub did not return ${gone.map(({ pull }) => pull).join(", ")}, confirmed in closedPulls.json. Check whether the pull request or its project is gone, or the old name of a renamed project now belongs to another one`);
 
 const takenIn = [];
 const pending = [];
@@ -209,6 +206,8 @@ const snapshot = {
   })),
   // forkOf names the project a fork came from. A pull request merged into the fork is not in that project.
   repositories: [...new Map(accepted.map(({ repository }) => [repository.nameWithOwner, {
+    // Stays the same when the project is renamed.
+    id: repository.databaseId,
     name: repository.nameWithOwner,
     stars: repository.stargazerCount,
     forkOf: repository.parent && !repository.parent.isPrivate ? repository.parent.nameWithOwner : null,
@@ -226,9 +225,11 @@ if (!snapshot.pullRequests.length || !snapshot.own.repositories.length || snapsh
 }
 
 // notCounted: everything closed that is not on the page, so publish-github-data.mjs can tell a decision from a loss.
+// repositories: every project GitHub returned, with its id, so it can tell a rename from one.
 const notCounted = closed.map(pullKey).filter((key) => !decisions.accepted.has(key));
 if (committed?.user === user && !process.argv.includes("--allow-removals")) {
-  const problems = suspiciousLosses(committed, snapshot, new Set(notCounted));
+  const { problems, renamed } = suspiciousLosses(committed, snapshot, { explained: new Set(notCounted), currentName });
+  for (const [before, after] of renamed) console.log(`renamed: ${before} is now ${after}`);
   if (problems.length) throw new Error(`snapshot: not writing it, ${problems.join("; ")}`);
 }
 
@@ -238,7 +239,7 @@ for (const { pull, title, url, closedAt, release, commit, evidence } of pending)
   for (const { kind, text, url: source } of evidence) console.log(`  ${kind}: ${text}\n    ${source}`);
   console.log(`  to count it: ${JSON.stringify({ pull, release, commit, evidence: evidence[0].url, confirmed: now.slice(0, 10) })}`);
 }
-if (pendingFile) writeFileSync(pendingFile, `${JSON.stringify({ pending, notCounted }, null, 2)}\n`);
+if (pendingFile) writeFileSync(pendingFile, `${JSON.stringify({ pending, notCounted, repositories }, null, 2)}\n`);
 
 const previous = readJson(output);
 // Only the time changed: keep the file as it is so a release does not commit noise.

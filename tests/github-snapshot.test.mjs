@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { checkPublicUrls, collectPages, mentionsPull, namedReleases, pullKey, readDecisions, releaseTags, suspiciousLosses, takenInEvidence } from "../scripts/github-snapshot-data.mjs";
+import { checkPublicUrls, collectPages, currentNames, mentionsPull, namedReleases, pullKey, readDecisions, releaseTags, suspiciousLosses, takenInEvidence } from "../scripts/github-snapshot-data.mjs";
 
 test("whole version tokens distinguish releases from ranges, prereleases and suffixes", () => {
   assert.deepEqual(releaseTags("Released v1.2.3. Backported to `v1.2`."), ["v1.2.3", "v1.2"]);
@@ -24,7 +24,7 @@ test("local, qualified and linked PRs need the exact repository and number", () 
   }
 });
 
-const repo = { nameWithOwner: "owner/lib", owner: { login: "owner" }, isPrivate: false, stargazerCount: 1 };
+const repo = { databaseId: 1, nameWithOwner: "owner/lib", owner: { login: "owner" }, isPrivate: false, stargazerCount: 1 };
 const pull = (number) => ({
   repository: repo, number, url: `https://github.com/owner/lib/pull/${number}`, title: "fixture", mergedAt: "2026-12-10T00:00:00Z",
   closedAt: "2026-12-10T00:00:00Z", mergeCommit: { oid: `merge${number}` }, comments: { nodes: [] }, timelineItems: { nodes: [] }, additions: 1, deletions: 1,
@@ -70,7 +70,7 @@ function snapshotFixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "scripts"));
   mkdirSync(join(root, "src/data"), { recursive: true });
-  for (const name of ["snapshot-github.mjs", "github-snapshot-data.mjs"]) {
+  for (const name of ["snapshot-github.mjs", "github-snapshot-data.mjs", "github-api.mjs"]) {
     copyFileSync(new URL("../scripts/" + name, import.meta.url), join(root, "scripts", name));
   }
   const path = join(root, "src/data/githubSnapshot.json");
@@ -85,14 +85,18 @@ const arg = key => args.find(s => s.startsWith(key + '='))?.slice(key.length + 1
 const status = (yes) => ({ status: yes ? "BEHIND" : "AHEAD" });
 const reply = arg("ref") ? { repository: { ref: { compare: status(mock.contains[arg("ref").replace("refs/tags/", "")]?.includes(arg("oid"))) } } }
   : arg("oid") ? { repository: { defaultBranchRef: { compare: status(mock.landed.includes(arg("oid"))) } } }
+  : arg("owner") && !args.some((text) => text.includes("releases(first")) ? { repository: mock.names[arg("owner") + "/" + arg("name")] ? { databaseId: mock.names[arg("owner") + "/" + arg("name")] } : null }
   : arg("owner") ? { repository: { releases: mock.releases } }
   : arg("search") ? { search: arg("search").includes("is:unmerged") ? mock.closed : mock.pages[arg("cursor") || "start"] }
   : { user: { repositories: mock.owned } };
-console.log(JSON.stringify({data:reply, errors:mock.errors}));
+// The real gh answers on stdout and fails when something does not exist.
+const missing = reply.repository === null;
+console.log(JSON.stringify({ data: reply, errors: missing ? [{ type: "NOT_FOUND" }] : mock.errors }));
+if (missing) process.exitCode = 1;
 `, { mode: 0o755 });
   const own = { name: "demo", isPrivate: false, url: "https://github.com/test/demo", pushedAt: "2026-12-01T00:00:00Z", stargazerCount: 5 };
   const run = (custom = {}, ...flags) => {
-    const mock = { pages: { start: first, a: last }, closed: page([]), owned: page([own]), releases: page([]), contains: {}, landed: [], ...custom };
+    const mock = { pages: { start: first, a: last }, closed: page([]), owned: page([own]), releases: page([]), contains: {}, landed: [], names: {}, ...custom };
     return spawnSync(process.execPath, ["scripts/snapshot-github.mjs", ...flags], {
       cwd: root, env: { PATH: root, GITHUB_USER: "test", REPLIES: JSON.stringify(mock) }, encoding: "utf8", timeout: 10000,
     });
@@ -194,7 +198,7 @@ test("only commits on the project's default branch count as evidence", (t) => {
 
 test("private repositories and my own reach neither the file, the list nor the log", (t) => {
   const { run, own, read, pendingFile } = snapshotFixture(t);
-  const at = (number, nameWithOwner, isPrivate) => ({ repository: { nameWithOwner, owner: { login: nameWithOwner.split("/")[0] }, isPrivate, stargazerCount: 9 }, url: `https://github.com/${nameWithOwner}/pull/${number}` });
+  const at = (number, nameWithOwner, isPrivate) => ({ repository: { nameWithOwner, owner: { login: nameWithOwner.split("/")[0] }, isPrivate, stargazerCount: 9, databaseId: 90 + number }, url: `https://github.com/${nameWithOwner}/pull/${number}` });
   const result = run({
     pages: { start: page([pull(1), { ...pull(5), ...at(5, "owner/secret", true) }, { ...pull(6), ...at(6, "test/mine", false) }]) },
     closed: page([{ ...closedPull(7, said("Shipped in v1.0")), ...at(7, "owner/secret", true) }]),
@@ -227,9 +231,9 @@ test("a list that suddenly got shorter leaves the previous file alone", (t) => {
   assert.equal(read(), before);
 
   const stars = (totalStars) => ({ pullRequests: [], own: { totalStars, repositories: [own] } });
-  assert.equal(suspiciousLosses(stars(1000), stars(400)).length, 1);
-  assert.deepEqual(suspiciousLosses(stars(1000), stars(950)), []);
-  assert.deepEqual(suspiciousLosses({ pullRequests: [pull(2)] }, stars(5), new Set(["owner/lib#2"])), [], "closed and not confirmed is a decision");
+  assert.equal(suspiciousLosses(stars(1000), stars(400)).problems.length, 1);
+  assert.deepEqual(suspiciousLosses(stars(1000), stars(950)).problems, []);
+  assert.deepEqual(suspiciousLosses({ pullRequests: [pull(2)] }, stars(5), { explained: new Set(["owner/lib#2"]) }).problems, [], "closed and not confirmed is a decision");
 });
 
 test("a mistake in closedPulls.json stops the snapshot", (t) => {
@@ -242,4 +246,83 @@ test("a mistake in closedPulls.json stops the snapshot", (t) => {
   decisions([{ pull: "owner/lib" }]);
   assert.equal(run().status, 1);
   assert.equal(read(), previous);
+});
+
+// The project "owner/lib" under a new name, as GitHub returns it: same id, same numbers, new addresses.
+const renamedTo = (nameWithOwner, databaseId = 1) => (pr) => ({ ...pr, repository: { ...repo, nameWithOwner, databaseId, owner: { login: nameWithOwner.split("/")[0] } }, url: `https://github.com/${nameWithOwner}/pull/${pr.number}` });
+const withoutIds = (text) => {
+  const data = JSON.parse(text);
+  return { ...data, capturedAt: "2026-12-01", repositories: data.repositories.map(({ id: _id, ...rest }) => rest) };
+};
+
+test("a renamed project is no loss, with or without ids in the older file", (t) => {
+  const { run, read, write, decisions } = snapshotFixture(t);
+  const input = (move = (pr) => pr) => ({ pages: { start: page([pull(1), pull(2)].map(move)) }, closed: page([closedPull(14)].map(move)), releases: page([release("v2.0", "", "2026-12-12T00:00:00Z")]), contains: { "v2.0": ["merge1"] } });
+  decisions([{ pull: "owner/lib#14" }]);
+  assert.equal(run(input()).status, 0);
+  const before = read();
+  const names = { "owner/lib": 1 }; // GitHub sends the former name on
+  const moved = { ...input(renamedTo("another/engine")), names };
+  for (const older of [JSON.parse(before), withoutIds(before)]) {
+    for (const written of ["owner/lib#14", "Another/Engine#14"]) {
+      write(older);
+      decisions([{ pull: written }]);
+      const result = run({ ...moved, contains: {} });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /renamed: owner\/lib is now another\/engine/);
+      const data = JSON.parse(read());
+      assert.deepEqual(data.pullRequests.map((p) => [p.repository, p.number, p.takenIn, p.includedIn]), [["another/engine", 1, false, "v2.0"], ["another/engine", 14, true, null], ["another/engine", 2, false, null]]);
+      assert.deepEqual(data.repositories.map(({ id, name }) => [id, name]), [[1, "another/engine"]]);
+    }
+  }
+  // The same pull request under both names is one entry too many.
+  decisions([{ pull: "owner/lib#14" }, { pull: "another/engine#14" }]);
+  assert.match(run(moved).stderr, /twice/);
+  decisions([{ pull: "another/engine#14" }], [{ pull: "owner/lib#14" }]);
+  assert.match(run(moved).stderr, /twice/);
+});
+
+test("a former name that belongs to another project now is a loss", (t) => {
+  const { run, read, write, decisions } = snapshotFixture(t);
+  assert.equal(run().status, 0);
+  const good = JSON.parse(read());
+  const refuses = (input, pattern) => {
+    const before = read();
+    const result = run(input);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, pattern);
+    assert.equal(read(), before);
+  };
+  // I have pull requests with the same numbers in the newcomer. The id in the older file tells the two apart.
+  write(good);
+  refuses({ pages: { start: page([pull(1), pull(2)].map(renamedTo("owner/lib", 7))) } }, /2 pull request\(s\) are missing/);
+  // No id in the older file: the name leads to a project that GitHub's list does not have.
+  write(withoutIds(JSON.stringify(good)));
+  refuses({ pages: { start: page([pull(1), pull(2)].map(renamedTo("another/engine"))) }, names: { "owner/lib": 7 } }, /2 pull request\(s\) are missing/);
+  decisions([{ pull: "former/name#14" }]);
+  refuses({ closed: page([closedPull(14)]), names: { "former/name": 7 } }, /did not return former\/name#14/);
+});
+
+test("a deleted project, or a pull request missing from a renamed one, is a loss", (t) => {
+  const { run, read, write } = snapshotFixture(t);
+  assert.equal(run().status, 0);
+  const good = JSON.parse(read());
+  const other = renamedTo("else/where", 5)(pull(9));
+  for (const older of [good, withoutIds(JSON.stringify(good))]) {
+    write(older);
+    const before = read();
+    const deleted = run({ pages: { start: page([other]) } });
+    assert.equal(deleted.status, 1);
+    assert.match(deleted.stderr, /2 pull request\(s\) are missing/);
+    const shorter = run({ pages: { start: page([renamedTo("another/engine")(pull(1))]) }, names: { "owner/lib": 1 } });
+    assert.equal(shorter.status, 1);
+    assert.match(shorter.stderr, /1 pull request\(s\) are missing from the new list: https:\/\/github.com\/owner\/lib\/pull\/2/);
+    assert.equal(read(), before);
+  }
+});
+
+test("a failed lookup of an old name stops the comparison instead of guessing", () => {
+  const name = currentNames([{ id: 1, name: "another/engine" }], () => { throw new Error("rate limit"); });
+  assert.equal(name({ name: "Another/Engine" }), "another/engine");
+  assert.throws(() => name({ name: "owner/lib" }), /rate limit/);
 });

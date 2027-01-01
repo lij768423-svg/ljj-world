@@ -33,6 +33,12 @@ async function open(page: Page, route = "/open-source", language = "zh") {
   await page.goto(route, { waitUntil: "networkidle" });
 }
 
+// With ten repositories or more the last ones share a lane until it is opened.
+async function showAllLanes(page: Page) {
+  if (snapshot.repositories.length > 9) await page.locator(".oss-unfold").click();
+  await expect(page.locator(".oss-lanes > li")).toHaveCount(snapshot.repositories.length);
+}
+
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test("every number and link comes from the snapshot", async ({ page }) => {
@@ -49,6 +55,7 @@ test("every number and link comes from the snapshot", async ({ page }) => {
   // The latest four, newest first.
   expect(await page.locator(".oss-latest li a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(snapshot.pullRequests.slice(-4).reverse().map(({ url }) => url));
 
+  await showAllLanes(page);
   const lanes = await page.locator(".oss-lanes > li").evaluateAll((items) => items.map((item) => ({
     name: item.querySelector("h3")!.textContent!,
     fork: item.querySelector(".oss-fork")?.textContent ?? null,
@@ -150,6 +157,7 @@ test("the keyboard reaches every pull request", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Keyboard use is checked on the rail.");
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
+  await showAllLanes(page);
   await page.locator(".oss-lanes h3 a").first().focus();
   const reached: Array<string | null> = [];
   for (let index = 0; index < snapshot.pullRequests.length + snapshot.repositories.length; index += 1) {
@@ -180,6 +188,7 @@ test("a phone gets one row per repository, which opens to its pull requests", as
     // Closed, the page stays a few screens long however much there is in it.
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(844 * 3);
 
+    await showAllLanes(page);
     for (const toggle of await page.locator(".oss-toggle").all()) {
       expect((await toggle.evaluate((button) => button.closest(".oss-repo")!.getBoundingClientRect().height))).toBeGreaterThanOrEqual(44);
       await toggle.click();
@@ -217,6 +226,7 @@ test("the English page has no Chinese", async ({ page }) => {
     return found;
   });
   expect(chinese).toEqual([]);
+  await showAllLanes(page);
   for (const { name, forkOf } of snapshot.repositories) {
     if (forkOf) await expect(page.locator(".oss-lanes > li").filter({ hasText: name }).locator(".oss-fork")).toHaveText(`Fork of ${forkOf}`);
   }
@@ -301,9 +311,9 @@ test.describe("scripts/snapshot-github.mjs", () => {
   const pageInfo = { hasNextPage: false, endCursor: null };
   const pull = (number: number, extra: object = {}) => ({
     number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-02T00:00:00Z", mergeCommit: null, additions: 1, deletions: 1, comments: { nodes: [] }, timelineItems: { nodes: [] },
-    repository: { nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null }, ...extra,
+    repository: { databaseId: 1, nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null }, ...extra,
   });
-  const hidden = { repository: { nameWithOwner: "a/hidden", isPrivate: true, stargazerCount: 1, owner: { login: "a" }, parent: null } };
+  const hidden = { repository: { databaseId: 1, nameWithOwner: "a/hidden", isPrivate: true, stargazerCount: 1, owner: { login: "a" }, parent: null } };
   const own = (name: string, isPrivate: boolean) => ({ name, url: "https://github.com/x", isPrivate, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null });
   function dryRun(merged: object[], closed: object[]) {
     const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
@@ -436,18 +446,20 @@ test.describe("the daily file", () => {
       };
       command("ssh", '#!/bin/sh\nfor script; do :; done\nexec sh -c "$script"\n');
       command("chown", "#!/bin/sh\n");
+      let name = "a/b";
       const pull = (number: number) => ({
-        number, title: "t", url: `https://github.com/a/b/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-01T00:00:00Z", mergeCommit: null, additions: 1, deletions: 1, comments: { nodes: [] }, timelineItems: { nodes: [] },
-        repository: { nameWithOwner: "a/b", isPrivate: false, stargazerCount: 1, owner: { login: "a" }, parent: null },
+        number, title: "t", url: `https://github.com/${name}/pull/${number}`, mergedAt: "2026-01-01T00:00:00Z", closedAt: "2026-01-01T00:00:00Z", mergeCommit: null, additions: 1, deletions: 1, comments: { nodes: [] }, timelineItems: { nodes: [] },
+        repository: { databaseId: 1, nameWithOwner: name, isPrivate: false, stargazerCount: 1, owner: { login: name.split("/")[0] }, parent: null },
       });
       const file = path.join(release, "data/github.json");
       let closed: object[] = [];
+      let leadsTo: number | null = null;
       const run = (numbers: number[], ...flags: string[]) => {
         const pageInfo = { hasNextPage: false, endCursor: null };
         const search = (nodes: object[]) => ({ data: { search: { issueCount: nodes.length, pageInfo, nodes } } });
         const user = { data: { user: { repositories: { totalCount: 1, pageInfo, nodes: [{ name: "x", url: "https://github.com/x", isPrivate: false, stargazerCount: 5, pushedAt: "2026-01-01T00:00:00Z", primaryLanguage: null }] } } } };
         const noReleases = { data: { repository: { releases: { totalCount: 0, pageInfo, nodes: [] } } } };
-        command("gh", `#!${process.execPath}\nconst args = process.argv.join(" "); console.log(JSON.stringify(args.includes("releases(first") ? ${JSON.stringify(noReleases)} : args.includes("is:unmerged") ? ${JSON.stringify(search(closed))} : args.includes("is:merged") ? ${JSON.stringify(search(numbers.map(pull)))} : ${JSON.stringify(user)}));`);
+        command("gh", `#!${process.execPath}\nconst args = process.argv.join(" "); console.log(JSON.stringify(args.includes("{ databaseId } }") ? { data: { repository: ${JSON.stringify(leadsTo && { databaseId: leadsTo })} } } : args.includes("releases(first") ? ${JSON.stringify(noReleases)} : args.includes("is:unmerged") ? ${JSON.stringify(search(closed))} : args.includes("is:merged") ? ${JSON.stringify(search(numbers.map(pull)))} : ${JSON.stringify(user)}));`);
         return spawnSync(process.execPath, ["scripts/publish-github-data.mjs", ...flags], {
           cwd: root, encoding: "utf8", env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_USER: "test", RELEASE_HOST: "host", RELEASE_ROOT: path.join(folder, "site"), SITE_ORIGIN: `file://${folder}/site/current` },
         });
@@ -476,6 +488,22 @@ test.describe("the daily file", () => {
       expect(unconfirmed.status, unconfirmed.stderr).toBe(0);
       expect(unconfirmed.stdout).toContain("off the page until closedPulls.json confirms it: https://github.com/a/b/pull/3");
       expect(urls()).toEqual([1]);
+
+      // The project is renamed. A live file without ids needs GitHub to say where the old name leads.
+      closed = [];
+      name = "c/d";
+      const live = JSON.stringify({ capturedAt: "2026-01-01", pullRequests: [{ url: "https://github.com/a/b/pull/1" }] });
+      writeFileSync(file, live);
+      leadsTo = 99; // somebody else's project took the name
+      const taken = run([1]);
+      expect(taken.status).toBe(1);
+      expect(taken.stderr).toContain("missing from the new list: https://github.com/a/b/pull/1");
+      expect(readFileSync(file, "utf8")).toBe(live);
+      leadsTo = 1;
+      const renamed = run([1]);
+      expect(renamed.status, renamed.stderr).toBe(0);
+      expect(renamed.stdout).toContain("renamed: a/b is now c/d");
+      expect(readFileSync(file, "utf8")).toContain("https://github.com/c/d/pull/1");
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

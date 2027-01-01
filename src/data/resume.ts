@@ -2,18 +2,28 @@
 // handle: no legal name, no phone number, and no paper titles or DOIs, since those pages name their authors. Keep all
 // of that out of comments, tests and commit messages too, because this repository is public. It also leaves out what
 // a client has not published yet. Counts of pull requests and stars come from the GitHub data.
-import { formatCount, type GitHubData } from "./github";
+import { builtInGitHub, formatCount, type GitHubData } from "./github";
 
 export type Text = string | { zh: string; en: string };
 
 /** Public already: it is the address on my GitHub profile. */
 export const email = "lij768423@gmail.com";
 
+type Lanes = GitHubData["lanes"];
+// By GitHub's id for the repository, which outlives a rename; the name is for data without ids. A project the data does
+// not have must not read as "0 accepted": the count from the build stands in, and a build without it fails.
+function accepted(lanes: Lanes, id: number, name: string) {
+  const find = (from: Lanes) => from.find((lane) => lane.id === id) ?? from.find((lane) => lane.id === undefined && lane.name === name);
+  const lane = find(lanes) ?? find(builtInGitHub.lanes);
+  if (!lane) throw new Error(`The GitHub data has no ${name} (${id}), which the resume counts`);
+  return lane.pulls.length;
+}
+
+// The project names below are text: when a project is renamed, change them here.
 export function describeResume({ pulls, lanes, takenIn, ownStars }: GitHubData) {
-  const accepted = (repository: string) => lanes.find(({ name }) => name === repository)?.pulls.length ?? 0;
-  const strata = accepted("Niko1221/Strata");
-  const maya = accepted("mw00/project-maya");
-  const grok2api = accepted("chenyme/grok2api");
+  const strata = accepted(lanes, 1385946301, "Niko1221/Strata");
+  const maya = accepted(lanes, 1407997858, "mw00/MayaEngine");
+  const grok2api = accepted(lanes, 1073538908, "chenyme/grok2api");
   const stars = formatCount(ownStars);
 
   return {
@@ -68,13 +78,13 @@ export function describeResume({ pulls, lanes, takenIn, ownStars }: GitHubData) 
       },
       {
         id: "inference",
-        name: { zh: "本地大模型推理：Strata、project-maya", en: "Local LLM inference: Strata, project-maya" },
+        name: { zh: "本地大模型推理：Strata、MayaEngine", en: "Local LLM inference: Strata, MayaEngine" },
         kind: { zh: "开源贡献", en: "Open-source contributions" },
         period: { zh: "2026.11 – 2026.12", en: "2026.11 – 2026.12" },
         stack: "C++ · CUDA",
         points: [
-          { zh: `Strata 官方采用 ${strata} 个 PR，project-maya 采用 ${maya} 个。`, en: `${strata} pull requests accepted by Strata itself and ${maya} by project-maya.` },
-          { zh: "显存放不下的 MoE 专家，改为从锁页内存提前一轮送进 GPU。RTX 4090 上读长提示快约 1.3–1.8 倍，随 project-maya v1.1.83 发布。", en: "MoE experts that do not fit in VRAM are now streamed from pinned memory one round ahead. Long prompts read about 1.3–1.8× faster on an RTX 4090; shipped in project-maya v1.1.83." },
+          { zh: `Strata 官方采用 ${strata} 个 PR，MayaEngine 采用 ${maya} 个。`, en: `${strata} pull requests accepted by Strata itself and ${maya} by MayaEngine.` },
+          { zh: "显存放不下的 MoE 专家，改为从锁页内存提前一轮送进 GPU。RTX 4090 上读长提示快约 1.3–1.8 倍，随 MayaEngine v1.1.83 发布。", en: "MoE experts that do not fit in VRAM are now streamed from pinned memory one round ahead. Long prompts read about 1.3–1.8× faster on an RTX 4090; shipped in MayaEngine v1.1.83." },
           { zh: "长上下文的校验步改用多块并行 top-k：25 万 token 时单次从 889 µs 降到 114.5 µs，按长度自动切换的可选项随 Strata v0.2.37 发布。", en: "The long-context verification step now uses a parallel split top-k: 889 µs down to 114.5 µs at 250K tokens. The option that switches by context length shipped in Strata v0.2.37." },
         ],
         links: [

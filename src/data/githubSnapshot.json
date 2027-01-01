@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-31",
-  "updatedAt": "2026-12-31T18:49:02Z",
+  "capturedAt": "2027-01-01",
+  "updatedAt": "2027-01-01T16:02:20Z",
   "user": "lij768423-svg",
   "pullRequests": [
     {
@@ -303,10 +303,10 @@
       "deletions": 96
     },
     {
-      "repository": "mw00/project-maya",
+      "repository": "mw00/MayaEngine",
       "number": 1092,
       "title": "maya-hy4: resumable() remembers what an earlier rewind left behind (fixes #1091)",
-      "url": "https://github.com/mw00/project-maya/pull/1092",
+      "url": "https://github.com/mw00/MayaEngine/pull/1092",
       "acceptedAt": "2026-11-21T14:34:05Z",
       "takenIn": true,
       "release": "v1.1.71",
@@ -316,10 +316,10 @@
       "deletions": 1
     },
     {
-      "repository": "mw00/project-maya",
+      "repository": "mw00/MayaEngine",
       "number": 1123,
       "title": "maya-hy4: restore points (--snap-every N, off by default)",
-      "url": "https://github.com/mw00/project-maya/pull/1123",
+      "url": "https://github.com/mw00/MayaEngine/pull/1123",
       "acceptedAt": "2026-11-27T08:35:57Z",
       "takenIn": true,
       "release": "v1.1.83",
@@ -329,10 +329,10 @@
       "deletions": 3
     },
     {
-      "repository": "mw00/project-maya",
+      "repository": "mw00/MayaEngine",
       "number": 1222,
       "title": "Hy4-Flash prompts: experts outside VRAM streamed from pinned RAM copies (HY4_PSTREAM, opt-in)",
-      "url": "https://github.com/mw00/project-maya/pull/1222",
+      "url": "https://github.com/mw00/MayaEngine/pull/1222",
       "acceptedAt": "2026-11-27T08:36:23Z",
       "takenIn": true,
       "release": "v1.1.83",
@@ -587,50 +587,78 @@
       "includedIn": null,
       "additions": 431,
       "deletions": 7
+    },
+    {
+      "repository": "alesha-pro/Tundra",
+      "number": 92,
+      "title": "[Engine] Free optional split top-k graphs before ordinary window graphs",
+      "url": "https://github.com/alesha-pro/Tundra/pull/92",
+      "acceptedAt": "2027-01-01T13:15:33Z",
+      "takenIn": false,
+      "release": null,
+      "commit": null,
+      "includedIn": null,
+      "additions": 589,
+      "deletions": 6
     }
   ],
   "repositories": [
     {
+      "id": 1234870142,
       "name": "AaronL725/grok-register",
-      "stars": 2541,
+      "stars": 2544,
       "forkOf": null
     },
     {
+      "id": 1385946301,
       "name": "Niko1221/Strata",
-      "stars": 72406,
+      "stars": 72718,
       "forkOf": null
     },
     {
+      "id": 1413752517,
       "name": "RubenTorney/Strata",
       "stars": 6,
       "forkOf": "Niko1221/Strata"
     },
     {
+      "id": 1426637174,
       "name": "alesha-pro/Strata",
-      "stars": 394,
+      "stars": 395,
       "forkOf": "Niko1221/Strata"
     },
     {
+      "id": 1512269399,
+      "name": "alesha-pro/Tundra",
+      "stars": 491,
+      "forkOf": null
+    },
+    {
+      "id": 1429373527,
       "name": "bpx03/QEngine",
-      "stars": 535,
+      "stars": 551,
       "forkOf": null
     },
     {
+      "id": 1073538908,
       "name": "chenyme/grok2api",
-      "stars": 7927,
+      "stars": 7929,
       "forkOf": null
     },
     {
-      "name": "mw00/project-maya",
-      "stars": 4621,
+      "id": 1407997858,
+      "name": "mw00/MayaEngine",
+      "stars": 4630,
       "forkOf": null
     },
     {
+      "id": 1329424520,
       "name": "omdsh-dev/dsh-mnemon",
-      "stars": 1395,
+      "stars": 1401,
       "forkOf": null
     },
     {
+      "id": 1267226151,
       "name": "router-for-me/CLIProxyAPI-Plugins-Store",
       "stars": 23,
       "forkOf": null
@@ -721,7 +749,7 @@
         "url": "https://github.com/lij768423-svg/dsh-sleep-guard",
         "stars": 1,
         "language": "JavaScript",
-        "pushedAt": "2026-12-31"
+        "pushedAt": "2027-01-01"
       },
       {
         "name": "ioschat",

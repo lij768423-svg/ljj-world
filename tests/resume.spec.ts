@@ -5,7 +5,8 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 const snapshot = JSON.parse(readFileSync(path.join(root, "src/data/githubSnapshot.json"), "utf8")) as {
   pullRequests: Array<{ repository: string; release: string | null; commit: string | null }>;
-  repositories: unknown[];
+  capturedAt: string;
+  repositories: Array<{ id: number; name: string }>;
   own: { totalStars: number };
 };
 const email = "lij768423@gmail.com";
@@ -69,6 +70,30 @@ test("the resume names a way to write and takes its counts from the snapshot", a
     await expect(link).toHaveAttribute("rel", /noreferrer/);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("the counts of each project follow its id when it is renamed, and never fall to zero", async ({ page }) => {
+  const count = (name: string) => snapshot.pullRequests.filter(({ repository }) => repository === name).length;
+  const maya = count("mw00/MayaEngine");
+  const grok2api = count("chenyme/grok2api");
+  expect(Math.min(maya, grok2api)).toBeGreaterThan(0);
+  const rename = (value: unknown, from: string, to: string) => JSON.parse(JSON.stringify(value).replaceAll(from, to)) as typeof snapshot;
+  const tomorrow = { ...snapshot, capturedAt: "2099-01-02", updatedAt: "2099-01-02T12:40:00Z" };
+  const without = (name: string) => ({ ...tomorrow, pullRequests: tomorrow.pullRequests.filter(({ repository }) => repository !== name), repositories: tomorrow.repositories.filter((repository) => repository.name !== name) });
+  for (const [why, data] of Object.entries({
+    "as it is": tomorrow,
+    renamed: rename(tomorrow, "mw00/MayaEngine", "someone/NextEngine"),
+    "a file without ids": { ...tomorrow, repositories: tomorrow.repositories.map(({ id: _id, ...rest }) => rest) },
+    "a file without the project": without("mw00/MayaEngine"),
+  })) {
+    await page.unroute("**/data/github.json");
+    await page.route("**/data/github.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(data) }));
+    await open(page, "/resume");
+    const text = await page.locator(".resume-page").innerText();
+    expect(text, why).toContain(`MayaEngine 采用 ${maya} 个`);
+    expect(text, why).toContain(`上游采用了 ${grok2api} 个 PR`);
+    expect(text, why).toContain(`${data.pullRequests.length} 个 PR 被 ${data.repositories.length} 个外部仓库采用`);
+  }
 });
 
 test("the English resume has no Chinese", async ({ page }) => {

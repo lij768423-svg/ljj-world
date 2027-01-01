@@ -9,7 +9,8 @@ type Snapshot = {
   updatedAt?: string;
   user: string;
   pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; takenIn?: boolean; release: string | null; commit: string | null; includedIn?: string | null; additions: number; deletions: number }>;
-  repositories: Array<{ name: string; stars: number; forkOf: string | null }>;
+  // id is GitHub's own number for the repository and outlives a rename. Files from before 2027-01-01 have none.
+  repositories: Array<{ id?: number; name: string; stars: number; forkOf: string | null }>;
   own: { totalStars: number; repositories: Array<{ name: string; url: string; stars: number; language: string | null; pushedAt: string }> };
 };
 
@@ -192,7 +193,7 @@ export function readSnapshot(value: unknown): GitHubData | null {
       && snapshot.pullRequests.every((pull) => names.has(pull.repository) && isGitHubUrl(pull.url) && isWord(pull.title) && isDate(pull.acceptedAt)
         && isWordOrNull(pull.release) && isWordOrNull(pull.commit)
         && isWordOrNull(pull.includedIn ?? null) && [undefined, true, false].includes(pull.takenIn) && [pull.number, pull.additions, pull.deletions].every(Number.isFinite))
-      && snapshot.repositories.every(({ name, stars, forkOf }) => /^[^/]+\/[^/]+$/.test(name) && Number.isFinite(stars) && isWordOrNull(forkOf))
+      && snapshot.repositories.every(({ id, name, stars, forkOf }) => (id === undefined || Number.isSafeInteger(id)) && /^[^/]+\/[^/]+$/.test(name) && Number.isFinite(stars) && isWordOrNull(forkOf))
       && Number.isFinite(snapshot.own.totalStars) && snapshot.own.repositories.length > 0
       && snapshot.own.repositories.every(({ name, url, stars, language, pushedAt }) => isWord(name) && isGitHubUrl(url) && Number.isFinite(stars) && isWordOrNull(language) && isDate(pushedAt));
     return sound ? describe(snapshot) : null;

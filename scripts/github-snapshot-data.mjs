@@ -71,8 +71,11 @@ export function checkPublicUrls(records) {
 
 const pullName = /^([\w.-]+\/[\w.-]+)#([1-9]\d*)$/;
 
-/** Reads the decisions for one account. Throws on anything it does not understand, so a typo cannot drop a pull request. */
-export function readDecisions(text, user) {
+/**
+ * Reads the decisions for one account, by the pull request's present name ("owner/repo#1"). Throws on anything it does
+ * not understand, so a typo cannot drop a pull request. An entry may use a former name of the project.
+ */
+export function readDecisions(text, user, currentName = ({ name }) => name) {
   let file;
   try {
     file = JSON.parse(text);
@@ -86,7 +89,9 @@ export function readDecisions(text, user) {
   for (const [list, entries] of [[accepted, file.accepted], [declined, file.declined]]) {
     for (const entry of entries) {
       if (typeof entry?.pull !== "string" || !pullName.test(entry.pull)) throw new Error(`closedPulls.json: "${entry?.pull}" is not owner/repository#number`);
-      const key = entry.pull.toLowerCase();
+      const [, name, number] = entry.pull.match(pullName);
+      // A name that leads nowhere stays as written: an accepted one is then reported as missing.
+      const key = `${currentName({ name }) ?? name}#${number}`.toLowerCase();
       if (accepted.has(key) || declined.has(key)) throw new Error(`closedPulls.json lists ${entry.pull} twice`);
       for (const field of ["release", "commit"]) {
         if (entry[field] != null && (typeof entry[field] !== "string" || !entry[field])) throw new Error(`closedPulls.json: ${field} of ${entry.pull} must be text or null`);
@@ -135,18 +140,56 @@ export function takenInEvidence({ repository, number, comments }, { user, releas
 // ---- Is the new list believable ----
 
 /**
+ * Finds the present name of a project that an older file calls by `name`. `found` are the projects ({ id, name }) in
+ * GitHub's answer, `lookUp` asks GitHub which id a name leads to now; a former name leads to the renamed project, until
+ * somebody else takes that name.
+ *
+ * The id decides wherever the older file has one, even against an equal name: a new project under a freed name is another
+ * project. Null means that GitHub's answer does not have the project.
+ */
+export function currentNames(found, lookUp) {
+  const byId = new Map(found.map(({ id, name }) => [id, name]));
+  const byName = new Map(found.map(({ name }) => [name.toLowerCase(), name]));
+  const looked = new Map();
+  return ({ id, name }) => {
+    if (id != null) return byId.get(id) ?? null;
+    const key = name.toLowerCase();
+    if (byName.has(key)) return byName.get(key);
+    if (!looked.has(key)) looked.set(key, byId.get(lookUp(name)) ?? null);
+    return looked.get(key);
+  };
+}
+
+/**
  * What the new snapshot lost compared with an older one. `explained` holds the keys ("owner/repo#1") of pull requests
  * that are closed on GitHub and not confirmed: those leave the page on purpose. Anything else that vanished, or a star
- * count that collapsed, is more likely a bad answer from GitHub.
+ * count that collapsed, is more likely a bad answer from GitHub. A renamed project is no loss:
+ * `renamed` lists those. `dropped` are the explained ones, `added` the new ones.
  */
-export function suspiciousLosses(previous, next, explained = new Set()) {
+export function suspiciousLosses(previous, next, { explained = new Set(), currentName = ({ name }) => name } = {}) {
   const problems = [];
-  const urls = new Set(next.pullRequests.map(({ url }) => url.toLowerCase()));
-  const lost = (previous?.pullRequests ?? []).filter(({ url }) => !urls.has(url.toLowerCase()) && !explained.has(keyOfUrl(url)));
+  const keys = new Set(next.pullRequests.map(({ url }) => keyOfUrl(url)));
+  const ids = new Map((previous?.repositories ?? []).map(({ id, name }) => [name.toLowerCase(), id]));
+  const renamed = new Map();
+  const dropped = [];
+  const kept = new Set();
+  const lost = (previous?.pullRequests ?? []).filter(({ url }) => {
+    const [before, number] = keyOfUrl(url).split("#");
+    const name = currentName({ id: ids.get(before), name: before });
+    if (!name) return true;
+    const key = `${name}#${number}`.toLowerCase();
+    if (name.toLowerCase() !== before) renamed.set(before, name);
+    if (keys.has(key)) {
+      kept.add(key);
+      return false;
+    }
+    if (explained.has(key)) dropped.push(url);
+    return !explained.has(key);
+  });
   if (lost.length) problems.push(`${lost.length} pull request(s) are missing from the new list: ${lost.map(({ url }) => url).join(" ")}`);
   const [before, after] = [previous?.own?.totalStars, next.own.totalStars];
   if (before >= 50 && after < before * 0.7) problems.push(`stars on my own repositories fell from ${before} to ${after}`);
-  return problems;
+  return { problems, renamed: [...renamed], dropped, added: next.pullRequests.filter(({ url }) => !kept.has(keyOfUrl(url))) };
 }
 
 export const keyOfUrl = (url) => url.toLowerCase().replace("https://github.com/", "").replace("/pull/", "#");
