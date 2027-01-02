@@ -107,7 +107,7 @@ export const projects: Project[] = [
     icon: <Cpu size={22} weight="duotone" />,
     cardPreview: {
       ...projectCardPreview("local-inference-lab", "Local Inference Lab"),
-      alt: "Local Inference Lab 三维渲染概念海报",
+      alt: "Local Inference Lab 封面，三风扇显卡前排列着六根高低不同的柱子，最右侧一根为砖红色",
       position: "50% 50%",
     },
   },

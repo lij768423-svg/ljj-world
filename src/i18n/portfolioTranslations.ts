@@ -844,7 +844,7 @@ export const portfolioTranslations: Record<string, string> = {
   "（在新标签页打开）": " (opens in a new tab)",
   "崇律律所数字站": "Chonglü Law Website",
   "把自己显卡上跑大模型的启动参数、引擎补丁、实测数据和复测工具整理成可复现的配方，每套都写明显存和测试条件。": "Reproducible recipes for running large models on your own GPUs: launch settings, engine patches, measurements, and tools to re-run them, each with its VRAM and test conditions.",
-  "Local Inference Lab 三维渲染概念海报": "3D-rendered concept poster for Local Inference Lab",
+  "Local Inference Lab 封面，三风扇显卡前排列着六根高低不同的柱子，最右侧一根为砖红色": "Local Inference Lab cover showing a triple-fan graphics card behind six bars of varying heights, with a brick-red bar on the far right",
   "客户端网关": "Client gateway",
   "我曾用它为编辑器和命令行工具提供统一的模型接口。": "I used it to give my editor and command-line tools a common API for models.",
   "编辑器与本地工具到多家模型上游": "Editors and local tools to several model providers",
