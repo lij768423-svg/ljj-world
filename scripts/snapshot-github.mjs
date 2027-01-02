@@ -56,7 +56,7 @@ const pullRequestQuery = `query($search: String!, $cursor: String) {
             associatedPullRequests(first: 5) { nodes { number merged repository { nameWithOwner } } }
           } } }
         }
-        repository { databaseId nameWithOwner isPrivate stargazerCount owner { login } parent { nameWithOwner isPrivate } }
+        repository { databaseId nameWithOwner isPrivate isArchived stargazerCount owner { login } parent { nameWithOwner isPrivate } }
       }
     }
   }
@@ -205,12 +205,14 @@ const snapshot = {
     repository: repository.nameWithOwner, number, title, url, acceptedAt, takenIn: closedByHand, release, commit, includedIn: version, additions, deletions,
   })),
   // forkOf names the project a fork came from. A pull request merged into the fork is not in that project.
+  // archived: its owner made it read-only. Where the work went on is not on GitHub in a form to rely on; src/data/github.ts says it.
   repositories: [...new Map(accepted.map(({ repository }) => [repository.nameWithOwner, {
     // Stays the same when the project is renamed.
     id: repository.databaseId,
     name: repository.nameWithOwner,
     stars: repository.stargazerCount,
     forkOf: repository.parent && !repository.parent.isPrivate ? repository.parent.nameWithOwner : null,
+    archived: repository.isArchived,
   }])).values()].sort((first, second) => byName(first.name, second.name)),
   own: {
     totalStars: owned.reduce((sum, repository) => sum + repository.stargazerCount, 0),

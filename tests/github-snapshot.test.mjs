@@ -139,6 +139,16 @@ test("a newly merged pull request is added with the first release that contains 
   assert.equal(data.own.totalStars, 5);
 });
 
+test("every run asks GitHub again whether a project is archived", (t) => {
+  const { run, read } = snapshotFixture(t);
+  const archived = (isArchived) => page([1, 2].map((number) => ({ ...pull(number), repository: { ...repo, isArchived } })));
+  for (const state of [true, false, true]) {
+    const result = run({ pages: { start: archived(state) } });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(read()).repositories.map(({ id, archived }) => [id, archived]), [[1, state]]);
+  }
+});
+
 test("a closed pull request waits for a decision, however good the evidence", (t) => {
   const { run, read, decisions, pendingFile } = snapshotFixture(t);
   const input = {

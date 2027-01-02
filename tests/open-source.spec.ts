@@ -10,7 +10,7 @@ const snapshot = JSON.parse(readFileSync(snapshotFile, "utf8")) as {
   capturedAt: string;
   updatedAt: string;
   pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; takenIn: boolean; release: string | null; includedIn: string | null; additions: number; deletions: number }>;
-  repositories: Array<{ name: string; stars: number; forkOf: string | null }>;
+  repositories: Array<{ id: number; name: string; stars: number; forkOf: string | null; archived: boolean }>;
   own: { totalStars: number; repositories: Array<{ name: string; url: string; stars: number }> };
 };
 const count = (value: number) => value.toLocaleString("en-US");
@@ -58,7 +58,8 @@ test("every number and link comes from the snapshot", async ({ page }) => {
   await showAllLanes(page);
   const lanes = await page.locator(".oss-lanes > li").evaluateAll((items) => items.map((item) => ({
     name: item.querySelector("h3")!.textContent!,
-    fork: item.querySelector(".oss-fork")?.textContent ?? null,
+    fork: item.querySelector(".oss-fork > span:not(.oss-moved)")?.textContent ?? null,
+    moved: item.querySelector(".oss-moved")?.textContent ?? null,
     stars: item.querySelector(".oss-repo-stars")!.textContent!,
     count: item.querySelector(".oss-repo-count")!.textContent!,
     links: [...item.querySelectorAll<HTMLAnchorElement>(".oss-pulls a")].map((link) => ({
@@ -71,6 +72,7 @@ test("every number and link comes from the snapshot", async ({ page }) => {
     const pulls = pullsOf(lane.name);
     // A fork says whose fork it is, so nothing reads as merged into the original project.
     expect(lane.fork).toBe(repository.forkOf ? `${repository.forkOf} 的分支` : null);
+    expect(lane.moved).toBe(repository.archived && repository.id === 1426637174 ? "已归档，开发移到 Tundra" : null);
     expect(lane.stars).toContain(count(repository.stars));
     expect(lane.count).toBe(`${pulls.length} 个 PR`);
     expect(lane.links).toEqual([...pulls].reverse().map((pull) => ({
@@ -228,7 +230,7 @@ test("the English page has no Chinese", async ({ page }) => {
   expect(chinese).toEqual([]);
   await showAllLanes(page);
   for (const { name, forkOf } of snapshot.repositories) {
-    if (forkOf) await expect(page.locator(".oss-lanes > li").filter({ hasText: name }).locator(".oss-fork")).toHaveText(`Fork of ${forkOf}`);
+    if (forkOf) await expect(page.locator(".oss-lanes > li").filter({ hasText: name }).locator(".oss-fork > span:not(.oss-moved)")).toHaveText(`Fork of ${forkOf}`);
   }
   const shipped = snapshot.pullRequests.find(({ release }) => release)!;
   await expect(page.locator(`.oss-pulls a[href="${shipped.url}"] .oss-pull-meta`)).toContainText(`Shipped in ${shipped.release}`);
@@ -379,6 +381,68 @@ test.describe("the daily file", () => {
     await open(page);
     await expect(page.locator(".about-topline-status")).toHaveText("数据更新于 2099-01-02");
     await expect(page.locator('.oss-pulls > [data-taken-in="true"]')).toHaveCount(snapshot.pullRequests.filter((pull) => pull.takenIn).length + 1);
+  });
+
+  test("an archived project says where the work went on, and only while GitHub calls it archived", async ({ page }, testInfo) => {
+    type Repository = { id: number; name: string; stars: number; forkOf: string | null; archived?: boolean };
+    const withState = (change: (repository: Repository) => object) => JSON.stringify({ ...tomorrow, repositories: (tomorrow.repositories as Repository[]).map((repository) => ({ ...repository, ...change(repository) })) });
+    const visit = async (route: string, language: string, body: string) => {
+      await page.unroute("**/data/github.json");
+      await serve(page, body);
+      await page.goto("about:blank");
+      await open(page, route, language);
+      await expect(page.locator(".oss-totals dd").first()).toHaveText(String(tomorrow.pullRequests.length));
+      await page.locator(".oss-unfold").click();
+    };
+    const desktop = testInfo.project.name === "desktop";
+    for (const [route, language, fork, words] of [
+      ["/open-source", "zh", "Niko1221/Strata 的分支", "已归档，开发移到 Tundra"],
+      ["/en/open-source", "en", "Fork of Niko1221/Strata", "Archived, moved to Tundra"],
+    ]) {
+      // Everything archived: a project that nobody wrote a new home for stays as it was.
+      await visit(route, language, withState(() => ({ archived: true })));
+      await expect(page.locator(".oss-moved")).toHaveText([words]);
+      const lane = page.locator(".oss-lanes > li", { has: page.locator(".oss-moved") });
+      await expect(lane.locator("h3")).toHaveText("alesha-pro/Strata");
+      await expect(lane.locator(".oss-fork")).toHaveText(`${fork} ${words}`);
+      // Both projects keep a lane and their own numbers.
+      await expect(page.locator(".oss-lanes h3").filter({ hasText: "alesha-pro/" })).toHaveCount(2);
+      for (const [width, height] of desktop ? [[1440, 900], [1280, 720], [981, 800], [800, 900]] : [[390, 844], [360, 740]]) {
+        await page.setViewportSize({ width, height });
+        const look = await lane.evaluate((item) => {
+          const note = item.querySelector<HTMLElement>(".oss-fork")!;
+          const text = (element: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getBoundingClientRect();
+          };
+          const words = text(note);
+          const numbers = [...item.querySelectorAll(".oss-repo-stars, .oss-repo-count, .oss-toggle")].filter((element) => element.getClientRects().length).map(text);
+          return {
+            cut: note.scrollWidth - note.clientWidth,
+            outside: words.right - item.querySelector(".oss-repo")!.getBoundingClientRect().right,
+            below: words.bottom - item.getBoundingClientRect().bottom,
+            touching: numbers.filter((box) => box.bottom > words.top + 1).length,
+            lanes: [...item.parentElement!.children].map((other) => Math.round(other.getBoundingClientRect().height)),
+          };
+        });
+        const where = `${route} ${width}px`;
+        expect(look.cut, where).toBeLessThanOrEqual(0);
+        expect(look.outside, where).toBeLessThanOrEqual(0);
+        expect(look.below, where).toBeLessThanOrEqual(0);
+        expect(look.touching, where).toBe(0);
+        // The pointer's columns on the rail count on lanes of one height.
+        if (width >= 981) expect(Math.max(...look.lanes) - Math.min(...look.lanes), where).toBeLessThanOrEqual(1);
+        expect(await overflow(page), where).toBeLessThanOrEqual(1);
+      }
+
+      // No longer archived, a file from before the field, and one from before the ids.
+      for (const change of [() => ({ archived: false }), () => ({ archived: undefined }), () => ({ archived: undefined, id: undefined })]) {
+        await visit(route, language, withState(change));
+        await expect(page.locator(".oss-moved")).toHaveCount(0);
+        await expect(page.locator(".oss-lanes > li").filter({ hasText: "alesha-pro/Strata" }).locator(".oss-fork")).toHaveText(fork);
+      }
+    }
   });
 
   test("numbers that stopped coming in say how old they are", async ({ page }) => {

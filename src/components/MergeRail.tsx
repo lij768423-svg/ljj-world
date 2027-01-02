@@ -110,7 +110,13 @@ export function MergeRail({ github: { pulls, lanes, rail } }: { github: GitHubDa
                   {lane
                     ? <h3 data-no-translate><ExternalLink href={lane.url}>{owner}/<wbr />{name}</ExternalLink></h3>
                     : <h3 data-no-translate><button type="button" className="oss-unfold" onClick={() => setAllLanes(true)}>{say(`另外 ${repositories} 个仓库`, `${repositories} more repositories`)}<CaretDown size={10} weight="bold" aria-hidden="true" /></button></h3>}
-                  {lane?.forkOf ? <p className="oss-fork">{`${lane.forkOf} 的分支`}</p> : null}
+                  {lane?.forkOf || lane?.movedTo ? (
+                    <p className="oss-fork">
+                      {lane.forkOf ? <span>{`${lane.forkOf} 的分支`}</span> : null}
+                      {lane.forkOf && lane.movedTo ? " " : null}
+                      {lane.movedTo ? <span className="oss-moved" data-no-translate>{say(`已归档，开发移到 ${lane.movedTo}`, `Archived, moved to ${lane.movedTo}`)}</span> : null}
+                    </p>
+                  ) : null}
                   {lane ? <p className="oss-repo-stars"><Star size={10} weight="fill" aria-hidden="true" />{formatCount(lane.stars)}<span className="sr-only">颗 star</span></p> : null}
                   <p className="oss-repo-count" data-no-translate>{count}</p>
                   <button

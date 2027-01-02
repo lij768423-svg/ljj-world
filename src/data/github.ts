@@ -9,10 +9,17 @@ type Snapshot = {
   updatedAt?: string;
   user: string;
   pullRequests: Array<{ repository: string; number: number; title: string; url: string; acceptedAt: string; takenIn?: boolean; release: string | null; commit: string | null; includedIn?: string | null; additions: number; deletions: number }>;
-  // id is GitHub's own number for the repository and outlives a rename. Files from before 2027-01-01 have none.
-  repositories: Array<{ id?: number; name: string; stars: number; forkOf: string | null }>;
+  // id is GitHub's own number for the repository and outlives a rename. Files from before 2027-01-01 have none, and
+  // none before 2027-01-02 say what is archived.
+  repositories: Array<{ id?: number; name: string; stars: number; forkOf: string | null; archived?: boolean }>;
   own: { totalStars: number; repositories: Array<{ name: string; url: string; stars: number; language: string | null; pushedAt: string }> };
 };
+
+// Where the work on an archived project went on, by GitHub's id for the archived one. Written by hand, since GitHub has no
+// field for it; docs/open-source-data.md has the steps. It shows only while GitHub says that the project is archived.
+const movedTo = new Map([
+  [1426637174, "Tundra"], // alesha-pro/Strata, to alesha-pro/Tundra
+]);
 
 export type AcceptedPull = {
   repository: string;
@@ -126,6 +133,8 @@ function describe(snapshot: Snapshot) {
     .map((repository) => ({
       ...repository,
       url: `https://github.com/${repository.name}`,
+      /** The project that an archived one went on as. Null when it is not archived, or that is not known. */
+      movedTo: (repository.archived && repository.id !== undefined && movedTo.get(repository.id)) || null,
       // Newest first, the order a reader without the drawing wants.
       pulls: pulls.filter((pull) => pull.repository === repository.name).reverse(),
     }))
@@ -194,7 +203,7 @@ export function readSnapshot(value: unknown): GitHubData | null {
       && snapshot.pullRequests.every((pull) => names.has(pull.repository) && isGitHubUrl(pull.url) && isWord(pull.title) && isDate(pull.acceptedAt)
         && isWordOrNull(pull.release) && isWordOrNull(pull.commit)
         && isWordOrNull(pull.includedIn ?? null) && [undefined, true, false].includes(pull.takenIn) && [pull.number, pull.additions, pull.deletions].every(Number.isFinite))
-      && snapshot.repositories.every(({ id, name, stars, forkOf }) => (id === undefined || Number.isSafeInteger(id)) && /^[^/]+\/[^/]+$/.test(name) && Number.isFinite(stars) && isWordOrNull(forkOf))
+      && snapshot.repositories.every(({ id, name, stars, forkOf, archived }) => (id === undefined || Number.isSafeInteger(id)) && /^[^/]+\/[^/]+$/.test(name) && Number.isFinite(stars) && isWordOrNull(forkOf) && [undefined, true, false].includes(archived))
       && Number.isFinite(snapshot.own.totalStars) && snapshot.own.repositories.length > 0
       && snapshot.own.repositories.every(({ name, url, stars, language, pushedAt }) => isWord(name) && isGitHubUrl(url) && Number.isFinite(stars) && isWordOrNull(language) && isDate(pushedAt));
     return sound ? describe(snapshot) : null;

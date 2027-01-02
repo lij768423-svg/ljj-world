@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2027-01-01",
-  "updatedAt": "2027-01-01T18:15:33Z",
+  "capturedAt": "2027-01-02",
+  "updatedAt": "2027-01-02T12:13:54Z",
   "user": "lij768423-svg",
   "pullRequests": [
     {
@@ -597,7 +597,7 @@
       "takenIn": false,
       "release": null,
       "commit": null,
-      "includedIn": null,
+      "includedIn": "v0.3.2",
       "additions": 589,
       "deletions": 6
     }
@@ -606,73 +606,83 @@
     {
       "id": 1234870142,
       "name": "AaronL725/grok-register",
-      "stars": 2544,
-      "forkOf": null
+      "stars": 2546,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1385946301,
       "name": "Niko1221/Strata",
-      "stars": 72752,
-      "forkOf": null
+      "stars": 73125,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1413752517,
       "name": "RubenTorney/Strata",
       "stars": 6,
-      "forkOf": "Niko1221/Strata"
+      "forkOf": "Niko1221/Strata",
+      "archived": false
     },
     {
       "id": 1426637174,
       "name": "alesha-pro/Strata",
-      "stars": 395,
-      "forkOf": "Niko1221/Strata"
+      "stars": 396,
+      "forkOf": "Niko1221/Strata",
+      "archived": true
     },
     {
       "id": 1512269399,
       "name": "alesha-pro/Tundra",
-      "stars": 496,
-      "forkOf": null
+      "stars": 544,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1429373527,
       "name": "bpx03/QEngine",
-      "stars": 556,
-      "forkOf": null
+      "stars": 570,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1073538908,
       "name": "chenyme/grok2api",
       "stars": 7929,
-      "forkOf": null
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1407997858,
       "name": "mw00/MayaEngine",
-      "stars": 4633,
-      "forkOf": null
+      "stars": 4647,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1329424520,
       "name": "omdsh-dev/dsh-mnemon",
-      "stars": 1401,
-      "forkOf": null
+      "stars": 1402,
+      "forkOf": null,
+      "archived": false
     },
     {
       "id": 1267226151,
       "name": "router-for-me/CLIProxyAPI-Plugins-Store",
       "stars": 23,
-      "forkOf": null
+      "forkOf": null,
+      "archived": false
     }
   ],
   "own": {
-    "totalStars": 1405,
+    "totalStars": 1407,
     "repositories": [
       {
         "name": "grok-register-panel",
         "url": "https://github.com/lij768423-svg/grok-register-panel",
-        "stars": 951,
+        "stars": 952,
         "language": "Python",
-        "pushedAt": "2026-12-30"
+        "pushedAt": "2027-01-02"
       },
       {
         "name": "grok2api-egress-enhancements",
@@ -700,12 +710,12 @@
         "url": "https://github.com/lij768423-svg/ljj-world",
         "stars": 28,
         "language": "TypeScript",
-        "pushedAt": "2027-01-01"
+        "pushedAt": "2027-01-02"
       },
       {
         "name": "claude-split-routing",
         "url": "https://github.com/lij768423-svg/claude-split-routing",
-        "stars": 18,
+        "stars": 19,
         "language": "Python",
         "pushedAt": "2026-12-23"
       },

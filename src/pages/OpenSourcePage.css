@@ -261,6 +261,17 @@
   grid-row: 2;
 }
 
+/* Where an archived project went on needs the width of the row: the line runs on below the stars and the count. */
+.oss-repo > .oss-fork:has(.oss-moved) {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oss-fork > span + .oss-moved::before {
+  content: "· ";
+}
+
 .oss-repo-stars svg,
 .oss-own-stars svg {
   margin-right: 4px;
@@ -576,6 +587,15 @@
 
   .oss-repo h3:not(:has(+ .oss-fork)) {
     grid-row: 1 / span 2;
+  }
+
+  /* Two lines are all that a lane has room for, so the numbers move up next to the name. */
+  .oss-repo:has(.oss-moved) > :is(.oss-repo-stars, .oss-repo-count) {
+    grid-row: 1;
+  }
+
+  .oss-repo > .oss-fork:has(.oss-moved) {
+    margin-right: -14px;
   }
 
   .oss-repo-stars {
@@ -934,6 +954,15 @@
 
   .oss-repo > .oss-toggle {
     min-width: 62px;
+  }
+
+  /* A line each: both on one do not fit in English. */
+  .oss-fork > .oss-moved {
+    display: block;
+  }
+
+  .oss-fork > span + .oss-moved::before {
+    content: none;
   }
 
   .oss-repo h3 > :is(a, button) {
