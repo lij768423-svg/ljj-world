@@ -68,7 +68,7 @@ export const blogIndex: BlogSummary[] = [
     readingTime: "3 分钟阅读",
     excerpt: "装服务不难，难的是过一阵子还知道它的数据在哪、谁能访问、坏了怎么恢复。",
     image: "/assets/project-covers/home-lab.webp",
-    imageAlt: "自建服务器与工具箱概念封面",
+    imageAlt: "浅色托盘上的黑色服务器机箱和砖红色小工具",
     imagePosition: "center top",
   },
   {

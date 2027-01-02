@@ -748,7 +748,7 @@ export const portfolioTranslations: Record<string, string> = {
   "文章路径": "Article path",
   "作者": "Author",
   "发布于": "Published",
-  "自建服务器与工具箱概念封面": "Concept cover for a self-hosted server and toolkit",
+  "浅色托盘上的黑色服务器机箱和砖红色小工具": "A black server chassis and a small brick-red tool on a pale tray",
   "408 学习产品概念封面": "Concept cover for the 408 learning product",
   "律师事务所数字站概念封面": "Concept cover for a law firm digital site",
   "写给还要继续维护的自己": "Written for later maintenance",
